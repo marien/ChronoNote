@@ -561,3 +561,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §536 Dependency batch: Tauri 2.12.7, Svelte 5.59.1, Vitest 5.1.1
 - §537 Dependency batch: CodeMirror view 6.44.2, Vite 8.4.0; looser overrides
 - §538 TypeScript 6
+- §539 `cross-spawn` 7.1.2 for Dependabot alert #15
