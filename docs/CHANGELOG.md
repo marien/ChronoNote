@@ -559,3 +559,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §534 Names joined by a slash: `(@a/@b)`
 - §535 The website's previews look like the app
 - §536 Dependency batch: Tauri 2.12.7, Svelte 5.59.1, Vitest 5.1.1
+- §537 Dependency batch: CodeMirror view 6.44.2, Vite 8.4.0; looser overrides
