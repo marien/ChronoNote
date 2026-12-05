@@ -247,6 +247,16 @@ mod native {
         }
     }
 
+    /// The monitor whose rectangle is exactly `r`, and its work area; None when no monitor has that rectangle now.
+    fn monitor_at(r: Rect) -> Option<(Rect, Rect)> {
+        unsafe {
+            let to = RECT { left: r.0, top: r.1, right: r.2, bottom: r.3 };
+            let monitor = MonitorFromRect(&to, MONITOR_DEFAULTTONEAREST);
+            let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+            (GetMonitorInfoW(monitor, &mut info).as_bool() && rect(info.rcMonitor) == r).then(|| (rect(info.rcMonitor), rect(info.rcWork)))
+        }
+    }
+
     fn window_rect(hwnd: HWND) -> Option<Rect> {
         let mut r = RECT::default();
         unsafe { GetWindowRect(hwnd, &mut r) }.ok().map(|_| rect(r))
@@ -313,7 +323,13 @@ mod native {
 
     /// Reserves the strip at `height` (content pixels) and places the window on it. Called on the UI thread.
     fn reserve(hwnd: HWND, height: i32) -> Result<DockRect, String> {
-        let (m, work_before) = window_monitor(hwnd).ok_or("couldn't read the screen Peek is on")?;
+        // §540: once docked, the strip stays on its own monitor; the window is placed back on it below, even when
+        // Windows put it on another monitor while rearranging the screens. The first dock takes the window's monitor.
+        let saved_strip = STATE.lock().ok().and_then(|s| s.as_ref().and_then(|s| s.screens.as_ref().map(|x| x.strip)));
+        let (m, work_before) = saved_strip
+            .and_then(monitor_at)
+            .or_else(|| window_monitor(hwnd))
+            .ok_or("couldn't read the screen Peek is on")?;
         unsafe {
             let mut abd = data(hwnd);
             let (l, t, r, b) = bottom_strip(m, height);
@@ -377,6 +393,13 @@ mod native {
     /// `target` = the monitor a move is about to put the window on (checked instead of where it is now); `force` = a
     /// reason that loses the dock whatever the comparison says (a display-scaling change).
     fn check_screens(hwnd: HWND, why: &str, target: Option<Rect>, force: Option<&'static str>) -> bool {
+        check_screens_placed(hwnd, why, target, force, false)
+    }
+
+    /// `check_screens`, where `placed_by_windows` = the window's monitor now is Windows' choice, not the user's (a
+    /// restore from minimized puts it where Windows remembered it for this screen setup, §405-§407): it is then not a
+    /// reason to lose the dock, as while settling (§540); `reserve` puts it back on the strip.
+    fn check_screens_placed(hwnd: HWND, why: &str, target: Option<Rect>, force: Option<&'static str>, placed_by_windows: bool) -> bool {
         let monitors = monitors_now();
         let on = target.or_else(|| window_monitor(hwnd).map(|(m, _)| m));
         let mut lost: Option<(&'static str, Screens)> = None;
@@ -386,7 +409,7 @@ mod native {
                 if s.lost_pending {
                     return true;
                 }
-                let settling = s.others_changed_at.is_some_and(|t| t.elapsed().as_millis() < SETTLE_MS);
+                let settling = placed_by_windows || s.others_changed_at.is_some_and(|t| t.elapsed().as_millis() < SETTLE_MS);
                 if let Some(saved) = s.screens.as_mut() {
                     // While minimized the window's own monitor says nothing; only the monitor set counts then.
                     let window_mon = if unsafe { IsIconic(hwnd) }.as_bool() { None } else { on };
@@ -565,7 +588,7 @@ mod native {
                     },
                     Some((true, height)) => unsafe {
                         // §404: the screens may have changed while minimized (a dock unplugged overnight).
-                        if !check_screens(hwnd, "restore", None, None) {
+                        if !check_screens_placed(hwnd, "restore", None, None, true) {
                             if let Some(s) = STATE.lock().unwrap().as_mut() {
                                 s.registered = true;
                             }
@@ -646,15 +669,6 @@ mod native {
 
     /// Reserves the strip again at the window's current content height and tells the page the height it got.
     fn rereserve(hwnd: HWND, window: &tauri::WebviewWindow) {
-        // §540: a window held to the strip while the screens settle may still have been put on another monitor by
-        // Windows; reserving would silently adopt that monitor (§404). Lose the dock instead.
-        let strip_monitor = STATE.lock().ok().and_then(|s| s.as_ref().and_then(|s| s.screens.as_ref().map(|x| x.strip)));
-        if let (Some(strip), Some((on, _))) = (strip_monitor, window_monitor(hwnd)) {
-            if on != strip && !unsafe { IsIconic(hwnd) }.as_bool() {
-                check_screens(hwnd, "re-reserve", None, Some("the window is on another monitor now"));
-                return;
-            }
-        }
         let mut client = RECT::default();
         if unsafe { GetClientRect(hwnd, &mut client) }.is_ok() {
             match reserve(hwnd, client.bottom) {
