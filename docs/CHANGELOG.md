@@ -562,3 +562,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §537 Dependency batch: CodeMirror view 6.44.2, Vite 8.4.0; looser overrides
 - §538 TypeScript 6
 - §539 `cross-spawn` 7.1.2 for Dependabot alert #15
+- §540 Docked Peek stays docked when only other monitors come or go (#301)

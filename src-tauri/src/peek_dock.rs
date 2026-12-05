@@ -93,18 +93,43 @@ pub struct Screens {
     pub strip: Rect,
 }
 
-/// Whether the dock has to go (§398, §404), and why: the set of monitors changed (one came or went, moved, or changed
-/// size), or the window is now on another monitor than the strip's. `None` = still valid. `window_monitor` is the
-/// monitor the window is on now, if known.
-pub fn dock_lost_reason(saved: &Screens, monitors_now: &[Rect], window_monitor: Option<Rect>) -> Option<&'static str> {
+/// How long after other monitors came or went (the strip's own staying as it was) Windows' moves of the window onto
+/// another monitor are taken as Windows putting it back where it was in that screen setup (§405-§407), and held to the
+/// strip instead of losing the dock (§540, #301).
+pub const SETTLE_MS: u128 = 15_000;
+
+/// What a screen check found (§398, §404, §540).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScreenCheck {
+    /// Nothing that matters changed.
+    Same,
+    /// Other monitors came, went, moved or changed size; the strip's own monitor is still there, unchanged: the dock
+    /// stays (#301: connecting a docking station with Peek docked on the laptop screen).
+    OthersChanged,
+    /// The dock has to go, and why.
+    Lost(&'static str),
+}
+
+/// Whether the dock has to go, and why: the strip's own monitor went away, moved or changed size, or the window is now
+/// on another monitor than the strip's. `window_monitor` is the monitor the window is on now (or a move is about to
+/// put it on), if known. `settling` = other monitors changed a moment ago (`SETTLE_MS`): a window on another monitor
+/// is then Windows' doing and is held to the strip, so it does not lose the dock.
+pub fn screen_check(saved: &Screens, monitors_now: &[Rect], window_monitor: Option<Rect>, settling: bool) -> ScreenCheck {
     let mut now = monitors_now.to_vec();
     now.sort();
     if now != saved.monitors {
-        return Some(if now.len() != saved.monitors.len() { "a monitor came or went" } else { "a monitor moved or changed size" });
+        if !now.contains(&saved.strip) {
+            return ScreenCheck::Lost(if now.len() != saved.monitors.len() {
+                "a monitor came or went, the strip's among them"
+            } else {
+                "the strip's monitor moved or changed size"
+            });
+        }
+        return ScreenCheck::OthersChanged;
     }
     match window_monitor {
-        Some(m) if m != saved.strip => Some("the window is on another monitor now"),
-        _ => None,
+        Some(m) if m != saved.strip && !settling => ScreenCheck::Lost("the window is on another monitor now"),
+        _ => ScreenCheck::Same,
     }
 }
 
@@ -150,6 +175,8 @@ mod native {
     const APPBAR_CALLBACK: u32 = WM_APP + 0x51;
     /// Posted to ourselves to undock after a screen change, outside the message that found it.
     const DOCK_LOST: u32 = WM_APP + 0x52;
+    /// Posted to ourselves to take the strip again after other monitors changed (§540), outside the message that found it.
+    const STRIP_REFRESH: u32 = WM_APP + 0x53;
     /// `ABN_POSCHANGED`: the AppBar should check its position again.
     const ABN_POSCHANGED: usize = 1;
 
@@ -171,6 +198,9 @@ mod native {
         lost_pending: bool,
         /// The strip last reserved, so a repeat of the same reservation is not logged as an event (§404).
         last_strip: Option<Rect>,
+        /// When other monitors last came or went while the strip's stayed (§540): Windows' moves onto another monitor
+        /// within `SETTLE_MS` of it are held to the strip.
+        others_changed_at: Option<std::time::Instant>,
     }
 
     static STATE: Mutex<Option<State>> = Mutex::new(None);
@@ -214,6 +244,16 @@ mod native {
             let monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
             let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
             GetMonitorInfoW(monitor, &mut info).as_bool().then(|| (rect(info.rcMonitor), rect(info.rcWork)))
+        }
+    }
+
+    /// The monitor whose rectangle is exactly `r`, and its work area; None when no monitor has that rectangle now.
+    fn monitor_at(r: Rect) -> Option<(Rect, Rect)> {
+        unsafe {
+            let to = RECT { left: r.0, top: r.1, right: r.2, bottom: r.3 };
+            let monitor = MonitorFromRect(&to, MONITOR_DEFAULTTONEAREST);
+            let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+            (GetMonitorInfoW(monitor, &mut info).as_bool() && rect(info.rcMonitor) == r).then(|| (rect(info.rcMonitor), rect(info.rcWork)))
         }
     }
 
@@ -283,7 +323,13 @@ mod native {
 
     /// Reserves the strip at `height` (content pixels) and places the window on it. Called on the UI thread.
     fn reserve(hwnd: HWND, height: i32) -> Result<DockRect, String> {
-        let (m, work_before) = window_monitor(hwnd).ok_or("couldn't read the screen Peek is on")?;
+        // §540: once docked, the strip stays on its own monitor; the window is placed back on it below, even when
+        // Windows put it on another monitor while rearranging the screens. The first dock takes the window's monitor.
+        let saved_strip = STATE.lock().ok().and_then(|s| s.as_ref().and_then(|s| s.screens.as_ref().map(|x| x.strip)));
+        let (m, work_before) = saved_strip
+            .and_then(monitor_at)
+            .or_else(|| window_monitor(hwnd))
+            .ok_or("couldn't read the screen Peek is on")?;
         unsafe {
             let mut abd = data(hwnd);
             let (l, t, r, b) = bottom_strip(m, height);
@@ -347,24 +393,64 @@ mod native {
     /// `target` = the monitor a move is about to put the window on (checked instead of where it is now); `force` = a
     /// reason that loses the dock whatever the comparison says (a display-scaling change).
     fn check_screens(hwnd: HWND, why: &str, target: Option<Rect>, force: Option<&'static str>) -> bool {
+        check_screens_placed(hwnd, why, target, force, false)
+    }
+
+    /// `check_screens`, where `placed_by_windows` = the window's monitor now is Windows' choice, not the user's (a
+    /// restore from minimized puts it where Windows remembered it for this screen setup, §405-§407): it is then not a
+    /// reason to lose the dock, as while settling (§540); `reserve` puts it back on the strip.
+    fn check_screens_placed(hwnd: HWND, why: &str, target: Option<Rect>, force: Option<&'static str>, placed_by_windows: bool) -> bool {
         let monitors = monitors_now();
         let on = target.or_else(|| window_monitor(hwnd).map(|(m, _)| m));
         let mut lost: Option<(&'static str, Screens)> = None;
+        let mut kept: Option<Screens> = None;
         if let Ok(mut s) = STATE.lock() {
             if let Some(s) = s.as_mut() {
                 if s.lost_pending {
                     return true;
                 }
-                if let Some(saved) = s.screens.as_ref() {
+                let settling = placed_by_windows || s.others_changed_at.is_some_and(|t| t.elapsed().as_millis() < SETTLE_MS);
+                if let Some(saved) = s.screens.as_mut() {
                     // While minimized the window's own monitor says nothing; only the monitor set counts then.
                     let window_mon = if unsafe { IsIconic(hwnd) }.as_bool() { None } else { on };
-                    if let Some(reason) = force.or_else(|| dock_lost_reason(saved, &monitors, window_mon)) {
-                        s.anchor = None;
-                        s.lost_pending = true;
-                        lost = Some((reason, saved.clone()));
+                    let found = match force {
+                        Some(reason) => ScreenCheck::Lost(reason),
+                        None => screen_check(saved, &monitors, window_mon, settling),
+                    };
+                    match found {
+                        ScreenCheck::Lost(reason) => {
+                            s.anchor = None;
+                            s.lost_pending = true;
+                            lost = Some((reason, saved.clone()));
+                        }
+                        ScreenCheck::OthersChanged => {
+                            // §540 (#301): the strip's monitor is as it was. Take the new set as the one to compare with,
+                            // and hold the window to the strip while Windows rearranges the screens.
+                            kept = Some(saved.clone());
+                            saved.monitors = monitors.clone();
+                            s.others_changed_at = Some(std::time::Instant::now());
+                        }
+                        ScreenCheck::Same => {}
                     }
                 }
             }
+        }
+        if let Some(before) = kept {
+            applog::write(
+                "PEEK",
+                &format!(
+                    "screen change ({why}): other monitors changed; monitors {} -> {}, strip still on {}, window on {}: staying docked",
+                    fmt_monitors(&before.monitors),
+                    fmt_monitors(&monitors),
+                    fmt_rect(before.strip),
+                    on.map(fmt_rect).unwrap_or_else(|| "?".into())
+                ),
+            );
+            // Windows may have moved the strip or the taskbar while rearranging: take the strip again, after this message.
+            unsafe {
+                let _ = PostMessageW(Some(hwnd), STRIP_REFRESH, WPARAM(0), LPARAM(0));
+            }
+            return false;
         }
         match lost {
             Some((reason, saved)) => {
@@ -502,7 +588,7 @@ mod native {
                     },
                     Some((true, height)) => unsafe {
                         // §404: the screens may have changed while minimized (a dock unplugged overnight).
-                        if !check_screens(hwnd, "restore", None, None) {
+                        if !check_screens_placed(hwnd, "restore", None, None, true) {
                             if let Some(s) = STATE.lock().unwrap().as_mut() {
                                 s.registered = true;
                             }
@@ -559,6 +645,18 @@ mod native {
                 }
                 return LRESULT(0);
             }
+            STRIP_REFRESH => {
+                // §540: other monitors changed and the dock stayed; take the strip again on the same monitor.
+                let window = STATE.lock().ok().and_then(|s| {
+                    s.as_ref()
+                        .filter(|s| s.registered && !s.dragging && !s.lost_pending && s.anchor.is_some())
+                        .map(|s| s.window.clone())
+                });
+                if let Some(window) = window {
+                    rereserve(hwnd, &window);
+                }
+                return LRESULT(0);
+            }
             WM_NCDESTROY => {
                 // §404: give the strip back while the window handle is still valid (undock also removes this hook).
                 undock(hwnd.0 as isize, "window destroyed");
@@ -606,6 +704,7 @@ mod native {
                     screens: None,
                     lost_pending: false,
                     last_strip: None,
+                    others_changed_at: None,
                 });
             }
         }
@@ -789,35 +888,54 @@ mod tests {
         Screens { monitors: m, strip }
     }
 
+    use ScreenCheck::{Lost, OthersChanged, Same};
+
     #[test]
     fn the_same_screens_keep_the_dock_in_any_order() {
         let s = saved(&[LAPTOP, EXT_RIGHT], EXT_RIGHT);
-        assert_eq!(dock_lost_reason(&s, &[EXT_RIGHT, LAPTOP], Some(EXT_RIGHT)), None);
+        assert_eq!(screen_check(&s, &[EXT_RIGHT, LAPTOP], Some(EXT_RIGHT), false), Same);
         // The window's monitor unknown: only the set counts.
-        assert_eq!(dock_lost_reason(&s, &[LAPTOP, EXT_RIGHT], None), None);
+        assert_eq!(screen_check(&s, &[LAPTOP, EXT_RIGHT], None, false), Same);
     }
 
     #[test]
-    fn a_monitor_coming_or_going_loses_the_dock() {
+    fn the_strips_monitor_going_away_loses_the_dock() {
         let s = saved(&[LAPTOP, EXT_RIGHT], EXT_RIGHT);
-        assert_eq!(dock_lost_reason(&s, &[LAPTOP], Some(LAPTOP)), Some("a monitor came or went"));
-        assert_eq!(dock_lost_reason(&s, &[LAPTOP, EXT_RIGHT, EXT_LEFT], Some(EXT_RIGHT)), Some("a monitor came or went"));
+        assert_eq!(screen_check(&s, &[LAPTOP], Some(LAPTOP), false), Lost("a monitor came or went, the strip's among them"));
+        // Even while settling.
+        assert_eq!(screen_check(&s, &[LAPTOP], Some(LAPTOP), true), Lost("a monitor came or went, the strip's among them"));
     }
 
     #[test]
-    fn a_monitor_moving_or_changing_size_loses_the_dock() {
-        let s = saved(&[LAPTOP, EXT_RIGHT], LAPTOP);
-        // The external moved from the right to the left of the laptop: same count, other rectangles.
-        assert_eq!(dock_lost_reason(&s, &[LAPTOP, EXT_LEFT], Some(LAPTOP)), Some("a monitor moved or changed size"));
+    fn other_monitors_coming_or_going_keep_the_dock() {
+        // #301: docked on the laptop screen, the docking station connected (three monitors) or disconnected again.
+        let s = saved(&[LAPTOP], LAPTOP);
+        assert_eq!(screen_check(&s, &[LAPTOP, EXT_RIGHT, EXT_LEFT], Some(LAPTOP), false), OthersChanged);
+        // Windows already moving the window to where it was in that screen setup: still kept (and then held).
+        assert_eq!(screen_check(&s, &[LAPTOP, EXT_RIGHT, EXT_LEFT], Some(EXT_RIGHT), false), OthersChanged);
+        let s = saved(&[LAPTOP, EXT_RIGHT, EXT_LEFT], LAPTOP);
+        assert_eq!(screen_check(&s, &[LAPTOP], Some(LAPTOP), false), OthersChanged);
+    }
+
+    #[test]
+    fn the_strips_monitor_moving_or_changing_size_loses_the_dock() {
+        let s = saved(&[LAPTOP, EXT_RIGHT], EXT_RIGHT);
+        // The external moved from the right to the left of the laptop: same count, the strip's rectangle is gone.
+        assert_eq!(screen_check(&s, &[LAPTOP, EXT_LEFT], Some(LAPTOP), false), Lost("the strip's monitor moved or changed size"));
         // A resolution change of the strip's own monitor.
-        assert_eq!(dock_lost_reason(&s, &[(0, 0, 1920, 1200), EXT_RIGHT], None), Some("a monitor moved or changed size"));
+        let s = saved(&[LAPTOP, EXT_RIGHT], LAPTOP);
+        assert_eq!(screen_check(&s, &[(0, 0, 1920, 1200), EXT_RIGHT], None, false), Lost("the strip's monitor moved or changed size"));
+        // Another monitor changing resolution: kept.
+        assert_eq!(screen_check(&s, &[LAPTOP, (2560, 0, 5120, 1440)], Some(LAPTOP), false), OthersChanged);
     }
 
     #[test]
-    fn the_window_landing_on_another_monitor_loses_the_dock() {
+    fn the_window_landing_on_another_monitor_loses_the_dock_unless_the_screens_are_settling() {
         // §404: re-reserving after Windows moved the window used to adopt the new monitor silently.
         let s = saved(&[LAPTOP, EXT_RIGHT], EXT_RIGHT);
-        assert_eq!(dock_lost_reason(&s, &[LAPTOP, EXT_RIGHT], Some(LAPTOP)), Some("the window is on another monitor now"));
+        assert_eq!(screen_check(&s, &[LAPTOP, EXT_RIGHT], Some(LAPTOP), false), Lost("the window is on another monitor now"));
+        // §540: right after other monitors changed, that move is Windows' and is held to the strip.
+        assert_eq!(screen_check(&s, &[LAPTOP, EXT_RIGHT], Some(LAPTOP), true), Same);
     }
 
     #[test]
