@@ -563,3 +563,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §538 TypeScript 6
 - §539 `cross-spawn` 7.1.2 for Dependabot alert #15
 - §540 Docked Peek stays docked when only other monitors come or go (#301)
+- §541 `serde_json` 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650
