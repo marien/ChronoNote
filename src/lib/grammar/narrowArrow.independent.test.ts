@@ -183,7 +183,7 @@ describe("narrow arrow (->) — tokenization & semantics", () => {
       expect(actionLineEnter("-> ")).toEqual({ removeSymbol: true });
       expect(actionLineEnter("-> # ")).toEqual({ removeSymbol: true });
       expect(actionLineEnter("-> o ")).toEqual({ removeSymbol: true });
-      expect(actionLineEnter("->| text", 2)).toEqual({ plain: true });
+      expect(actionLineEnter("-> text", 2)).toEqual({ plain: true });
       expect(actionLineEnter("a -> b")).toBeNull();
     });
   });

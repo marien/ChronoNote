@@ -424,7 +424,8 @@ describe("dotparen numbered items (1.) — key table", () => {
       label: "Rule 5 mixed: Backspace renumbers .) items while leaving interleaved 1. item untouched",
       input: "1.) a\n1. x\n2.) |b\n3.) c",
       key: "Backspace",
-      expected: "1.) a\n1. x\n    |b\n2.) c",
+      // The line joins the item right above it (`1. x`, text column 3), as `1)` / `1.` lists do today.
+      expected: "1.) a\n1. x\n   |b\n2.) c",
     },
     {
       label: "Rule 5 mixed: Shift-Tab on 1.) sub-item under 1.) parent skips interleaved 1. x",
