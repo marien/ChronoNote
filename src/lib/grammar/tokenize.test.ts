@@ -399,6 +399,8 @@ describe("tokenizeLine due and dueWord (Section 1 table)", () => {
         "\\* item",
         "\\! note",
         "\\1. not a list",
+        "\\1.) not a list",
+        "\\1.2.) not a list",
         "\\=> not a follow-up",
         "  \\# indented",
         "\\# task by:tomorrow",

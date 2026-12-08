@@ -15,7 +15,7 @@ interface SpecNumberedItem {
   indentCols: number;
   lead: string;
   numbers: number[];
-  delim: "." | ")";
+  delim: "." | ")" | ".)";
   body: string;
 }
 
@@ -74,7 +74,7 @@ function parseSpecLine(line: string, lineIndex: number): SpecLine {
     };
   }
 
-  const numMatch = line.match(/^([ \t]*)([#vx>o.,] )?(\d+(?:\.\d+)*)([.)]) (.*)$/);
+  const numMatch = line.match(/^([ \t]*)([#vx>o.,] )?(\d+(?:\.\d+)*)(\.\)|[.)]) (.*)$/);
   if (numMatch) {
     const parts = numMatch[3].split(".").map((p) => Number(p));
     if (parts.every((n) => Number.isInteger(n) && n >= 1)) {
@@ -85,7 +85,7 @@ function parseSpecLine(line: string, lineIndex: number): SpecLine {
         indentCols: indentColumns(numMatch[1]),
         lead: numMatch[2] ?? "",
         numbers: parts,
-        delim: numMatch[4] as "." | ")",
+        delim: numMatch[4] as "." | ")" | ".)",
         body: numMatch[5],
       };
     }
@@ -213,7 +213,7 @@ function assertSpecInvariants(
   for (const block of blocks) {
     // Track active parent chain and sibling groups by (parentLine, indentCols, delimiter, parts-unless-indented-numbered-parent).
     const groupLastByKey = new Map<string, SpecNumberedItem>();
-    const chains = new Map<number, Map<"." | ")", SpecNumberedItem[]>>();
+    const chains = new Map<number, Map<"." | ")" | ".)", SpecNumberedItem[]>>();
     const parentStack: (SpecNumberedItem | SpecBulletItem)[] = [];
 
     const clearStrictlyDeeper = (indentCols: number) => {
@@ -316,7 +316,7 @@ const LEAD_ARB = fc.constantFrom("", "# ", "v ", "> ", "x ", "o ", ". ", ", ");
 const generatedListDocArb: fc.Arbitrary<GeneratedDoc> = fc
   .record({
     useTabs: fc.boolean(),
-    delim: fc.constantFrom<"." | ")">(".", ")"),
+    delim: fc.constantFrom<"." | ")" | ".)">(".", ")", ".)"),
     dottedChildren: fc.boolean(),
     flatStyle: fc.boolean(),
     topStart: fc.constantFrom(1, 4, 8),
@@ -442,7 +442,7 @@ describe("Numbered list properties (docs/spec.md §2.4)", { timeout: 30_000 }, (
           const lineIdx = numberedIndices[targetPick % numberedIndices.length];
           const lineText = lines[lineIdx];
           const lineStart = lineStartOffset(lines, lineIdx);
-          const markerMatch = lineText.match(/^[ \t]*(?:[#vx>o.,] )?\d+(?:\.\d+)*[.)] /);
+          const markerMatch = lineText.match(/^[ \t]*(?:[#vx>o.,] )?\d+(?:\.\d+)*(?:\.\)|[.)]) /);
           const markerEnd = lineStart + (markerMatch ? markerMatch[0].length : 0);
 
           // Place caret depending on operation:
@@ -557,7 +557,7 @@ describe("Numbered list properties (docs/spec.md §2.4)", { timeout: 30_000 }, (
           const i2 = numberedIndices[pickB % numberedIndices.length];
           const lo = Math.min(i1, i2);
           const hi = Math.max(i1, i2);
-          const loMatch = lines[lo].match(/^[ \t]*(?:[#vx>o.,] )?\d+(?:\.\d+)*[.)] /);
+          const loMatch = lines[lo].match(/^[ \t]*(?:[#vx>o.,] )?\d+(?:\.\d+)*(?:\.\)|[.)]) /);
           const selFrom = lineStartOffset(lines, lo) + (loMatch ? loMatch[0].length : 0);
           const selTo = lineStartOffset(lines, hi) + lines[hi].length;
 
