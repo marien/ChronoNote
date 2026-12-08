@@ -17,6 +17,14 @@ const realisticLineArb = fc
       " => o topic",
       " => . discussed",
       " => plain step",
+      " -> @alice",
+      " -> # follow up",
+      " -> v done",
+      " -> > later",
+      " -> x won't do",
+      " -> o topic",
+      " -> . discussed",
+      " -> plain step",
       " (@bob, @carol)",
       " @dana",
       " (topic)",
@@ -81,7 +89,10 @@ function assertTokenInvariants(line: string, tokens: Token[]) {
         break;
       case "arrow":
         expect(token.replaced).toBe(true);
-        expect(slice.startsWith("=>")).toBe(true);
+        expect(["=>", "->"]).toContain(token.symbol);
+        expect(slice.length).toBe(3);
+        expect(slice.startsWith(token.symbol!)).toBe(true);
+        expect(/\s/.test(slice[2])).toBe(true);
         break;
       case "consequence":
         expect(token.replaced).toBe(true);

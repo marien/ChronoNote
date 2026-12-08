@@ -4,6 +4,7 @@ import type { ActionSnapshotItem } from "./types";
 import type { TranslationKey, TranslationParams } from "./i18n/schema";
 import { groupByDue, itemDueDate, type DueGroupKey } from "./dueOverview";
 import { dueItems, innermostActionSymbol, stripLeadingToken } from "./tokens";
+import { tokenAfterArrow, tokenizeLine } from "./grammar/tokenize";
 import {
   escapeRegExp,
   isDecisionLine,
@@ -49,7 +50,7 @@ export function nodeState(item: ActionSnapshotItem): State | null {
 export function nodeText(item: ActionSnapshotItem): string {
   if (isWhole(item)) return stripLeadingToken(item.line).trim();
   const part = item.line.slice(item.partFrom ?? 0, item.partTo ?? item.line.length).trim();
-  if (part.startsWith("=>")) return part.replace(/^=>\s+(?:[#v>x](?:\s+|$))?/, "");
+  if (part.startsWith("=>") || part.startsWith("->")) return part.replace(/^[=-]>\s+(?:[#v>x](?:\s+|$))?/, "");
   return part.replace(/^[#v>x](?:\s+|$)/, "");
 }
 
@@ -65,8 +66,8 @@ export function nodeTextRange(item: ActionSnapshotItem): { from: number; to: num
   const trimmedStart = rawPart.slice(leadWs);
 
   let prefixLen = 0;
-  if (trimmedStart.startsWith("=>")) {
-    const m = trimmedStart.match(/^=>\s+(?:[#v>x](?:\s+|$))?/);
+  if (trimmedStart.startsWith("=>") || trimmedStart.startsWith("->")) {
+    const m = trimmedStart.match(/^[=-]>\s+(?:[#v>x](?:\s+|$))?/);
     prefixLen = m ? m[0].length : 0;
   } else {
     const m = trimmedStart.match(/^[#v>x](?:\s+|$)/);
@@ -226,6 +227,11 @@ export function nodeMatchesQuery(
   return true;
 }
 
+function hasDelegatedArrow(line: string): boolean {
+  const tokens = tokenizeLine(line);
+  return tokens.some((t, i) => t.kind === "arrow" && tokenAfterArrow(line, tokens, i)?.kind === "assignee");
+}
+
 /** Normal view's state rule (a): "Only open", and delegated parts only with `@` in the filter. */
 function passesState(
   item: ActionSnapshotItem,
@@ -237,7 +243,7 @@ function passesState(
   const onlyOpen = hasIs ? Boolean(operators?.isOpen) : f.onlyOpen;
   if (onlyOpen && nodeState(item) !== "#") return false;
   if (operators?.isDone && nodeState(item) !== "v") return false;
-  if (isWhole(item) && item.line.includes("=> @") && !f.showDelegated) return false;
+  if (isWhole(item) && !f.showDelegated && hasDelegatedArrow(item.line)) return false;
   return true;
 }
 

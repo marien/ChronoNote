@@ -9,23 +9,23 @@ export type TokenKind =
   | "topic" // o . , at line start; includes the trailing space
   | "bullet" // - * at line start or after action/topic; includes the trailing space
   | "emphasis" // `! ` at column 0, indented, or after action/topic; covers to end of line
-  | "arrow" // the `=> ` of a follow-up / delegation / consequence
-  | "consequence" // the # v > x after `=> `, with its trailing space
-  | "consequenceTopic" // the o . , after `=> `, with its trailing space
-  | "assignee" // @name: after `=> `, bare, or inside a (@a, @b) list
+  | "arrow" // the `=> ` or `-> ` of a follow-up / delegation / consequence
+  | "consequence" // the # v > x after `=> ` or `-> `, with its trailing space
+  | "consequenceTopic" // the o . , after `=> ` or `-> `, with its trailing space
+  | "assignee" // @name: after `=> ` or `-> `, bare, or inside a (@a, @b) list
   | "topicTag" // (topic) right after an action or topic symbol
   | "paren" // any other `(word)`: recognised (and consumed) but not decorated
   | "due" // by: followed by a valid calendar date YYYY-MM-DD
   | "dueWord" // by: followed by non-space chars not a valid ISO date
   | "forwardLink" // (>YYYY-MM-DD#Section) or (<YYYY-MM-DD#Section)
-  | "escape"; // leading \ escaping a marker, or \ before =>
+  | "escape"; // leading \ escaping a marker, or \ before => / ->
 
 export interface Token {
   kind: TokenKind;
   /** Offsets in the line. Leading indentation is never part of a token. */
   from: number;
   to: number;
-  /** "#", "v", ">", "x", "o", ".", ",", "-", "*" (or "!" for emphasis). */
+  /** "#", "v", ">", "x", "o", ".", ",", "-", "*", "=>", "->" (or "!" for emphasis). */
   symbol?: string;
   /** Drawn as a glyph widget (and atomic in the editor), not marked in place. */
   replaced: boolean;
@@ -170,16 +170,16 @@ export function getLineActionParts(line: string, tokens: readonly Token[]): Acti
 const LINE_START = new RegExp(String.raw`^(\s*)(?:(${ACTION_CLASS})|(${TOPIC_CLASS})|(${BULLET_CLASS}))\s`);
 
 const LEADING_ESCAPE = new RegExp(
-  String.raw`^(\s*)\\(?:(?:${ACTION_CLASS}|${TOPIC_CLASS}|${BULLET_CLASS}|!|=>)\s|[1-9]\d{0,8}(?:\.[1-9]\d{0,8})*(?:\.\)|[.)])\s)`,
+  String.raw`^(\s*)\\(?:(?:${ACTION_CLASS}|${TOPIC_CLASS}|${BULLET_CLASS}|!|[=-]>)\s|[1-9]\d{0,8}(?:\.[1-9]\d{0,8})*(?:\.\)|[.)])\s)`,
 );
 
 const BULLET_AFTER_STATE = new RegExp(String.raw`^(${BULLET_CLASS})\s`);
 
-// Alternatives in the editor's order: `\=> ` (escaped arrow), `=> @name`, `=> <symbol> `, `=> <topic> `, `=> `,
+// Alternatives in the editor's order: `\=> ` / `\-> ` (escaped arrow), `=> @name`, `=> <symbol> `, `=> <topic> `, `=> `,
 // bare `@name` (not glued to a word, `@` or `/`, though `/` right after a name is fine: `@a/@b`; also each name in `(@a, @b)`, which has no meaning of its own),
-// `(word)` (never `(@…)`). Spaces between `=>` and its symbol or `@name` stay in the text; each marker stays symbol + 1 space.
+// `(word)` (never `(@…)`). Spaces between `=>`/`->` and its symbol or `@name` stay in the text; each marker stays symbol + 1 space.
 const INLINE = new RegExp(
-  String.raw`\\=>\s|=>\s+@(${NAME_CHAR}+)|=>\s+(${ACTION_CLASS})\s|=>\s+(${TOPIC_CLASS})\s|=>\s|${NAME_START}@(${NAME_CHAR}+)|\((?!@)([^\s()]+)\)`,
+  String.raw`\\(?:[=-]>)\s|[=-]>\s+@(${NAME_CHAR}+)|[=-]>\s+(${ACTION_CLASS})\s|[=-]>\s+(${TOPIC_CLASS})\s|[=-]>\s|${NAME_START}@(${NAME_CHAR}+)|\((?!@)([^\s()]+)\)`,
   "gu",
 );
 
@@ -300,7 +300,7 @@ export function tokenizeLine(line: string, options?: TokenizeOptions): Token[] {
   }
 
   let hasTopicTag = false;
-  if (line.includes("=>") || line.includes("@") || line.includes("(")) {
+  if (line.includes("=>") || line.includes("->") || line.includes("@") || line.includes("(")) {
     INLINE.lastIndex = scanFrom;
     let m: RegExpExecArray | null;
     while ((m = INLINE.exec(line)) !== null) {
@@ -309,20 +309,20 @@ export function tokenizeLine(line: string, options?: TokenizeOptions): Token[] {
       if (fwdLinks.some((f) => from < f.to && to > f.from)) {
         continue;
       }
-      if (m[0].startsWith("\\")) {
+      if (m[0].charCodeAt(0) === 92) {
         tokens.push({ kind: "escape", from, to: from + 1, replaced: false });
       } else if (m[1] !== undefined) {
-        tokens.push({ kind: "arrow", from, to: from + 3, replaced: true });
+        tokens.push({ kind: "arrow", from, to: from + 3, symbol: m[0].charCodeAt(0) === 61 ? "=>" : "->", replaced: true });
         const symFrom = to - m[1].length - 1;
         tokens.push({ kind: "assignee", from: symFrom, to, replaced: false });
       } else if (m[2] !== undefined) {
-        tokens.push({ kind: "arrow", from, to: from + 3, replaced: true });
+        tokens.push({ kind: "arrow", from, to: from + 3, symbol: m[0].charCodeAt(0) === 61 ? "=>" : "->", replaced: true });
         tokens.push({ kind: "consequence", from: to - 2, to, symbol: m[2], replaced: true });
       } else if (m[3] !== undefined) {
-        tokens.push({ kind: "arrow", from, to: from + 3, replaced: true });
+        tokens.push({ kind: "arrow", from, to: from + 3, symbol: m[0].charCodeAt(0) === 61 ? "=>" : "->", replaced: true });
         tokens.push({ kind: "consequenceTopic", from: to - 2, to, symbol: m[3], replaced: true });
-      } else if (m[0].startsWith("=>")) {
-        tokens.push({ kind: "arrow", from, to, replaced: true });
+      } else if (m[4] === undefined && m[5] === undefined) {
+        tokens.push({ kind: "arrow", from, to, symbol: m[0].charCodeAt(0) === 61 ? "=>" : "->", replaced: true });
       } else if (m[4] !== undefined) {
         tokens.push({ kind: "assignee", from, to, replaced: false });
       } else {

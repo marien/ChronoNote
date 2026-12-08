@@ -34,16 +34,16 @@ describe("tokenizeLine", () => {
   });
 
   it("plain arrow", () => {
-    expect(tokenizeLine("a => b")).toEqual([{ kind: "arrow", from: 2, to: 5, replaced: true }]);
+    expect(tokenizeLine("a => b")).toEqual([{ kind: "arrow", from: 2, to: 5, symbol: "=>", replaced: true }]);
   });
 
   it("arrow with a consequence symbol", () => {
     expect(tokenizeLine("a => # b")).toEqual([
-      { kind: "arrow", from: 2, to: 5, replaced: true },
+      { kind: "arrow", from: 2, to: 5, symbol: "=>", replaced: true },
       { kind: "consequence", from: 5, to: 7, symbol: "#", replaced: true },
     ]);
     expect(tokenizeLine("a => o b")).toEqual([
-      { kind: "arrow", from: 2, to: 5, replaced: true },
+      { kind: "arrow", from: 2, to: 5, symbol: "=>", replaced: true },
       { kind: "consequenceTopic", from: 5, to: 7, symbol: "o", replaced: true },
     ]);
   });
@@ -51,7 +51,7 @@ describe("tokenizeLine", () => {
   it("arrow with an assignee", () => {
     expect(tokenizeLine("# t => @dana ok")).toEqual([
       { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
-      { kind: "arrow", from: 4, to: 7, replaced: true },
+      { kind: "arrow", from: 4, to: 7, symbol: "=>", replaced: true },
       { kind: "assignee", from: 7, to: 12, replaced: false },
     ]);
   });
@@ -142,17 +142,17 @@ describe("tokenizeLine", () => {
 
     // 3. Agenda topic after follow-up arrow
     expect(tokenizeLine("text => o topic")).toEqual([
-      { kind: "arrow", from: 5, to: 8, replaced: true },
+      { kind: "arrow", from: 5, to: 8, symbol: "=>", replaced: true },
       { kind: "consequenceTopic", from: 8, to: 10, symbol: "o", replaced: true },
     ]);
     expect(tokenizeLine("text => . done")).toEqual([
-      { kind: "arrow", from: 5, to: 8, replaced: true },
+      { kind: "arrow", from: 5, to: 8, symbol: "=>", replaced: true },
       { kind: "consequenceTopic", from: 8, to: 10, symbol: ".", replaced: true },
     ]);
 
     // 4. Topic tag after topic symbol
     expect(tokenizeLine("=> o (budget) x")).toEqual([
-      { kind: "arrow", from: 0, to: 3, replaced: true },
+      { kind: "arrow", from: 0, to: 3, symbol: "=>", replaced: true },
       { kind: "consequenceTopic", from: 3, to: 5, symbol: "o", replaced: true },
       { kind: "topicTag", from: 5, to: 13, replaced: false },
     ]);
@@ -163,7 +163,7 @@ describe("tokenizeLine", () => {
 
     // Still plain / unchanged
     expect(tokenizeLine("=> @dana x")).toEqual([
-      { kind: "arrow", from: 0, to: 3, replaced: true },
+      { kind: "arrow", from: 0, to: 3, symbol: "=>", replaced: true },
       { kind: "assignee", from: 3, to: 8, replaced: false },
     ]);
     expect(tokenizeLine("text o x")).toEqual([]);
@@ -205,7 +205,7 @@ describe("tokenizeLine due and dueWord (Section 1 table)", () => {
   it(". budget => # send numbers by:2026-10-28 -> due 2026-10-28, in the consequence part", () => {
     expect(tokenizeLine(". budget => # send numbers by:2026-10-28")).toEqual([
       { kind: "topic", from: 0, to: 2, symbol: ".", replaced: true },
-      { kind: "arrow", from: 9, to: 12, replaced: true },
+      { kind: "arrow", from: 9, to: 12, symbol: "=>", replaced: true },
       { kind: "consequence", from: 12, to: 14, symbol: "#", replaced: true },
       { kind: "due", from: 27, to: 40, date: "2026-10-28", replaced: false },
     ]);
@@ -214,14 +214,14 @@ describe("tokenizeLine due and dueWord (Section 1 table)", () => {
   it("# ask Sam => he agreed by:2026-10-28 -> due 2026-10-28, belongs to the # part", () => {
     expect(tokenizeLine("# ask Sam => he agreed by:2026-10-28")).toEqual([
       { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
-      { kind: "arrow", from: 10, to: 13, replaced: true },
+      { kind: "arrow", from: 10, to: 13, symbol: "=>", replaced: true },
       { kind: "due", from: 23, to: 36, date: "2026-10-28", replaced: false },
     ]);
   });
 
   it("=> @dana send the slides by:2026-10-29 -> due 2026-10-29, delegated part", () => {
     expect(tokenizeLine("=> @dana send the slides by:2026-10-29")).toEqual([
-      { kind: "arrow", from: 0, to: 3, replaced: true },
+      { kind: "arrow", from: 0, to: 3, symbol: "=>", replaced: true },
       { kind: "assignee", from: 3, to: 8, replaced: false },
       { kind: "due", from: 25, to: 38, date: "2026-10-29", replaced: false },
     ]);
@@ -231,7 +231,7 @@ describe("tokenizeLine due and dueWord (Section 1 table)", () => {
     expect(tokenizeLine("# a by:2026-10-30 => # b by:2026-10-31")).toEqual([
       { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
       { kind: "due", from: 4, to: 17, date: "2026-10-30", replaced: false },
-      { kind: "arrow", from: 18, to: 21, replaced: true },
+      { kind: "arrow", from: 18, to: 21, symbol: "=>", replaced: true },
       { kind: "consequence", from: 21, to: 23, symbol: "#", replaced: true },
       { kind: "due", from: 25, to: 38, date: "2026-10-31", replaced: false },
     ]);
@@ -355,15 +355,15 @@ describe("tokenizeLine due and dueWord (Section 1 table)", () => {
 
     it("supports multiple spaces after => before consequence symbol or @name", () => {
       expect(tokenizeLine("a =>  # call")).toEqual([
-        { kind: "arrow", from: 2, to: 5, replaced: true },
+        { kind: "arrow", from: 2, to: 5, symbol: "=>", replaced: true },
         { kind: "consequence", from: 6, to: 8, symbol: "#", replaced: true },
       ]);
       expect(tokenizeLine("a =>  o topic")).toEqual([
-        { kind: "arrow", from: 2, to: 5, replaced: true },
+        { kind: "arrow", from: 2, to: 5, symbol: "=>", replaced: true },
         { kind: "consequenceTopic", from: 6, to: 8, symbol: "o", replaced: true },
       ]);
       expect(tokenizeLine("a =>   @dana")).toEqual([
-        { kind: "arrow", from: 2, to: 5, replaced: true },
+        { kind: "arrow", from: 2, to: 5, symbol: "=>", replaced: true },
         { kind: "assignee", from: 7, to: 12, replaced: false },
       ]);
       expect(getLineActionParts("a =>  # call", tokenizeLine("a =>  # call"))).toEqual([
@@ -458,6 +458,69 @@ describe("tokenizeLine due and dueWord (Section 1 table)", () => {
         },
       ]);
       expect(tokenizeLine("a (>2026-11-20#unclosed (1)").some((t) => t.kind === "forwardLink")).toBe(false);
+    });
+  });
+
+  describe("narrow arrow (->)", () => {
+    it("recognises plain -> , delegation, consequences, topic tags, and due dates", () => {
+      expect(tokenizeLine("a -> b")).toEqual([{ kind: "arrow", from: 2, to: 5, symbol: "->", replaced: true }]);
+      expect(tokenizeLine("-> @dana call")).toEqual([
+        { kind: "arrow", from: 0, to: 3, symbol: "->", replaced: true },
+        { kind: "assignee", from: 3, to: 8, replaced: false },
+      ]);
+      for (const sym of ["#", "v", ">", "x"]) {
+        expect(tokenizeLine(`-> ${sym} call`)).toEqual([
+          { kind: "arrow", from: 0, to: 3, symbol: "->", replaced: true },
+          { kind: "consequence", from: 3, to: 5, symbol: sym, replaced: true },
+        ]);
+      }
+      for (const sym of ["o", ".", ","]) {
+        expect(tokenizeLine(`-> ${sym} topic`)).toEqual([
+          { kind: "arrow", from: 0, to: 3, symbol: "->", replaced: true },
+          { kind: "consequenceTopic", from: 3, to: 5, symbol: sym, replaced: true },
+        ]);
+      }
+      expect(tokenizeLine("-> # (topic) call by:2026-10-30")).toEqual([
+        { kind: "arrow", from: 0, to: 3, symbol: "->", replaced: true },
+        { kind: "consequence", from: 3, to: 5, symbol: "#", replaced: true },
+        { kind: "topicTag", from: 5, to: 12, replaced: false },
+        { kind: "due", from: 18, to: 31, date: "2026-10-30", replaced: false },
+      ]);
+      expect(tokenizeLine("a ->  # call")).toEqual([
+        { kind: "arrow", from: 2, to: 5, symbol: "->", replaced: true },
+        { kind: "consequence", from: 6, to: 8, symbol: "#", replaced: true },
+      ]);
+      expect(tokenizeLine("a ->  @dana")).toEqual([
+        { kind: "arrow", from: 2, to: 5, symbol: "->", replaced: true },
+        { kind: "assignee", from: 6, to: 11, replaced: false },
+      ]);
+      expect(tokenizeLine("# a by:2026-10-30 -> # b by:2026-10-31")).toEqual([
+        { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
+        { kind: "due", from: 4, to: 17, date: "2026-10-30", replaced: false },
+        { kind: "arrow", from: 18, to: 21, symbol: "->", replaced: true },
+        { kind: "consequence", from: 21, to: 23, symbol: "#", replaced: true },
+        { kind: "due", from: 25, to: 38, date: "2026-10-31", replaced: false },
+      ]);
+    });
+
+    it("escapes \\-> at line start (including indented) and mid-line", () => {
+      expect(tokenizeLine("\\-> not a follow-up")).toEqual([{ kind: "escape", from: 0, to: 1, replaced: false }]);
+      expect(tokenizeLine("  \\-> indented")).toEqual([{ kind: "escape", from: 2, to: 3, replaced: false }]);
+      expect(tokenizeLine("a \\-> b")).toEqual([{ kind: "escape", from: 2, to: 3, replaced: false }]);
+      expect(tokenizeLine("a \\-> # call by:tomorrow")).toEqual([{ kind: "escape", from: 2, to: 3, replaced: false }]);
+      expect(tokenizeLine("# parent \\-> # child")).toEqual([
+        { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
+        { kind: "escape", from: 9, to: 10, replaced: false },
+      ]);
+    });
+
+    it("rule 5 non-arrows and partial arrows", () => {
+      expect(tokenizeLine("->x")).toEqual([]);
+      expect(tokenizeLine("a->b")).toEqual([]);
+      expect(tokenizeLine("<-")).toEqual([]);
+      expect(tokenizeLine("---")).toEqual([]);
+      expect(tokenizeLine("-->  x")).toEqual([{ kind: "arrow", from: 1, to: 4, symbol: "->", replaced: true }]);
+      expect(tokenizeLine("- > x")).toEqual([{ kind: "bullet", from: 0, to: 2, symbol: "-", replaced: true }]);
     });
   });
 });

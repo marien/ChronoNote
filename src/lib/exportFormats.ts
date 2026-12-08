@@ -1,6 +1,6 @@
 /** Pure export format conversions (Markdown and HTML) from ChronoNote plain-text grammar.
  * Uses the tokenizer, title-line detection, and glyph table rather than duplicate regexes. */
-import { ARROW_GLYPH, GLYPHS, glyphSpecForSymbol } from "./grammar/glyphs";
+import { arrowGlyphFor, GLYPHS, glyphSpecForSymbol } from "./grammar/glyphs";
 import { isSetextUnderline, isTitleLine, isTitleUnderline, tokenizeLine, type Token } from "./grammar/tokenize";
 
 const DEFERRED_GLYPH_HTML =
@@ -117,7 +117,7 @@ function renderHtmlInline(line: string, from: number, tokens: Token[]): string {
       chunk = "";
     }
     if (t.kind === "arrow") {
-      parts.push(`${ARROW_GLYPH.char} `);
+      parts.push(`${arrowGlyphFor(t.symbol).char} `);
     } else if (t.kind === "consequence" && t.symbol === ">") {
       parts.push(`${DEFERRED_GLYPH_HTML} `);
       pendingDeferred = true;

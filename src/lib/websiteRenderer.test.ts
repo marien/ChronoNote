@@ -32,7 +32,7 @@ function appMarks(line: string): string[] {
         break;
       case "bullet": out.push("bullet"); break;
       case "arrow": out.push("arrow"); break;
-      case "assignee": out.push(`name:${text.replace(/^=>\s+/, "")}`); break;
+      case "assignee": out.push(`name:${text.replace(/^[=-]>\s+/, "")}`); break;
       case "topicTag": out.push(`tag:${text.slice(1, -1)}`); break;
       case "due": out.push(`due:${t.date}`); break;
       case "forwardLink": out.push(`fwd:${t.dir}${t.date}${t.section !== undefined ? "#" + t.section : ""}`); break;
@@ -102,6 +102,12 @@ const LINES = [
   ". budget => # send figures",
   ". budget by:2026-11-20 => # send by:2026-11-20",
   "=> follow-up by:2026-11-20",
+  "-> they agreed on May",
+  "-> @Joan finds referees",
+  "-> # send the minutes",
+  "-> o raise it next time",
+  ". budget -> # send figures",
+  "\\-> not a follow-up",
   "# ask @René => @Zoë/@Ann",
   "mail dana@example.com, see x.y/@a/@b and/@c",
   "# task => @dana check",
@@ -137,5 +143,16 @@ describe("website preview renderer (§535)", () => {
     expect(status(`# a by:${iso(-1)}`)).toEqual(["due-overdue"]);
     expect(status(`v a by:${iso(-1)}`)).toEqual(["due-resolved"]);
     expect(status(`. budget by:${iso(-1)} => # send by:${iso(-1)}`)).toEqual(["due-overdue"]);
+  });
+
+  it("draws narrow arrow \\u2192 for -> and keeps ➔ for =>", () => {
+    const arrowText = (line: string) => {
+      const host = document.createElement("div");
+      host.append(render(line));
+      return host.querySelector(".g-follow")?.textContent;
+    };
+    expect(arrowText("=> plain")).toBe("➔");
+    expect(arrowText("-> plain")).toBe("\u2192");
+    expect(arrowText("-> # task")).toBe("\u2192");
   });
 });

@@ -823,6 +823,7 @@ describe("historyActionOnlyText (§4 of the design doc)", () => {
   const f = (line: string) => controller.historyActionOnlyText(line);
   it("a prose lead-in with a trailing action → just the action", () => {
     expect(f("Talked to Sam => # follow up")).toBe("# follow up");
+    expect(f("Talked to Sam -> # follow up")).toBe("# follow up");
   });
   it("no '=> ' at all → null", () => {
     expect(f("# renew the cert")).toBeNull();

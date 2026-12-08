@@ -90,12 +90,12 @@
     var cls = BOX[sym] || RING[sym];
     return cls ? span("g g2 " + cls, [span("ink", [sym]), " "]) : span("g g2 g-bullet", ["• "]);
   }
-  // `=>` and its spaces (n characters): the first three become the 3ch arrow, any further spaces stay text.
-  function arrow(n) { return [span("g g3 g-follow", ["➔"]), " ".repeat(Math.max(0, n - 3))]; }
+  // `=>` / `->` and their spaces (n characters): the first three become the 3ch arrow, any further spaces stay text.
+  function arrow(sym, n) { return [span("g g3 g-follow", [sym === "->" ? "\u2192" : "➔"]), " ".repeat(Math.max(0, n - 3))]; }
   // A name's `@` may not follow a word character, `@` or `/`, except a `/` right after a name (`@a/@b`, §534).
   var NAME = "[\\p{L}\\p{M}\\p{N}_-]", GLUE = "[\\p{L}\\p{M}\\p{N}_@/]";
   var INLINE = new RegExp(
-    "(=>\\s+)(?:@(" + NAME + "+)|([#vx>])\\s|([o.,])\\s)?" +
+    "([=-]>\\s+)(?:@(" + NAME + "+)|([#vx>])\\s|([o.,])\\s)?" +
       "|(?:(?<!" + GLUE + ")|(?<=(?<!" + GLUE + ")@" + NAME + "+(?:/@" + NAME + "+)*/))@(" + NAME + "+)" +
       "|\\(([<>])(\\d{4}-\\d{2}-\\d{2})(?:#([^)]*))?\\)" +
       "|(?<!\\S)by:(\\d{4}-\\d{2}-\\d{2})(?!\\S)",
@@ -117,7 +117,7 @@
       if (m[1] !== undefined) {
         state = m[3] || m[4];
         if (out.openAt < 0 && (state === "#" || state === "o")) out.openAt = out.length;
-        out.push.apply(out, arrow(m[1].length));
+        out.push.apply(out, arrow(m[1].slice(0, 2), m[1].length));
         if (m[2] !== undefined) out.push(span("badge", ["@" + m[2]]));
         else if (state) out.push(mark(state));
       } else if (m[9] !== undefined && !BOX[state]) {
@@ -151,6 +151,7 @@
   function render(line) {
     var indent = (line.match(/^ +/) || [""])[0];
     var rest = line.slice(indent.length), out = [indent], m;
+    if (/^\\[=-]>\s/.test(rest)) return frag(out.concat(span("esc", ["\\"]), rest.slice(1, 4), inline(rest.slice(4))));
     if (/^\\[#vx>o.,!*-]/.test(rest)) return frag(out.concat(span("esc", ["\\"]), inline(rest.slice(1))));
     if (rest.indexOf("! ") === 0) {
       rest = rest.slice(2);
@@ -159,9 +160,9 @@
       return frag(out.concat(span("emph", emphKids.concat(inline(rest)))));
     }
     var sym, head;
-    if ((m = rest.match(/^=>\s+([#vx>o.,])\s/))) {
-      // `=> # ` leading a line: a consequence, with a state of its own.
-      sym = m[1]; head = arrow(m[0].length - 2).concat(mark(sym)); rest = rest.slice(m[0].length);
+    if ((m = rest.match(/^([=-]>)\s+([#vx>o.,])\s/))) {
+      // `=> # ` / `-> # ` leading a line: a consequence, with a state of its own.
+      sym = m[2]; head = arrow(m[1], m[0].length - 2).concat(mark(sym)); rest = rest.slice(m[0].length);
     } else if ((m = rest.match(/^([#vx>o.,]) /))) {
       sym = m[1]; head = [mark(sym)]; rest = rest.slice(2);
     } else if ((m = rest.match(/^[-*] /))) {

@@ -9,7 +9,7 @@ import { locale, t } from "../i18n";
 import { dueWordExtra } from "../date";
 
 const NUMBERED_MARKER = NUMBERED_MARKER_SOURCE;
-const MARKER_HEAD = String.raw`(?:=>\s+(?:${ACTION_CLASS}|${TOPIC_CLASS})|=>|(?:${ACTION_CLASS}|${TOPIC_CLASS})\s+(?:!\s+${BULLET_CLASS}|!|${BULLET_CLASS}|${NUMBERED_MARKER})|!\s+${BULLET_CLASS}|${ACTION_CLASS}|${TOPIC_CLASS}|${BULLET_CLASS}|!|${NUMBERED_MARKER})`;
+const MARKER_HEAD = String.raw`(?:[=-]>\s+(?:${ACTION_CLASS}|${TOPIC_CLASS})|[=-]>|(?:${ACTION_CLASS}|${TOPIC_CLASS})\s+(?:!\s+${BULLET_CLASS}|!|${BULLET_CLASS}|${NUMBERED_MARKER})|!\s+${BULLET_CLASS}|${ACTION_CLASS}|${TOPIC_CLASS}|${BULLET_CLASS}|!|${NUMBERED_MARKER})`;
 /** A line that so far holds only a leading marker (`# `, `=> `, `# - `, `1. `, etc.), with nothing typed after it. */
 const EMPTY_MARKER = new RegExp(String.raw`^(\s*)${MARKER_HEAD}\s+$`);
 /** Pasted text whose first line starts with a leading marker of its own. */

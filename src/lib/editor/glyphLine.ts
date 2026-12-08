@@ -1,4 +1,4 @@
-import { ARROW_GLYPH, GLYPHS, glyphSpecForSymbol } from "../grammar/glyphs";
+import { arrowGlyphFor, GLYPHS, glyphSpecForSymbol } from "../grammar/glyphs";
 import { getLineActionParts, tokenizeLine } from "../grammar/tokenize";
 import { dueStatus } from "../tokens";
 import { longDate, todayISO } from "../date";
@@ -30,6 +30,18 @@ export interface ParseGlyphLineOpts {
 export function glyphForSymbol(sym: string): GlyphPart {
   const g = glyphSpecForSymbol(sym);
   return { text: g.char, cls: g.cls };
+}
+
+/** Arrow glyph character for a delegated-only row (`=> @name` or `-> @name`), matching the row's own arrow. */
+export function delegatedArrowGlyph(line: string, from = 0, to = line.length): GlyphPart {
+  const tokens = tokenizeLine(line);
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const t = tokens[i];
+    if (t.kind === "arrow" && t.from >= from && t.to <= to) {
+      return { text: arrowGlyphFor(t.symbol).char };
+    }
+  }
+  return { text: arrowGlyphFor(undefined).char };
 }
 
 /** Turn one plain-text line into the sequence of styled parts a read-only
@@ -139,9 +151,11 @@ export function parseGlyphLine(line: string, opts?: ParseGlyphLineOpts): GlyphPa
         );
         break;
       }
-      case "arrow":
-        parts.push({ text: ARROW_GLYPH.char, cls: ARROW_GLYPH.cls }, { text: " " });
+      case "arrow": {
+        const g = arrowGlyphFor(t.symbol);
+        parts.push({ text: g.char, cls: g.cls }, { text: " " });
         break;
+      }
       case "assignee":
         parts.push({ text: line.slice(t.from, t.to), cls: "glyph-assignee" });
         break;

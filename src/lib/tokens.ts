@@ -130,6 +130,17 @@ export function isCaretInLeadingSymbol(lineText: string, col: number): boolean {
   return false;
 }
 
+/** Delimiter that ends a numbered marker (`1.`, `1)`, `1.)`). */
+export type ListDelimiter = "." | ")" | ".)";
+
+/** Regex source for a numbered marker: group 1 = dot-joined positive integers, group 2 = delimiter (`.)` before `[.)]`,
+ * so `1.)` is not read as `1.` followed by text). */
+export const NUMBERED_MARKER_SOURCE = String.raw`((?:[1-9]\d{0,8})(?:\.[1-9]\d{0,8})*)(\.\)|[.)])`;
+
+const ACTION_NUMBERED_RE = new RegExp(String.raw`^(\s*)([#vx>])\s+${NUMBERED_MARKER_SOURCE}(\s|$)(.*)$`);
+const TOPIC_NUMBERED_RE = new RegExp(String.raw`^(\s*)([o.,])\s+${NUMBERED_MARKER_SOURCE}(\s|$)(.*)$`);
+const TOPIC_NUMBERED_INDENT_RE = new RegExp(String.raw`^(\s*)([o.,])\s+${NUMBERED_MARKER_SOURCE}(\s|$)`);
+
 /** §85 (#12): what pressing `Enter` on an action line should do, given
  * the current line's full text. A leading (optionally indented, §50)
  * `# `/`v `/`> `/`x ` line continues the way a bullet does — except the
@@ -151,22 +162,6 @@ export function isCaretInLeadingSymbol(lineText: string, col: number): boolean {
  * The insert is placed at the cursor, so pressing Enter mid-line splits
  * the line in two, the tail becoming its own continued action —
  * mirroring `bulletContinuation`'s split-anywhere behaviour. */
-/** Delimiter that ends a numbered marker (`1.`, `1)`, `1.)`). */
-export type ListDelimiter = "." | ")" | ".)";
-
-/** Regex source for a numbered marker: group 1 = dot-joined positive integers, group 2 = delimiter (`.)` before `[.)]`). */
-export const NUMBERED_MARKER_SOURCE = String.raw`((?:[1-9]\d{0,8})(?:\.[1-9]\d{0,8})*)(\.\)|[.)])`;
-
-const ACTION_NUMBERED_RE = new RegExp(
-  String.raw`^(\s*)([#vx>])\s+${NUMBERED_MARKER_SOURCE}(\s|$)(.*)$`,
-);
-const TOPIC_NUMBERED_RE = new RegExp(
-  String.raw`^(\s*)([o.,])\s+${NUMBERED_MARKER_SOURCE}(\s|$)(.*)$`,
-);
-const TOPIC_NUMBERED_INDENT_RE = new RegExp(
-  String.raw`^(\s*)([o.,])\s+${NUMBERED_MARKER_SOURCE}(\s|$)`,
-);
-
 export function actionLineEnter(
   lineText: string,
   col?: number,
@@ -201,11 +196,12 @@ export function actionLineEnter(
   }
   if (first?.kind === "arrow" && lineText.slice(0, first.from).trim() === "") {
     const trimmed = lineText.trim();
-    if (trimmed === "=>" || /^=>\s*[#vx>o.,]$/.test(trimmed)) return { removeSymbol: true };
+    const arrowSym = first.symbol ?? "=>";
+    if (trimmed === arrowSym || /^[=-]>\s*[#vx>o.,]$/.test(trimmed)) return { removeSymbol: true };
     const consequenceAction = second?.kind === "consequence";
     const consequenceTopic = second?.kind === "consequenceTopic";
     const sym = consequenceAction ? "# " : consequenceTopic ? "o " : "";
-    return { insert: `\n${lineText.slice(0, first.from)}=> ${sym}` };
+    return { insert: `\n${lineText.slice(0, first.from)}${arrowSym} ${sym}` };
   }
   return null;
 }

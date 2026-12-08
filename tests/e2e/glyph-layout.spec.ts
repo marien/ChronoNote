@@ -17,6 +17,9 @@ const SAMPLER = [
   "=> plain follow-up",
   "=> @dana delegated",
   "Talked to Sam => # consequence action",
+  "-> narrow follow-up",
+  "-> @dana narrow delegated",
+  "Talked to Sam -> # narrow consequence action",
   "! emphasis line",
   "another plain reference line",
 ].join("\n");
@@ -30,6 +33,45 @@ test.describe("glyph line layout", () => {
       els.map((el) => Math.round(el.getBoundingClientRect().height * 100) / 100),
     );
     expect(new Set(heights).size).toBe(1);
+  });
+
+  test("narrow arrow -> keeps the exact 3ch footprint of =>", async ({ page }) => {
+    await seedApp(page, { seed: "empty" });
+    await setEditorText(page, ["=> follow up", "-> follow up", "== follow up"].join("\n"));
+
+    const layout = await page.evaluate(() => {
+      const lines = [...document.querySelectorAll<HTMLElement>(".cm-editor .cm-line")];
+      const arrowRect = (el: HTMLElement) => el.querySelector<HTMLElement>(".glyph-followup")!.getBoundingClientRect();
+      const followX = (el: HTMLElement) => {
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let n: Node | null;
+        while ((n = w.nextNode())) {
+          const i = n.nodeValue!.indexOf("follow");
+          if (i !== -1) {
+            const r = document.createRange();
+            r.setStart(n, i);
+            r.setEnd(n, i + 1);
+            return r.getBoundingClientRect().left;
+          }
+        }
+        return NaN;
+      };
+      const wide = arrowRect(lines[0]);
+      const narrow = arrowRect(lines[1]);
+      return {
+        wideW: wide.width,
+        narrowW: narrow.width,
+        wideH: wide.height,
+        narrowH: narrow.height,
+        narrowVsWideX: followX(lines[1]) - followX(lines[0]),
+        narrowVsPlainX: followX(lines[1]) - followX(lines[2]),
+      };
+    });
+
+    expect(Math.abs(layout.narrowW - layout.wideW)).toBeLessThan(0.5);
+    expect(Math.abs(layout.narrowH - layout.wideH)).toBeLessThan(0.5);
+    expect(Math.abs(layout.narrowVsWideX)).toBeLessThan(0.5);
+    expect(Math.abs(layout.narrowVsPlainX)).toBeLessThan(1);
   });
 
   test("holds even when the glyph renders from a taller fallback font", async ({ page }) => {

@@ -7,7 +7,7 @@
   import { sheetSwipe } from "../../actions/sheetSwipe";
   import * as controller from "../../controller";
   import { currentDateISO } from "../../controller";
-  import { glyphForSymbol, parseGlyphLine } from "../../editor/glyphLine";
+  import { delegatedArrowGlyph, glyphForSymbol, parseGlyphLine } from "../../editor/glyphLine";
   import { t } from "../../i18n";
   import Icon from "../../icons/Icon.svelte";
   import { noteDateLabel } from "../../noteDateLabel";
@@ -104,7 +104,7 @@
       const g = glyphForSymbol(row.state);
       return { char: g.text, cls: g.cls };
     }
-    return { char: "➔" };
+    return { char: delegatedArrowGlyph(row.line, row.partFrom, row.partTo).text };
   }
 
   function textRangeFor(row: PersonActionRow): { from: number; to: number } {
