@@ -277,7 +277,7 @@ fn get_user_languages() -> Vec<String> {
             let mut tags = Vec::with_capacity(size as usize);
             for i in 0..size {
                 if let Ok(hstring) = languages.GetAt(i) {
-                    let s = hstring.to_string();
+                    let s = hstring.to_string_lossy();
                     if !s.is_empty() {
                         tags.push(s);
                     }
