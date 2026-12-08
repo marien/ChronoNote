@@ -4,12 +4,15 @@ This file specifies ChronoNote's numbered-list editing rules as short statements
 
 ### L1. What counts as a numbered marker
 
-A numbered marker is one or more positive integers separated by `.` and ending with `.` or `)`, followed by a space, as the first non-blank text on a line (`1.`, `2)`, `1.1.`, `1.2.3)`), with no special glyph styling; `3.5 hours`, `0. zero`, `01. leading zero`, and `a. letter` are prose.
+A numbered marker is one or more positive integers separated by `.` and ending with `.`, `)` or `.)` (§542), followed by a space, as the first non-blank text on a line (`1.`, `2)`, `3.)`, `1.1.`, `1.2.3)`, `1.2.)`), with no special glyph styling; `3.5 hours`, `0. zero`, `01. leading zero`, and `a. letter` are prose. The three endings make three kinds of list: a `1.)` list never renumbers or nests into a `1.` or `1)` list next to it.
 
 | Before | Keys | After |
 | :--- | :--- | :--- |
 | `1. item‸` | Enter | `1. item↵2. ‸` |
 | `2) item‸` | Enter | `2) item↵3) ‸` |
+| `1.) item‸` | Enter | `1.) item↵2.) ‸` |
+| `1.2.) sub‸` | Enter | `1.2.) sub↵1.3.) ‸` |
+| `1.)item‸` | Enter | `1.)item↵‸` |
 | `1.1. sub‸` | Enter | `1.1. sub↵1.2. ‸` |
 | `1.2.3) deep‸` | Enter | `1.2.3) deep↵1.2.4) ‸` |
 | `3.5 hours‸` | Enter | `3.5 hours↵‸` |

@@ -26,7 +26,7 @@ import {
 import { ensureLoaded, notesIndex } from "./notesIndex";
 import { isScratchpadKey } from "./notesIndex/entries";
 import { linesOf } from "./notesIndex/facets";
-import { tokenizeLine } from "./grammar/tokenize";
+import { tokenAfterArrow, tokenizeLine } from "./grammar/tokenize";
 import { cursorSection } from "./occurrences";
 import { jumpToFileLine } from "./tabs";
 import { findNextOccurrenceTarget } from "./copyForward";
@@ -198,15 +198,22 @@ export async function refreshHistoryOccurrences(): Promise<void> {
  * "whole line" and "action only" would be identical and the choice isn't
  * offered. */
 export function historyActionOnlyText(line: string): string | null {
-  const li = line.lastIndexOf("=> ");
-  if (li === -1) return null;
-  const prose = line.slice(0, li).trim();
+  const tokens = tokenizeLine(line);
+  let lastArrowIdx = -1;
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    if (tokens[i].kind === "arrow") {
+      lastArrowIdx = i;
+      break;
+    }
+  }
+  if (lastArrowIdx === -1) return null;
+  const arrow = tokens[lastArrowIdx];
+  const prose = line.slice(0, arrow.from).trim();
   if (!prose) return null;
-  const after = line.slice(li + 3).trim();
-  const action = tokenizeLine(after)[0];
-  if (action?.kind !== "action" || action.from !== 0) return null;
-  const text = after.slice(action.to).trim();
-  return text ? `${action.symbol} ${text}` : null;
+  const next = tokenAfterArrow(line, tokens, lastArrowIdx);
+  if (next?.kind !== "consequence") return null;
+  const text = line.slice(next.to).trim();
+  return text ? `${next.symbol} ${text}` : null;
 }
 
 /** What actually lands in the target for a take-over — the selected

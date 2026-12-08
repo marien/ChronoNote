@@ -6,7 +6,7 @@ This file specifies ChronoNote's line tokenization rules (`docs/spec.md` §2.2) 
 - `topic:<sym> from-to` — leading meeting topic (`o`, `.`, `,`) plus its trailing space (`replaced: true`)
 - `bullet:<sym> from-to` — leading or post-state bullet (`-`, `*`) plus its trailing space (`replaced: true`)
 - `emphasis:! from-to` — `! ` at line start or right after a leading action or topic, covering to the end of the line (`replaced: false`)
-- `arrow from-to` — `=> ` follow-up marker (`replaced: true`)
+- `arrow from-to` — `=> ` or `-> ` follow-up marker (`replaced: true`)
 - `consequence:<sym> from-to` — action symbol (`#`, `v`, `>`, `x`) plus space right after `=> ` (`replaced: true`)
 - `consequenceTopic:<sym> from-to` — topic symbol (`o`, `.`, `,`) plus space right after `=> ` (`replaced: true`)
 - `assignee from-to` — `@name` mention (`replaced: false`)
@@ -15,13 +15,13 @@ This file specifies ChronoNote's line tokenization rules (`docs/spec.md` §2.2) 
 - `due:YYYY-MM-DD from-to` — `by:YYYY-MM-DD` valid calendar due date in an action part (`replaced: false`)
 - `dueWord:word from-to` — `by:<word>` non-ISO or invalid-calendar due word in an action part (`replaced: false`)
 - `forwardLink:<dir><date>[#Section] from-to` — forward or backward date link (`>` or `<`) (`replaced: false`)
-- `escape from-to` — leading `\` before a marker, or `\` before `=> ` (`replaced: false`)
+- `escape from-to` — leading `\` before a marker, or `\` before `=> ` / `-> ` (`replaced: false`)
 
 The test suite `src/lib/tokenSpecTables.test.ts` reads every `| Line | Tokens |` table in this file and runs each row through `tokenizeNoteLine`.
 
 ### N1. Visual glyphs, atomic selection, and caret-inside-marker behaviour
 
-Glyphs occupy at most 2 `ch` (3 `ch` for `=> `) via explicit CSS sizing, follow the active grayscale or color theme, and act as atomic selection spans except for `@name` badges (which remain editable text); a leading token whose symbol and space surround the caret stays plain text and `Enter` there inserts a plain newline.
+Glyphs occupy at most 2 `ch` (3 `ch` for `=> ` and `-> `) via explicit CSS sizing, follow the active grayscale or color theme, and act as atomic selection spans except for `@name` badges (which remain editable text); a leading token whose symbol and space surround the caret stays plain text and `Enter` there inserts a plain newline.
 
 Not run as a table: CSS glyph sizing, theme styling, atomic text selection, caret-position masking, and `Enter` handling depend on editor layout, selection, and key state rather than line tokenization.
 
@@ -79,13 +79,16 @@ At column 0 or indented, `- ` or `* ` followed by a space produces a `bullet` to
 | `---` | — |
 | `text - mid` | — |
 
-### N5. Follow-up arrows (`=> `)
+### N5. Follow-up arrows (`=> ` and `-> `)
 
-Each `=> ` (at line start, indented, or mid-line) produces an `arrow` token covering those three characters; `=>` without a trailing space stays plain text.
+Each `=> ` (at line start, indented, or mid-line) produces an `arrow` token covering those three characters; `=>` without a trailing space stays plain text. `-> ` is the same arrow with the same rules everywhere (§543); the token's `symbol` (`=>` or `->`) only decides the glyph: `➔` for `=>`, the narrower `→` for `->`, in the same 3ch.
 
 | Line | Tokens |
 | :--- | :--- |
 | `=> note` | `arrow 0-3` |
+| `-> note` | `arrow 0-3` |
+| `talk -> outcome` | `arrow 5-8` |
+| `a->b` | — |
 | `··=> indented` | `arrow 2-5` |
 | `talk => outcome` | `arrow 5-8` |
 | `a => b => c` | `arrow 2-5 · arrow 7-10` |

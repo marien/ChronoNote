@@ -8,6 +8,7 @@ import {
   nonListLineColumn,
   parseNumberedItem,
   shiftLineIndent,
+  type ListDelimiter,
   type NumberedItem,
 } from "./tokens";
 
@@ -248,7 +249,7 @@ export function shiftTabIndentTarget(lines: string[], idx: number): string | nul
 export interface NumberedGroup {
   first: number;
   indent: number;
-  delimiter: "." | ")";
+  delimiter: ListDelimiter;
   parent: number | null;
   start: number;
   items: { line: number; item: NumberedItem }[];
@@ -263,7 +264,7 @@ export function getGroupsInBlock(
   const groups: NumberedGroup[] = [];
   const groupMap = new Map<string, NumberedGroup>();
   const parentStack: { index: number; indent: number; item: ParsedItem }[] = [];
-  const chains = new Map<number, Map<"." | ")", { index: number; parts: number }[]>>();
+  const chains = new Map<number, Map<ListDelimiter, { index: number; parts: number }[]>>();
 
   for (let i = block.start; i <= block.end; i++) {
     const item = parsedCache && parsedOffset !== undefined ? parsedCache[i - parsedOffset] : parseListItem(lines[i]);
@@ -460,8 +461,8 @@ export function findParentInRun(run: TouchedRun, idx: number): { index: number; 
 export function listGroups(
   lines: string[],
   touched: number[],
-): { first: number; indent: number; delimiter: "." | ")"; parent: number | null; start: number }[] {
-  const out: { first: number; indent: number; delimiter: "." | ")"; parent: number | null; start: number }[] = [];
+): { first: number; indent: number; delimiter: ListDelimiter; parent: number | null; start: number }[] {
+  const out: { first: number; indent: number; delimiter: ListDelimiter; parent: number | null; start: number }[] = [];
   for (const { block, runStart, parsed } of getTouchedRuns(lines, touched)) {
     for (const g of getGroupsInBlock(lines, block, runStart, parsed)) {
       out.push({
@@ -479,11 +480,11 @@ export function listGroups(
 export function listGroupSummaries(
   lines: string[],
   touched: number[],
-): { first: number; indent: number; delimiter: "." | ")"; parent: number | null; start: number; parts: number }[] {
+): { first: number; indent: number; delimiter: ListDelimiter; parent: number | null; start: number; parts: number }[] {
   const out: {
     first: number;
     indent: number;
-    delimiter: "." | ")";
+    delimiter: ListDelimiter;
     parent: number | null;
     start: number;
     parts: number;
@@ -507,8 +508,8 @@ export function listGroupSummaries(
  *  at or before it, and returns the starts map for `renumberLists`. When one old group splits into several new ones,
  *  only the first keeps the old start and every split-off part starts again at 1 (rule 4). */
 export function matchGroupStarts(
-  oldGroups: { first: number; indent: number; delimiter: "." | ")"; parent: number | null; start: number; parts?: number }[],
-  newGroups: { first: number; indent: number; delimiter: "." | ")"; parent: number | null; start: number; parts?: number }[],
+  oldGroups: { first: number; indent: number; delimiter: ListDelimiter; parent: number | null; start: number; parts?: number }[],
+  newGroups: { first: number; indent: number; delimiter: ListDelimiter; parent: number | null; start: number; parts?: number }[],
   mappedFirstLine: (oldFirst: number) => number,
 ): Map<number, number> {
   const starts = new Map<number, number>();

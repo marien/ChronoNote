@@ -37,7 +37,7 @@ describe("dueTokens: where a due date counts (design Syntax)", () => {
   it("recognises a due token in an open consequence action (=> #)", () => {
     const tokens = tokenizeLine("spoke to team => # write spec by:2026-10-28");
     expect(tokens).toEqual([
-      { kind: "arrow", from: 14, to: 17, replaced: true },
+      { kind: "arrow", from: 14, to: 17, symbol: "=>", replaced: true },
       { kind: "consequence", from: 17, to: 19, symbol: "#", replaced: true },
       { kind: "due", from: 30, to: 43, date: "2026-10-28", replaced: false },
     ]);
@@ -47,7 +47,7 @@ describe("dueTokens: where a due date counts (design Syntax)", () => {
     const tokens = tokenizeLine(". budget => v pay invoice by:2026-10-28");
     expect(tokens).toEqual([
       { kind: "topic", from: 0, to: 2, symbol: ".", replaced: true },
-      { kind: "arrow", from: 9, to: 12, replaced: true },
+      { kind: "arrow", from: 9, to: 12, symbol: "=>", replaced: true },
       { kind: "consequence", from: 12, to: 14, symbol: "v", replaced: true },
       { kind: "due", from: 26, to: 39, date: "2026-10-28", replaced: false },
     ]);
@@ -57,7 +57,7 @@ describe("dueTokens: where a due date counts (design Syntax)", () => {
     const tokens = tokenizeLine("# task => > postpone by:2026-11-01");
     expect(tokens).toEqual([
       { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
-      { kind: "arrow", from: 7, to: 10, replaced: true },
+      { kind: "arrow", from: 7, to: 10, symbol: "=>", replaced: true },
       { kind: "consequence", from: 10, to: 12, symbol: ">", replaced: true },
       { kind: "due", from: 21, to: 34, date: "2026-11-01", replaced: false },
     ]);
@@ -67,7 +67,7 @@ describe("dueTokens: where a due date counts (design Syntax)", () => {
     const tokens = tokenizeLine("# task => x cancel by:2026-11-02");
     expect(tokens).toEqual([
       { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
-      { kind: "arrow", from: 7, to: 10, replaced: true },
+      { kind: "arrow", from: 7, to: 10, symbol: "=>", replaced: true },
       { kind: "consequence", from: 10, to: 12, symbol: "x", replaced: true },
       { kind: "due", from: 19, to: 32, date: "2026-11-02", replaced: false },
     ]);
@@ -76,7 +76,7 @@ describe("dueTokens: where a due date counts (design Syntax)", () => {
   it("recognises a due token in a leading delegated action (=> @name)", () => {
     const tokens = tokenizeLine("=> @dana send the slides by:2026-10-29");
     expect(tokens).toEqual([
-      { kind: "arrow", from: 0, to: 3, replaced: true },
+      { kind: "arrow", from: 0, to: 3, symbol: "=>", replaced: true },
       { kind: "assignee", from: 3, to: 8, replaced: false },
       { kind: "due", from: 25, to: 38, date: "2026-10-29", replaced: false },
     ]);
@@ -85,7 +85,7 @@ describe("dueTokens: where a due date counts (design Syntax)", () => {
   it("recognises a due token in a follow-up delegated action after text", () => {
     const tokens = tokenizeLine("aligned on scope => @sam deliver prototype by:2026-11-10");
     expect(tokens).toEqual([
-      { kind: "arrow", from: 17, to: 20, replaced: true },
+      { kind: "arrow", from: 17, to: 20, symbol: "=>", replaced: true },
       { kind: "assignee", from: 20, to: 24, replaced: false },
       { kind: "due", from: 43, to: 56, date: "2026-11-10", replaced: false },
     ]);
@@ -120,10 +120,10 @@ describe("dueTokens: where a due date counts (design Syntax)", () => {
     expect(tokens).toEqual([
       { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
       { kind: "due", from: 7, to: 20, date: "2026-10-20", replaced: false },
-      { kind: "arrow", from: 21, to: 24, replaced: true },
+      { kind: "arrow", from: 21, to: 24, symbol: "=>", replaced: true },
       { kind: "consequence", from: 24, to: 26, symbol: "#", replaced: true },
       { kind: "due", from: 33, to: 46, date: "2026-10-25", replaced: false },
-      { kind: "arrow", from: 47, to: 50, replaced: true },
+      { kind: "arrow", from: 47, to: 50, symbol: "=>", replaced: true },
       { kind: "assignee", from: 50, to: 55, replaced: false },
       { kind: "due", from: 64, to: 77, date: "2026-10-30", replaced: false },
     ]);
@@ -133,7 +133,7 @@ describe("dueTokens: where a due date counts (design Syntax)", () => {
     const tokens = tokenizeLine("# write proposal => submit by:2026-10-30");
     expect(tokens).toEqual([
       { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
-      { kind: "arrow", from: 17, to: 20, replaced: true },
+      { kind: "arrow", from: 17, to: 20, symbol: "=>", replaced: true },
       { kind: "due", from: 27, to: 40, date: "2026-10-30", replaced: false },
     ]);
   });
@@ -143,7 +143,7 @@ describe("dueTokens: where a due date counts (design Syntax)", () => {
     expect(tokens).toEqual([
       { kind: "action", from: 0, to: 2, symbol: "#", replaced: true },
       { kind: "due", from: 17, to: 30, date: "2026-10-20", replaced: false },
-      { kind: "arrow", from: 31, to: 34, replaced: true },
+      { kind: "arrow", from: 31, to: 34, symbol: "=>", replaced: true },
     ]);
   });
 

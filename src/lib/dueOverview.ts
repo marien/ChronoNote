@@ -31,8 +31,8 @@ export interface DueSoonItem {
 
 export function extractActionText(line: string, from = 0, to = line.length): string {
   let partText = line.slice(from, to).trim();
-  if (partText.startsWith("=>")) {
-    partText = partText.replace(/^=>\s+(?:[#v>x](?:\s+|$))?/, "");
+  if (partText.startsWith("=>") || partText.startsWith("->")) {
+    partText = partText.replace(/^[=-]>\s+(?:[#v>x](?:\s+|$))?/, "");
   } else {
     partText = partText.replace(/^[#v>x](?:\s+|$)/, "");
   }

@@ -337,6 +337,22 @@ describe("NL-F rules in numberedLists.ts", () => {
 
   it("rule 2: tabIndentTarget requires the preceding item at the same indent to share delimiter", () => {
     expect(tabIndentTarget(["1. a", "   1. b", "   1) c", "   2) d"], 2)).toBeNull();
+    expect(tabIndentTarget(["1. a", "1.) b"], 1)).toBeNull();
+    expect(tabIndentTarget(["1.) a", "1) b"], 1)).toBeNull();
+    expect(tabIndentTarget(["1.) a", "2.) b"], 1)).toBe("    ");
+  });
+
+  it("dot-paren (.) keeps its own numbering group separate from . and ) and shifts width cleanly", () => {
+    expect(apply(["1. a", "1.) b", "2.) c", "2. d"], [0, 1])).toEqual(["1. a", "1.) b", "2.) c", "2. d"]);
+    expect(apply(["8.) z", "9.) a", "    sub text", "    1.) sub"], [0], new Map([[0, 9]]))).toEqual([
+      "9.) z",
+      "10.) a",
+      "     sub text",
+      "     1.) sub",
+    ]);
+    expect(emptySubItemEnter(["1.) a", "    1.) b", "    2.) ", "2.) d"], 2)).toBe("2.) ");
+    expect(backspaceMarker(["1.) a", "    2.) b"], 1, 8)).toBe("    b");
+    expect(backspaceContinuation(["1.) a", "    c"], 1, 4)).toBe("c");
   });
 
   it("rule 15: getGroupsInBlock is linear on a 3,000-item nested list", () => {

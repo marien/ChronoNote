@@ -305,6 +305,19 @@ describe("parseGlyphLine", () => {
         { text: " " },
         { text: "call" },
       ]);
+      expect(parseGlyphLine("->  # call")).toEqual([
+        { text: "\u2192", cls: "glyph-followup glyph-arrow-narrow" },
+        { text: " " },
+        { text: " " },
+        { text: "☐", cls: "glyph-open" },
+        { text: " " },
+        { text: "call" },
+      ]);
+      expect(parseGlyphLine("a \\-> b")).toEqual([
+        { text: "a " },
+        { text: "\\", cls: "glyph-escape" },
+        { text: "-> b" },
+      ]);
     });
   });
 });

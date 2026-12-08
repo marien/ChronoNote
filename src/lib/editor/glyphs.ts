@@ -3,7 +3,7 @@ import { t } from "../i18n";
 import { RangeSetBuilder, type EditorState } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate, WidgetType } from "@codemirror/view";
 import { lineSectionRole, symbolAfterClick, toggleOpenClosedAtIndex } from "../tokens";
-import { ARROW_GLYPH, GLYPHS, glyphSpecForSymbol } from "../grammar/glyphs";
+import { arrowGlyphFor, GLYPHS, glyphSpecForSymbol } from "../grammar/glyphs";
 import { isTitleLine, tokenizeDocLine, tokenizeLine } from "../grammar/tokenize";
 import { editorContextMenu } from "../stores";
 
@@ -25,6 +25,7 @@ export function glyphAriaLabel(sym: string): string | undefined {
     case ",":
       return dict("a11y.glyph.topicSkipped", undefined);
     case "=>":
+    case "->":
       return dict("a11y.glyph.followUp", undefined);
     default:
       return undefined;
@@ -262,9 +263,11 @@ export function buildGlyphDecorations(
           case "emphasis":
             deco.add(a, line.to, MARK_EMPHASIS);
             break;
-          case "arrow":
-            deco.add(a, b, Decoration.replace({ widget: new InlineGlyphWidget(ARROW_GLYPH.char, ARROW_GLYPH.cls, false, "=>") }));
+          case "arrow": {
+            const g = arrowGlyphFor(t.symbol);
+            deco.add(a, b, Decoration.replace({ widget: new InlineGlyphWidget(g.char, g.cls, false, t.symbol ?? "=>") }));
             break;
+          }
           case "bullet":
             deco.add(a, b, Decoration.replace({
               widget: new InlineGlyphWidget(GLYPHS.bullet.char, emphasisBullet ? `${GLYPHS.bullet.cls} glyph-bullet-emphasis` : GLYPHS.bullet.cls),
