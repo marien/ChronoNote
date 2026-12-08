@@ -31,7 +31,7 @@ import {
   type TouchedRun,
 } from "../numberedLists";
 import { ACTION_SYMBOLS, TOPIC_SYMBOLS } from "../grammar/symbols";
-import { parseNumberedItem, shiftLineIndent, type NumberedItem } from "../tokens";
+import { parseNumberedItem, shiftLineIndent, type ListDelimiter, type NumberedItem } from "../tokens";
 
 /** Marks a transaction whose numbering is already done, so the renumber filter leaves it alone. */
 export const renumbered = Annotation.define<boolean>();
@@ -169,7 +169,7 @@ function selectedLines(
   };
 }
 
-function groupsOf(lines: string[], idx: number): { first: number; indent: number; delimiter: "." | ")"; parent: number | null; size: number }[] {
+function groupsOf(lines: string[], idx: number): { first: number; indent: number; delimiter: ListDelimiter; parent: number | null; size: number }[] {
   const block = getBlockForLine(lines, idx);
   return block ? getGroupsInBlock(lines, block).map((g) => ({ ...g, size: g.items.length })) : [];
 }
@@ -177,7 +177,7 @@ function groupsOf(lines: string[], idx: number): { first: number; indent: number
 /** §462 / rule 14: the marker for line `idx` as the first item of a new group under a numbered parent, when its list
  * already numbers sub-items in the dotted style (`1.1.`): counts only dotted items whose parent is numbered and whose
  * delimiter matches. */
-function dottedFirstMarker(lines: string[], idx: number, delimiter: "." | ")"): string | null {
+function dottedFirstMarker(lines: string[], idx: number, delimiter: ListDelimiter): string | null {
   const block = getBlockForLine(lines, idx);
   if (!block) return null;
   const parent = findParentInBlock(lines, block, idx);
@@ -275,7 +275,7 @@ function flatSubtreeEnd(
   run: TouchedRun,
   startIdx: number,
   baseIndent: number,
-  delim: "." | ")",
+  delim: ListDelimiter,
   baseParts: number,
 ): number {
   let end = startIdx;

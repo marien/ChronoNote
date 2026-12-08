@@ -2,13 +2,13 @@ import { EditorState, Transaction } from "@codemirror/state";
 import { get } from "svelte/store";
 import { hasOpenAction } from "../grammar/tokenize";
 import { ACTION_CLASS, BULLET_CLASS, TOPIC_CLASS } from "../grammar/symbols";
-import { rewriteDueWords, stateFirst } from "../tokens";
+import { NUMBERED_MARKER_SOURCE, rewriteDueWords, stateFirst } from "../tokens";
 import { takePendingPasteFrom, updatePasteDeferPastedBlock, withFromLink } from "../paste";
 import { currentDateISO } from "../stores";
 import { locale, t } from "../i18n";
 import { dueWordExtra } from "../date";
 
-const NUMBERED_MARKER = String.raw`[1-9]\d{0,8}(?:\.[1-9]\d{0,8})*[.)]`;
+const NUMBERED_MARKER = NUMBERED_MARKER_SOURCE;
 const MARKER_HEAD = String.raw`(?:=>\s+(?:${ACTION_CLASS}|${TOPIC_CLASS})|=>|(?:${ACTION_CLASS}|${TOPIC_CLASS})\s+(?:!\s+${BULLET_CLASS}|!|${BULLET_CLASS}|${NUMBERED_MARKER})|!\s+${BULLET_CLASS}|${ACTION_CLASS}|${TOPIC_CLASS}|${BULLET_CLASS}|!|${NUMBERED_MARKER})`;
 /** A line that so far holds only a leading marker (`# `, `=> `, `# - `, `1. `, etc.), with nothing typed after it. */
 const EMPTY_MARKER = new RegExp(String.raw`^(\s*)${MARKER_HEAD}\s+$`);

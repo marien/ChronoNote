@@ -170,7 +170,7 @@ export function getLineActionParts(line: string, tokens: readonly Token[]): Acti
 const LINE_START = new RegExp(String.raw`^(\s*)(?:(${ACTION_CLASS})|(${TOPIC_CLASS})|(${BULLET_CLASS}))\s`);
 
 const LEADING_ESCAPE = new RegExp(
-  String.raw`^(\s*)\\(?:(?:${ACTION_CLASS}|${TOPIC_CLASS}|${BULLET_CLASS}|!|=>)\s|[1-9]\d{0,8}(?:\.[1-9]\d{0,8})*[.)]\s)`,
+  String.raw`^(\s*)\\(?:(?:${ACTION_CLASS}|${TOPIC_CLASS}|${BULLET_CLASS}|!|=>)\s|[1-9]\d{0,8}(?:\.[1-9]\d{0,8})*(?:\.\)|[.)])\s)`,
 );
 
 const BULLET_AFTER_STATE = new RegExp(String.raw`^(${BULLET_CLASS})\s`);

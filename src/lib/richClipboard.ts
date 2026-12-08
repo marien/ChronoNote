@@ -1,5 +1,5 @@
 import { BULLET_CLASS } from "./grammar/symbols";
-import { indentLen, parseNumberedItem } from "./tokens";
+import { indentLen, parseNumberedItem, type ListDelimiter } from "./tokens";
 
 function escapeHtml(str: string): string {
   return str
@@ -15,7 +15,7 @@ interface ListLineInfo {
   text: string;
   startNum: number;
   parts: number;
-  delimiter?: "." | ")";
+  delimiter?: ListDelimiter;
 }
 
 function parseListLine(line: string): ListLineInfo | null {
@@ -66,7 +66,7 @@ export function noteTextToHtml(text: string): string | null {
   if (!hasAnyList) return null;
 
   let output = "";
-  const stack: { type: "ul" | "ol"; indent: number; parts: number; delimiter?: "." | ")" }[] = [];
+  const stack: { type: "ul" | "ol"; indent: number; parts: number; delimiter?: ListDelimiter }[] = [];
 
   function closeDownTo(item: ListLineInfo) {
     while (stack.length > 0) {
