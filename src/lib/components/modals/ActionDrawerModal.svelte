@@ -29,7 +29,7 @@
     type DrawerRow,
   } from "../../actionDrawerRows";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { glyphForSymbol, parseGlyphLine } from "../../editor/glyphLine";
+  import { delegatedArrowGlyph, glyphForSymbol, parseGlyphLine } from "../../editor/glyphLine";
   import { groupHeaderLabel } from "../../ui/listFormat";
   import { friendlyDayLabel, noteDateLabel, noteISODate } from "../../noteDateLabel";
   import { dueWordExtra } from "../../date";
@@ -595,7 +595,9 @@
     // Not one of `glyphForSymbol`'s cases, and deliberately not styled as
     // a `.glyph-assignee` pill (that class's background/padding is meant
     // for a *name*, not a bare arrow) — kept as its own small inline style.
-    return { char: "➔" };
+    const from = item.whole ? 0 : (item.partFrom ?? 0);
+    const to = item.whole ? item.line.length : (item.partTo ?? item.line.length);
+    return { char: delegatedArrowGlyph(item.line, from, to).text };
   }
 
   // Collapses (or expands) the group of `item`, keeping the selection on the same row; when that row is gone

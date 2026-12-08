@@ -53,6 +53,7 @@ describe("exportFormats", () => {
       expect(noteToMarkdown(topicConsequence)).toBe("Talk to @alex → ○ team sync → ◉ done");
       expect(noteToMarkdown("# first => v resolved")).toBe("- [ ] first → ☑ resolved");
       expect(noteToMarkdown("# first => > later")).toBe("- [ ] first → ☐ later *(deferred)*");
+      expect(noteToMarkdown("Talk to @alex -> # new task -> @bob")).toBe("Talk to @alex → ☐ new task → @bob");
     });
 
     it("strips redundant bullet and handles emphasis combinations cleanly", () => {
@@ -207,6 +208,8 @@ describe("exportFormats", () => {
       expect(html).toContain("• bullet item");
       expect(html).toContain("➔ @assignee");
       expect(html).toContain("Task ➔ ○ next topic");
+      expect(noteToHtml("Task -> @assignee\nTask -> o next topic")).toContain("\u2192 @assignee");
+      expect(noteToHtml("Task -> o next topic")).toContain("Task \u2192 ○ next topic");
       expect(html).toContain("<strong>announcement</strong>");
       expect(html).toContain("  <strong>indented announcement</strong>");
       expect(html).toContain("☐ <strong>urgent action</strong>");

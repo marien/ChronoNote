@@ -35,6 +35,7 @@
     [", ", "◌", "glyph-topic-skipped", $t("shortcuts.modal.glyph.notDiscussed")],
     ["- / * ", "•", "glyph-bullet", $t("shortcuts.modal.glyph.bullet")],
     ["=> ", "➔", "glyph-followup", $t("shortcuts.modal.glyph.followUp")],
+    ["-> ", "\u2192", "glyph-followup glyph-arrow-narrow", $t("shortcuts.modal.glyph.followUp")],
   ]);
 
   // i18n roadmap: the consequence-action explanation embeds a live

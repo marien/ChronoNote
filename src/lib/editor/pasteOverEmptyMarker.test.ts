@@ -18,9 +18,12 @@ describe("mergePasteOverEmptyMarker", () => {
   it("keeps the line's indentation and drops the pasted indentation", () => {
     expect(mergePasteOverEmptyMarker("  # ", "", "    v done")).toEqual({ deleteBefore: 2, insert: "v done" });
   });
-  it("works for topics, bullets, and numbered items (rule 12)", () => {
+  it("works for topics, bullets, arrows, and numbered items (rule 12)", () => {
     expect(mergePasteOverEmptyMarker("o ", "", ", postponed")).not.toBeNull();
     expect(mergePasteOverEmptyMarker("- ", "", "* item")).not.toBeNull();
+    expect(mergePasteOverEmptyMarker("-> ", "", "-> item")).toEqual({ deleteBefore: 3, insert: "-> item" });
+    expect(mergePasteOverEmptyMarker("  -> ", "", "# call Dana")).toEqual({ deleteBefore: 3, insert: "# call Dana" });
+    expect(mergePasteOverEmptyMarker("-> # ", "", "v done")).toEqual({ deleteBefore: 5, insert: "v done" });
     expect(mergePasteOverEmptyMarker("2. ", "", "1. x\n2. y")).toEqual({ deleteBefore: 3, insert: "1. x\n2. y" });
     expect(mergePasteOverEmptyMarker("  1.2) ", "", "    1) x")).toEqual({ deleteBefore: 5, insert: "1) x" });
   });

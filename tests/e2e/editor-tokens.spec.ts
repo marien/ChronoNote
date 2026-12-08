@@ -42,6 +42,17 @@ test.describe("editor — token glyphs", () => {
     expect(await activeTabContent(page)).toContain("=> # follow up");
   });
 
+  test("narrow arrow -> renders narrow glyph with same meaning and counts", async ({ page }) => {
+    await setEditorText(page, "-> a follow up\n-> @dana do the thing\nTalked to Sam -> # follow up");
+
+    const narrow = editor(page).locator(".glyph-followup.glyph-arrow-narrow");
+    await expect(narrow).toHaveCount(3);
+    await expect(narrow.first()).toHaveText("\u2192");
+    await expect(editor(page).locator(".cm-line").nth(1).locator(".glyph-assignee")).toHaveText("@dana");
+    await expect(editor(page).locator(".glyph-open")).toHaveCount(1);
+    expect((await statusCounts(page)).open).toBe(1);
+  });
+
   test("@name is highlighted everywhere: after the arrow, mid-sentence, on plain prose and action lines", async ({ page }) => {
     await setEditorText(page, "=> ask @dana and cc @sam\nemail @dana about lunch\n# chase @lee for the report");
     await expect(editor(page).locator(".cm-line").nth(0).locator(".glyph-assignee")).toHaveText(["@dana", "@sam"]);

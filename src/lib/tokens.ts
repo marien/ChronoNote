@@ -185,11 +185,12 @@ export function actionLineEnter(
   }
   if (first?.kind === "arrow" && lineText.slice(0, first.from).trim() === "") {
     const trimmed = lineText.trim();
-    if (trimmed === "=>" || /^=>\s*[#vx>o.,]$/.test(trimmed)) return { removeSymbol: true };
+    const arrowSym = first.symbol ?? "=>";
+    if (trimmed === arrowSym || /^[=-]>\s*[#vx>o.,]$/.test(trimmed)) return { removeSymbol: true };
     const consequenceAction = second?.kind === "consequence";
     const consequenceTopic = second?.kind === "consequenceTopic";
     const sym = consequenceAction ? "# " : consequenceTopic ? "o " : "";
-    return { insert: `\n${lineText.slice(0, first.from)}=> ${sym}` };
+    return { insert: `\n${lineText.slice(0, first.from)}${arrowSym} ${sym}` };
   }
   return null;
 }

@@ -269,10 +269,10 @@ export function datasetStats(ds: GeneratedDataset): {
   let forwarded = 0;
   let delegated = 0;
   for (const content of Object.values(ds.notes)) {
-    open += (content.match(/(^\s*#\s)|(=>\s#\s)/gm) || []).length;
-    closed += (content.match(/(^\s*[vx]\s)|(=>\s[vx]\s)/gm) || []).length;
-    forwarded += (content.match(/(^\s*>\s)|(=>\s>\s)/gm) || []).length;
-    delegated += (content.match(/=>\s@[\w-]+/g) || []).length;
+    open += (content.match(/(^\s*#\s)|([=-]>\s#\s)/gm) || []).length;
+    closed += (content.match(/(^\s*[vx]\s)|([=-]>\s[vx]\s)/gm) || []).length;
+    forwarded += (content.match(/(^\s*>\s)|([=-]>\s>\s)/gm) || []).length;
+    delegated += (content.match(/[=-]>\s@[\w-]+/g) || []).length;
   }
   return { files: Object.keys(ds.notes).length, open, closed, forwarded, delegated };
 }
