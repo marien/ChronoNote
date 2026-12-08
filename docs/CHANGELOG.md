@@ -566,3 +566,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §541 `serde_json` 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650
 - §542 Numbered items ending in `.)` (`1.)`, `1.2.)`)
 - §543 `-> ` as a second follow-up arrow, drawn narrow
+- §544 Dependency batch: Tauri 2.13, windows 0.101, Svelte 5.60
