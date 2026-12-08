@@ -928,6 +928,12 @@ describe("editing table: Tab, Shift-Tab & Backspace", () => {
       expected: "|1. now a list",
     },
     {
+      label: "Backspace right after \\1.) escape backslash reveals dot-paren numbered item",
+      input: "\\|1.) now a list",
+      key: "Backspace",
+      expected: "|1.) now a list",
+    },
+    {
       label: "Backspace right after mid-line \\=> escape backslash reveals arrow",
       input: "a \\|=> b",
       key: "Backspace",
@@ -1056,6 +1062,54 @@ describe("editing table: Tab, Shift-Tab & Backspace", () => {
       input: "1. a\n1.1. b\n1) c|",
       key: "Tab",
       expected: "1. a\n1.1. b\n1) c|",
+    },
+    {
+      label: "Dot-paren Rule 4: Tab on 2.) b under 1.) a indents 4 spaces to 1.)",
+      input: "1.) a\n2.) b|",
+      key: "Tab",
+      expected: "1.) a\n    1.) b|",
+    },
+    {
+      label: "Dot-paren Rule 4: Tab keeps dotted 1.1.) style when list already uses dotted sub-items",
+      input: "1.) a\n2.) b|\n3.) c\n    3.1.) d",
+      key: "Tab",
+      expected: "1.) a\n    1.1.) b|\n2.) c\n    2.1.) d",
+    },
+    {
+      label: "Dot-paren Rule 4: Shift-Tab undoes Tab on .) sub-item",
+      input: "1.) a\n    1.) b|",
+      key: "Shift-Tab",
+      expected: "1.) a\n2.) b|",
+    },
+    {
+      label: "Dot-paren Rule 4: Backspace at text start of .) sub-item removes marker and aligns under 1.)",
+      input: "1.) a\n    1.) |b",
+      key: "Backspace",
+      expected: "1.) a\n    |b",
+    },
+    {
+      label: "Dot-paren Rule 4: Second Backspace on .) continuation outdents to parent",
+      input: "1.) a\n    |b",
+      key: "Backspace",
+      expected: "1.) a\n|b",
+    },
+    {
+      label: "Dot-paren Rule 5: Tab on 1.) next to 1. does not nest into 1.",
+      input: "1. a\n1.) b|",
+      key: "Tab",
+      expected: "1. a\n  1.) b|",
+    },
+    {
+      label: "Dot-paren Rule 5: Flat Tab links .) items with .) and never with . or )",
+      input: "1.) a\n1.1.) b\n2.) c|",
+      key: "Tab",
+      expected: "1.) a\n1.1.) b\n1.2.) c|",
+    },
+    {
+      label: "Dot-paren Rule 5: Flat Tab keeps .) separate from .",
+      input: "1. a\n1.1. b\n1.) c|",
+      key: "Tab",
+      expected: "1. a\n1.1. b\n1.) c|",
     },
   ]);
 

@@ -64,9 +64,11 @@ describe("getLineWrapIndent", () => {
   it("returns marker offset for numbered items", () => {
     expect(getLineWrapIndent("1. Single digit item")).toBe(3);
     expect(getLineWrapIndent("2) Parenthesis delimiter")).toBe(3);
+    expect(getLineWrapIndent("1.) Dot-paren delimiter")).toBe(4);
     expect(getLineWrapIndent("10. Double digit item")).toBe(4);
     expect(getLineWrapIndent("100. Triple digit item")).toBe(5);
     expect(getLineWrapIndent("1.2. Hierarchical item")).toBe(5);
+    expect(getLineWrapIndent("1.2.) Hierarchical dot-paren")).toBe(6);
 
     expect(getLineWrapIndent("  1. Indented numbered item")).toBe(5);
     expect(getLineWrapIndent("  10. Indented 10. item")).toBe(6);
@@ -82,6 +84,7 @@ describe("getLineWrapIndent", () => {
     expect(getLineWrapIndent("o * Star bulleted topic item")).toBe(4);
     expect(getLineWrapIndent("  o - Indented bulleted topic")).toBe(6);
     expect(getLineWrapIndent("o 1. Numbered topic item")).toBe(5);
+    expect(getLineWrapIndent("o 2.) Dot-paren topic item")).toBe(6);
     expect(getLineWrapIndent("o 10. Numbered topic item")).toBe(6);
   });
 });

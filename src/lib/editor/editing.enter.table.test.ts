@@ -77,16 +77,22 @@ describe("editing table: Enter & Shift-Enter", () => {
       ["numbered 99. digit boundary", "99. ", "100. "],
       ["numbered 1)", "1) ", "2) "],
       ["numbered 2)", "2) ", "3) "],
+      ["numbered 1.)", "1.) ", "2.) "],
+      ["numbered 9.) digit boundary", "9.) ", "10.) "],
       ["top-level 1.1.", "1.1. ", "1.2. "],
       ["top-level 2.9. digit boundary", "2.9. ", "2.10. "],
       ["top-level 1.2.3) three levels", "1.2.3) ", "1.2.4) "],
+      ["top-level 1.2.)", "1.2.) ", "1.3.) "],
       ["indented 4 spaces numbered", "    3. ", "    4. "],
+      ["indented 2 spaces dotparen", "  1.) ", "  2.) "],
       ["tab-indented numbered", "\t1. ", "\t2. "],
       ["dotted sub-item 1.1.", "   1.1. ", "   1.2. "],
       ["indented 1.1. under parent", "  1.1. ", "  1.2. "],
       ["action+numbered # 1.", "# 1. ", "# 2. "],
+      ["action+numbered # 3.)", "# 3.) ", "# 4.) "],
       ["done+numbered v 1.", "v 1. ", "# 2. "],
       ["topic+numbered o 1.", "o 1. ", "o 2. "],
+      ["topic+numbered o 1.)", "o 1.) ", "o 2.) "],
     ];
     const rows: KeyCase[] = [];
     for (const [name, prefix, nextPrefix] of kinds) {
@@ -140,8 +146,11 @@ describe("editing table: Enter & Shift-Enter", () => {
     "=> o |",
     "1. |",
     "2) |",
+    "1.) |",
     "# 1. |",
+    "# 1.) |",
     "o 1. |",
+    "o 1.) |",
   ].map((input) => ({
     label: "exit empty marker",
     input,
@@ -760,9 +769,13 @@ describe("editing table: Enter & Shift-Enter", () => {
       ["delegated follow-up => @dana", "=> @dana ", "   "],
       ["numbered 1.", "1. ", "   "],
       ["numbered 10.", "10. ", "    "],
+      ["numbered 1.)", "1.) ", "    "],
+      ["numbered 10.)", "10.) ", "     "],
       ["dotted sub-item 1.1.", "   1.1. ", "        "],
       ["action+numbered # 1.", "# 1. ", "     "],
+      ["action+numbered # 1.)", "# 1.) ", "      "],
       ["topic+numbered o 1.", "o 1. ", "     "],
+      ["topic+numbered o 1.)", "o 1.) ", "      "],
     ];
     const rows: KeyCase[] = [];
     for (const [name, prefix, contIndent] of markerCols) {
@@ -825,6 +838,8 @@ describe("editing table: Enter & Shift-Enter", () => {
     { label: "Shift-Enter inside indent", input: " | - task", key: "Shift-Enter", expected: " \n| - task" },
     { label: "Shift-Enter inside #| task", input: "#| task", key: "Shift-Enter", expected: "#\n| task" },
     { label: "Shift-Enter inside 1.| item", input: "1.| item", key: "Shift-Enter", expected: "1.\n| item" },
+    { label: "Shift-Enter inside 1.|) item", input: "1.|) item", key: "Shift-Enter", expected: "1.\n|) item" },
+    { label: "Shift-Enter inside 1.)| item", input: "1.)| item", key: "Shift-Enter", expected: "1.)\n| item" },
     { label: "Shift-Enter on empty", input: "|", key: "Shift-Enter", expected: "\n|" },
     { label: "Shift-Enter on spaces", input: "  |", key: "Shift-Enter", expected: "  \n|" },
     { label: "Shift-Enter on prose", input: "plain |text", key: "Shift-Enter", expected: "plain \n|text" },
@@ -926,6 +941,24 @@ describe("editing table: Enter & Shift-Enter", () => {
       input: "1) a\n1.1) b|",
       key: "Enter",
       expected: "1) a\n1.1) b\n1.2) |",
+    },
+    {
+      label: "Dot-paren: Enter on .) flat sub-item continues with .)",
+      input: "1.) a\n1.1.) b|",
+      key: "Enter",
+      expected: "1.) a\n1.1.) b\n1.2.) |",
+    },
+    {
+      label: "Dot-paren: Enter in middle of .) list renumbers only .) items and leaves adjacent . / ) lists alone",
+      input: "1.) a|\n2.) b\n1. c\n2. d",
+      key: "Enter",
+      expected: "1.) a\n2.) |\n3.) b\n1. c\n2. d",
+    },
+    {
+      label: "Dot-paren: Enter on empty middle .) item exits and restarts .) tail at 1.)",
+      input: "1.) a\n2.) |\n3.) c",
+      key: "Enter",
+      expected: "1.) a\n|\n1.) c",
     },
   ]);
 });

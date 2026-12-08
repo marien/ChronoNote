@@ -378,6 +378,13 @@ describe("Rule 10, 11, 12, 14, 15: width shift, tabs, paste over marker, 1.1. st
     expect(view.state.doc.toString()).toBe("1. a\n1.1. b\n1.2. \n- note\n1.3. c\n2. d");
   });
 
+  it("Dot-paren: width change 9.) -> 10.) updates flat prefix and shifts indented subtrees, keeping adjacent . separate", () => {
+    const doc = "9.) a\n9.1.) b\n    note\n1. other\n2. keep";
+    const view = createView(doc, { anchor: caretAtLine(doc, 0) });
+    expect(bulletContinuation(true)(view)).toBe(true);
+    expect(view.state.doc.toString()).toBe("9.) a\n10.) \n10.1.) b\n     note\n1. other\n2. keep");
+  });
+
   it("Flat speed: Tab on item 3 of a 3,000-line flat list takes well under 250 ms (about 30 ms alone)", () => {
     const lines = ["1. item 1", "1.1. sub", ...Array.from({ length: 2998 }, (_, i) => `${i + 2}. item ${i + 2}`)];
     const doc = lines.join("\n");

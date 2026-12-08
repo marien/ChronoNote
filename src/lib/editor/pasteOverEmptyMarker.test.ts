@@ -22,7 +22,9 @@ describe("mergePasteOverEmptyMarker", () => {
     expect(mergePasteOverEmptyMarker("o ", "", ", postponed")).not.toBeNull();
     expect(mergePasteOverEmptyMarker("- ", "", "* item")).not.toBeNull();
     expect(mergePasteOverEmptyMarker("2. ", "", "1. x\n2. y")).toEqual({ deleteBefore: 3, insert: "1. x\n2. y" });
+    expect(mergePasteOverEmptyMarker("1.) ", "", "1. x\n2. y")).toEqual({ deleteBefore: 4, insert: "1. x\n2. y" });
     expect(mergePasteOverEmptyMarker("  1.2) ", "", "    1) x")).toEqual({ deleteBefore: 5, insert: "1) x" });
+    expect(mergePasteOverEmptyMarker("  1.2.) ", "", "    1.) x")).toEqual({ deleteBefore: 6, insert: "1.) x" });
   });
   it("leaves a paste alone when the line has text, text follows the caret, or the paste has no symbol", () => {
     expect(mergePasteOverEmptyMarker("# call ", "", "# Dana")).toBeNull();
@@ -46,6 +48,8 @@ describe("pasteOverEmptyMarker filter", () => {
   });
   it("rewrites list marker then state symbol on each pasted line", () => {
     expect(paste("", 0, "- # a\n1. o b")).toEqual({ doc: "# - a\no 1. b", caret: 12 });
+    expect(paste("1.) ", 4, "# call Dana")).toEqual({ doc: "# call Dana", caret: 11 });
+    expect(paste("1.) ", 4, "1.) first\n2.) second")).toEqual({ doc: "1.) first\n2.) second", caret: 20 });
   });
 });
 

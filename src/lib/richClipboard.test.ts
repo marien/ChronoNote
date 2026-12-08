@@ -439,11 +439,14 @@ describe("richClipboard", () => {
       );
     });
 
-    it("handles star bullets and 2) parenthesis numbered markers", () => {
-      const text = "* Star bullet\n2) Paren numbered";
+    it("handles star bullets and 2) / 1.) numbered markers", () => {
+      const text = "* Star bullet\n2) Paren numbered\n1.) Dot-paren one\n2.) Dot-paren two";
       const html = noteTextToHtml(text);
       expect(html).toBe(
-        own('<ul><li>Star bullet</li></ul><ol start="2"><li>Paren numbered</li></ol>')
+        own('<ul><li>Star bullet</li></ul><ol start="2"><li>Paren numbered</li></ol><ol><li>Dot-paren one</li><li>Dot-paren two</li></ol>')
+      );
+      expect(noteTextToHtml("1. a\n1.) b")).toBe(
+        own("<ol><li>a</li></ol><ol><li>b</li></ol>")
       );
     });
 

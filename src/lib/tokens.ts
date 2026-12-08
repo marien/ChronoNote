@@ -151,6 +151,22 @@ export function isCaretInLeadingSymbol(lineText: string, col: number): boolean {
  * The insert is placed at the cursor, so pressing Enter mid-line splits
  * the line in two, the tail becoming its own continued action —
  * mirroring `bulletContinuation`'s split-anywhere behaviour. */
+/** Delimiter that ends a numbered marker (`1.`, `1)`, `1.)`). */
+export type ListDelimiter = "." | ")" | ".)";
+
+/** Regex source for a numbered marker: group 1 = dot-joined positive integers, group 2 = delimiter (`.)` before `[.)]`). */
+export const NUMBERED_MARKER_SOURCE = String.raw`((?:[1-9]\d{0,8})(?:\.[1-9]\d{0,8})*)(\.\)|[.)])`;
+
+const ACTION_NUMBERED_RE = new RegExp(
+  String.raw`^(\s*)([#vx>])\s+${NUMBERED_MARKER_SOURCE}(\s|$)(.*)$`,
+);
+const TOPIC_NUMBERED_RE = new RegExp(
+  String.raw`^(\s*)([o.,])\s+${NUMBERED_MARKER_SOURCE}(\s|$)(.*)$`,
+);
+const TOPIC_NUMBERED_INDENT_RE = new RegExp(
+  String.raw`^(\s*)([o.,])\s+${NUMBERED_MARKER_SOURCE}(\s|$)`,
+);
+
 export function actionLineEnter(
   lineText: string,
   col?: number,
@@ -158,7 +174,7 @@ export function actionLineEnter(
 ): { removeSymbol: true } | { plain: true } | { insert: string } | null {
   if (col !== undefined && isCaretInLeadingSymbol(lineText, col)) return { plain: true };
   if (nextLine !== undefined && isTitleUnderline(nextLine)) return { plain: true };
-  const actionNumbered = lineText.match(/^(\s*)([#vx>])\s+((?:[1-9]\d{0,8})(?:\.[1-9]\d{0,8})*)([.)])(\s|$)(.*)$/);
+  const actionNumbered = ACTION_NUMBERED_RE.exec(lineText);
   if (actionNumbered) {
     const [, indent, sym, numStr, delim, , text] = actionNumbered;
     if (text.trim() === "") return { removeSymbol: true };
@@ -208,7 +224,7 @@ export function topicLineEnter(
   if (col !== undefined && isCaretInLeadingSymbol(lineText, col)) return { plain: true };
   if (nextLine !== undefined && isTitleUnderline(nextLine)) return { plain: true };
   // Topic with numbered list: e.g. "o 1. Title" or ". 1. Title"
-  const topicNumbered = lineText.match(/^(\s*)([o.,])\s+((?:[1-9]\d{0,8})(?:\.[1-9]\d{0,8})*)([.)])(\s|$)(.*)$/);
+  const topicNumbered = TOPIC_NUMBERED_RE.exec(lineText);
   if (topicNumbered) {
     const [, indent, , numStr, delim, , text] = topicNumbered;
     if (text.trim() === "") return { removeSymbol: true };
@@ -241,7 +257,7 @@ export function topicLineEnter(
 
 /** Shift+Enter continuation indent for topic lines. */
 export function topicContinuationIndent(lineText: string): string | null {
-  const topicNumbered = lineText.match(/^(\s*)([o.,])\s+((?:[1-9]\d{0,8})(?:\.[1-9]\d{0,8})*)([.)])(\s|$)/);
+  const topicNumbered = TOPIC_NUMBERED_INDENT_RE.exec(lineText);
   if (topicNumbered) {
     const [, indent, , numStr, delim] = topicNumbered;
     return indent + "  " + " ".repeat(numStr.length + delim.length + 1);
@@ -277,8 +293,8 @@ export interface NumberedItem {
   marker: string;
   /** The numbers in it: `1.2.` is [1, 2]. */
   numbers: number[];
-  /** The character that ends it: `.` or `)`. */
-  delimiter: "." | ")";
+  /** The string that ends it: `.`, `)`, or `.)`. */
+  delimiter: ListDelimiter;
   /** The text after the marker and its whitespace (may be empty). */
   text: string;
   /** Column where the marker ends (just after its delimiter), counted on the whole line. */
@@ -287,7 +303,7 @@ export interface NumberedItem {
 
 export const LEAD_PREFIX_RE = new RegExp(String.raw`^(\s*)([${ACTION_SYMBOLS}${TOPIC_SYMBOLS}] )`);
 const NUMBERED_ITEM_RE = new RegExp(
-  String.raw`^(\s*)([${ACTION_SYMBOLS}${TOPIC_SYMBOLS}] )?((?:[1-9]\d{0,8})(?:\.[1-9]\d{0,8})*)([.)])(\s|$)`,
+  String.raw`^(\s*)([${ACTION_SYMBOLS}${TOPIC_SYMBOLS}] )?${NUMBERED_MARKER_SOURCE}(\s|$)`,
 );
 
 /** Visual column of a non-list line. A lead with extra spaces after it (`#    b`, what Backspace leaves when it
@@ -332,7 +348,7 @@ export function parseNumberedItem(line: string): NumberedItem | null {
     lead,
     marker,
     numbers,
-    delimiter: m[4] as "." | ")",
+    delimiter: m[4] as ListDelimiter,
     text: line.slice(markerEnd).trim(),
     markerEnd,
   };
@@ -418,7 +434,7 @@ export function renumberAfterInsert(following: string[], item: NumberedItem): { 
       bumped.set(last, taken);
       const newNums = [...prefix, taken];
       newLine = rewrite(line, p, newNums);
-      markerDelta = newNums.join(".").length + 1 - p.marker.length;
+      markerDelta = newNums.join(".").length + p.delimiter.length - p.marker.length;
     } else if (
       pIndentLen >= itemIndentLen &&
       p.numbers.length > depth &&
@@ -431,7 +447,7 @@ export function renumberAfterInsert(following: string[], item: NumberedItem): { 
       numbers[depth - 1] =
         p.numbers[depth - 1] === item.numbers[depth - 1] ? item.numbers[depth - 1] + 1 : bumped.get(p.numbers[depth - 1])!;
       newLine = rewrite(line, p, numbers);
-      markerDelta = numbers.join(".").length + 1 - p.marker.length;
+      markerDelta = numbers.join(".").length + p.delimiter.length - p.marker.length;
     } else if (
       pIndentLen > itemIndentLen ||
       (p.numbers.length > depth && (p.delimiter !== item.delimiter || samePrefix(p.numbers)))

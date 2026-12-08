@@ -40,8 +40,12 @@ describe("lineWordSpans", () => {
     expect(clickTexts("12. done")).toEqual(["12."]);
     expect(spanTexts("2) second")).toEqual(["2) "]);
     expect(clickTexts("2) second")).toEqual(["2)"]);
+    expect(spanTexts("1.) dotparen")).toEqual(["1.) "]);
+    expect(clickTexts("1.) dotparen")).toEqual(["1.)"]);
     expect(spanTexts("1.1. sub")).toEqual(["1.1. "]);
     expect(clickTexts("1.1. sub")).toEqual(["1.1."]);
+    expect(spanTexts("1.2.) sub")).toEqual(["1.2.) "]);
+    expect(clickTexts("1.2.) sub")).toEqual(["1.2.)"]);
     expect(clickTexts("! urgent")).toEqual(["!"]);
   });
 
