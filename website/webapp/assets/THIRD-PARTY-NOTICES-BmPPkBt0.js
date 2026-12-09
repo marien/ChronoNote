@@ -240,7 +240,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-@sveltejs/vite-plugin-svelte 7.3.2
+@sveltejs/vite-plugin-svelte 7.3.3
 MIT
 
 MIT License
@@ -266,11 +266,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-@tauri-apps/api 2.12.5
+@tauri-apps/api 2.13.0
 (no licence file in the package; licence: Apache-2.0 OR MIT)
 
 ================================================================================
-@tauri-apps/plugin-dialog 2.8.4
+@tauri-apps/plugin-dialog 2.9.0
 MIT OR Apache-2.0
 
 SPDXVersion: SPDX-2.1
@@ -443,7 +443,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-svelte 5.59.2
+svelte 5.60.2
 MIT
 
 Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
@@ -985,7 +985,7 @@ limitations under the License.
 Apache License 2.0
 
 dpi 0.1.2
-tao 0.37.2
+tao 0.38.0
 
 Apache License
                            Version 2.0, January 2004
@@ -2035,7 +2035,7 @@ THE SOFTWARE.
 ================================================================================
 MIT License
 
-string_cache 0.9.0
+string_cache 0.11.0
 
 Copyright (c) 2012-2013 Mozilla Foundation
 
@@ -2290,9 +2290,9 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 
-html5ever 0.39.0
-markup5ever 0.39.0
-web_atoms 0.2.6
+html5ever 0.40.1
+markup5ever 0.40.0
+web_atoms 0.3.0
 
 Copyright (c) 2014 The html5ever Project Developers
 
@@ -2888,7 +2888,7 @@ THE SOFTWARE.
 ================================================================================
 MIT License
 
-sha2 0.11.1
+sha2 0.11.3
 
 Copyright (c) 2016-2026 The RustCrypto Project Developers
 Copyright (c) 2016 Artyom Pavlov
@@ -3771,8 +3771,8 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-bit-set 0.8.0
-bit-vec 0.8.0
+bit-set 0.11.1
+bit-vec 0.10.2
 
 Copyright (c) 2023 The Rust Project Developers
 
@@ -4091,12 +4091,12 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 
-tauri-codegen 2.7.6
-tauri-macros 2.7.6
-tauri-runtime-wry 2.12.5
-tauri-runtime 2.12.4
-tauri-utils 2.10.4
-tauri 2.12.7
+tauri-codegen 2.8.0
+tauri-macros 2.8.0
+tauri-runtime-wry 2.13.0
+tauri-runtime 2.13.0
+tauri-utils 2.11.0
+tauri 2.13.0
 
 MIT License
 
@@ -4152,7 +4152,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-json-patch 4.2.0
+json-patch 5.0.0
 
 MIT License
 
@@ -4379,7 +4379,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-rfd 0.17.2
+rfd 0.18.0
 
 MIT License
 
@@ -4435,7 +4435,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-wry 0.57.1
+wry 0.58.2
 
 MIT License
 
@@ -4548,7 +4548,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-rfd 0.17.2
+rfd 0.18.0
 
 MIT License
 
@@ -4576,7 +4576,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-jsonptr 0.7.1
+jsonptr 0.8.2
 
 MIT License
 
@@ -4605,7 +4605,7 @@ SOFTWARE.
 MIT License
 
 global-hotkey 0.8.0
-muda 0.20.0
+muda 0.22.2
 
 MIT License
 
@@ -4633,7 +4633,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-dom_query 0.28.0
+dom_query 0.30.0
 
 MIT License
 
@@ -4694,15 +4694,15 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-chrononote 0.40.3
+chrononote 0.40.4
 brotli-decompressor 6.0.1
 chrono-tz 0.10.4
 chrono 0.4.45
 dpi 0.1.2
 minisign-verify 0.3.0
 siphasher 1.0.3
-tauri-plugin-dialog 2.8.4
-tauri-plugin-fs 2.7.1
+tauri-plugin-dialog 2.9.0
+tauri-plugin-fs 2.8.0
 tauri-plugin-global-shortcut 2.4.1
 tauri-plugin-opener 2.7.3
 tauri-plugin-process 2.4.0
@@ -4713,22 +4713,34 @@ ts-rs 12.0.1
 webview2-com-macros 0.8.1
 webview2-com-sys 0.39.1
 webview2-com 0.39.1
+windows-collections 0.101.0
 windows-collections 0.3.2
+windows-core 0.101.0
 windows-core 0.62.2
+windows-future 0.101.0
 windows-future 0.3.2
+windows-implement 0.101.0
 windows-implement 0.60.2
+windows-interface 0.101.0
 windows-interface 0.59.3
+windows-link 0.101.0
 windows-link 0.2.1
+windows-numerics 0.101.0
 windows-numerics 0.3.1
+windows-reference 0.101.0
 windows-registry 0.6.1
+windows-result 0.101.0
 windows-result 0.4.1
+windows-strings 0.101.0
 windows-strings 0.5.1
-windows-sys 0.52.0
 windows-sys 0.59.0
 windows-sys 0.61.2
 windows-targets 0.52.6
+windows-threading 0.101.0
 windows-threading 0.2.1
+windows-time 0.101.0
 windows-version 0.1.7
+windows 0.101.0
 windows 0.62.2
 windows_x86_64_msvc 0.52.6
 
@@ -4968,8 +4980,8 @@ adler2 2.0.1
 anyhow 1.0.104
 atomic-waker 1.1.2
 camino 1.2.5
-cargo-platform 0.1.9
-cargo_metadata 0.19.2
+cargo-platform 0.3.3
+cargo_metadata 0.23.1
 displaydoc 0.2.7
 dtoa 1.0.11
 dyn-clone 1.0.20
@@ -4988,7 +5000,7 @@ serde_derive 1.0.229
 serde_derive_internals 0.29.1
 serde_json 1.0.157
 serde_repr 0.1.21
-servo_arc 0.4.3
+servo_arc 0.5.0
 syn 2.0.119
 syn 3.0.5
 thiserror-impl 2.0.20
@@ -5118,11 +5130,11 @@ SOFTWARE.
 MIT License
 
 phf 0.12.1
-phf 0.13.1
-phf_generator 0.13.1
-phf_macros 0.13.1
+phf 0.14.0
+phf_generator 0.14.0
+phf_macros 0.14.0
 phf_shared 0.12.1
-phf_shared 0.13.1
+phf_shared 0.14.0
 
 The MIT License (MIT)
 
@@ -5803,7 +5815,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 Mozilla Public License 2.0
 
 cssparser-macros 0.7.1
-cssparser 0.37.0
+cssparser 0.38.0
 
 Mozilla Public License Version 2.0
 ==================================
@@ -6184,7 +6196,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 Mozilla Public License 2.0
 
 option-ext 0.2.0
-selectors 0.38.0
+selectors 0.41.0
 
 Mozilla Public License Version 2.0
 ==================================
