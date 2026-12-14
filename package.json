@@ -39,7 +39,7 @@
     "@codemirror/commands": "^6.11.2",
     "@codemirror/search": "^6.7.3",
     "@codemirror/state": "^6.7.5",
-    "@codemirror/view": "^6.44.2",
+    "@codemirror/view": "^6.44.3",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-global-shortcut": "^2.4.1",
