@@ -201,6 +201,88 @@ function hasList(doc: Document): boolean {
   return false;
 }
 
+const SAFELINKS_HOST = /(^|\.)safelinks\.protection\.outlook\.com$/i;
+
+/** The address a pasted link points to, as it goes into the note: an `http(s)` URL as written (an Outlook Safe Links
+ * wrapper unwrapped), a `mailto:` link's address; null for anything else (relative links, `#anchors`, `javascript:`). */
+function linkTarget(href: string | null): string | null {
+  if (!href) return null;
+  const raw = href.trim();
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol === "mailto:") {
+    let address = url.pathname;
+    try {
+      address = decodeURIComponent(address);
+    } catch {
+      // keep it encoded
+    }
+    return address.trim() || null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  if (SAFELINKS_HOST.test(url.hostname)) {
+    const inner = url.searchParams.get("url");
+    if (inner) return linkTarget(inner);
+  }
+  return /\s/.test(raw) ? url.href : raw;
+}
+
+function comparableLink(s: string): string {
+  let t = s.trim();
+  try {
+    t = decodeURI(t);
+  } catch {
+    // compare as written
+  }
+  return t.toLowerCase().replace(/^mailto:/, "").replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
+}
+
+/** #320: what a pasted link adds after its text so its address is not lost: ` (url)`, or the address alone for a
+ * link without text; null when the text already is the address (`https://x.nl`, `x.nl`, `jan@x.nl`) or the link
+ * goes nowhere a note can use. */
+function linkAddition(href: string | null, text: string): string | null {
+  const target = linkTarget(href);
+  if (!target) return null;
+  const shown = text.replace(/ /g, " ").trim();
+  if (shown === "") return target;
+  if (comparableLink(shown) === comparableLink(target)) return null;
+  return ` (${target})`;
+}
+
+/** #320: for HTML without a list (pasted as plain text), puts each link's address after its text in `plain` as
+ * ` (url)`, in document order. A link whose text is not found in `plain`, or that `plain` already follows with its
+ * address (`text <url>`, as Outlook writes it), is left as it is. Null when nothing changes. */
+export function addLinkUrlsToPlainText(html: string, plain: string): string | null {
+  if (!html || !plain || !/<a\s/i.test(html)) return null;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  if (doc.querySelector(`[${OWN_HTML_ATTR}]`)) return null;
+  let out = "";
+  let pos = 0;
+  for (const a of Array.from(doc.querySelectorAll("a[href]"))) {
+    const text = (a.textContent || "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
+    if (text === "") continue;
+    const addition = linkAddition(a.getAttribute("href"), text);
+    if (!addition) continue;
+    const at = plain.indexOf(text, pos);
+    if (at < 0) continue;
+    const end = at + text.length;
+    const target = addition.slice(2, -1);
+    const following = plain.slice(end).replace(/^\s*[<([]?\s*/, "");
+    if (following.startsWith(target) || following.startsWith(`mailto:${target}`)) {
+      out += plain.slice(pos, end);
+    } else {
+      out += plain.slice(pos, end) + addition;
+    }
+    pos = end;
+  }
+  const result = out + plain.slice(pos);
+  return result === plain ? null : result;
+}
+
 function extractLines(nodes: Node | Node[], options?: { ignoreSpan?: Element }): string[] {
   const rawLines: { text: string; pre: boolean }[] = [];
   let current = "";
@@ -261,6 +343,17 @@ function extractLines(nodes: Node | Node[], options?: { ignoreSpan?: Element }):
           rawLines.push({ text: "", pre: false });
         }
       }
+      return;
+    }
+
+    if (tag === "A") {
+      const start = current.length;
+      for (const child of Array.from(el.childNodes)) {
+        walk(child);
+      }
+      const text = current.length >= start ? current.slice(start) : current;
+      const addition = linkAddition(el.getAttribute("href"), text);
+      if (addition) current += addition;
       return;
     }
 
@@ -338,6 +431,8 @@ export function htmlToNoteText(html: string): string | null {
     isNumbered: boolean;
     number: number;
     indent: string;
+    /** Width of the item's marker with its space, when it is not `N. ` (a Word `1.1. ` item, #314). */
+    markerWidth?: number;
   }
   const parentStack: ParentListItem[] = [];
   let wordParents: ParentListItem[] = [];
@@ -525,7 +620,7 @@ export function htmlToNoteText(html: string): string | null {
       const itemLines = extractLines(el, { ignoreSpan });
       let markerRaw = ignoreSpan ? (ignoreSpan.textContent || "").trim() : "";
       if (!ignoreSpan && itemLines.length > 0) {
-        const visibleNum = itemLines[0].match(/^(\(?([0-9]+|[a-zA-Z]|[ivxlcdmIVXLCDM]+)[.)])(?:[ ]+(.*)|$)$/);
+        const visibleNum = itemLines[0].match(/^(\(?([0-9]+|[a-zA-Z]|[ivxlcdmIVXLCDM]+)[.)]|[0-9]+(?:\.[0-9]+)+\.)(?:[ ]+(.*)|$)$/);
         if (visibleNum) {
           markerRaw = visibleNum[1];
           const rest = (visibleNum[3] ?? "").replace(/^[ ]+/, "");
@@ -547,6 +642,8 @@ export function htmlToNoteText(html: string): string | null {
         }
       }
       const numMatch = markerRaw.match(/^\(?([0-9]+|[a-zA-Z]|[ivxlcdmIVXLCDM]+)[.)]$/);
+      // #314: a multi-level marker (`1.1.`, `2.3.1`) is kept as it is, like ChronoNote's own `1.1.` sub-items.
+      const multiMatch = markerRaw.match(/^([1-9][0-9]*(?:\.[0-9]+)+)\.?$/);
 
       let markerStr = "- ";
       let isNumbered = false;
@@ -555,7 +652,13 @@ export function htmlToNoteText(html: string): string | null {
       wordCounters.length = depth + 1;
       wordParents.length = depth + 1;
 
-      if (numMatch) {
+      if (multiMatch) {
+        isNumbered = true;
+        const parts = multiMatch[1].split(".");
+        itemNumber = parseInt(parts[parts.length - 1], 10);
+        wordCounters[depth] = itemNumber;
+        markerStr = `${multiMatch[1]}. `;
+      } else if (numMatch) {
         isNumbered = true;
         const plainNumMatch = markerRaw.match(/^\(?([0-9]+)[.)]$/);
         if (plainNumMatch) {
@@ -573,16 +676,14 @@ export function htmlToNoteText(html: string): string | null {
       if (depth > 0) {
         const p = wordParents[depth - 1];
         if (p && p.isNumbered) {
-          indent = p.indent + " ".repeat(String(p.number).length + 2);
+          indent = p.indent + " ".repeat(p.markerWidth ?? String(p.number).length + 2);
         } else {
           indent = (p ? p.indent : "") + "  ";
         }
       }
-      wordParents[depth] = { isNumbered, number: itemNumber, indent };
+      wordParents[depth] = { isNumbered, number: itemNumber, indent, markerWidth: markerStr.length };
 
-      const continuationIndent = isNumbered
-        ? indent + " ".repeat(String(itemNumber).length + 2)
-        : indent + "  ";
+      const continuationIndent = indent + " ".repeat(markerStr.length);
 
       if (itemLines.length > 0) {
         addLine((indent + markerStr + itemLines[0]).trimEnd());

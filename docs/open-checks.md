@@ -8,6 +8,7 @@ then gets a line in its CHANGELOG section) or found broken (it then becomes a fi
 
 | Since | What to check | Where / how | Section |
 |---|---|---|---|
+| 2026-12-21 | Paste from Word a list with `1.`, `1.1.` and indented `-` items: numbers, sub-numbers and indentation come along (#314); paste a link from a mail or web page: it arrives as `text (url)` (#320) | a build with §546, desktop or web app | §546 |
 | 2026-12-05 | Docked Peek on the laptop screen stays docked when the docking station is connected (also after sleep) and disconnected again; unplugging the strip's own screen still floats it (#301) | work laptop with the dock, a build with §540; Copy diagnostics if not | §540 |
 | 2026-12-08 | `1.) ` numbered items: Enter continues `2.) `, Tab / Shift+Tab nest and un-nest, a `1.)` list keeps its own numbering next to a `1.` list | v0.40.3, desktop or web app | §542 |
 | 2026-12-08 | `-> ` draws a narrow arrow `→` in the same width as `=> `'s `➔`; `-> @name` and `-> # ` act like the `=>` forms (Actions view, Enter) | v0.40.3, desktop or web app | §543 |

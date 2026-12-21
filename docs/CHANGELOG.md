@@ -568,3 +568,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §543 `-> ` as a second follow-up arrow, drawn narrow
 - §544 Dependency batch: Tauri 2.13, windows 0.101, Svelte 5.60
 - §545 Dependency batch: CodeMirror view 6.44.3, Playwright 1.66, serde 1.0.230
+- §546 Pasting: Word's `1.1.` numbers kept (#314), links keep their address as `text (url)` (#320)

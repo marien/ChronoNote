@@ -93,3 +93,21 @@ test("foreign plain-text paste and drop convert tabs to two spaces, while own co
   }, copied);
   await expect.poll(() => activeTabContent(page)).toBe(ownTabbed + ownTabbed);
 });
+
+// #320 (§546): a link pasted from a mail or web page keeps its address after its text, also without a list; the
+// address stays clickable text in the note.
+test("a pasted link keeps its address as text (url)", async ({ page }) => {
+  await seedApp(page, { seed: "empty" });
+  await setEditorText(page, "");
+  await editor(page).click();
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.setData("text/plain", "Read the design doc first");
+    dt.setData(
+      "text/html",
+      `<html><body><!--StartFragment--><p>Read <a href="https://example.com/doc">the design doc</a> first</p><!--EndFragment--></body></html>`,
+    );
+    document.querySelector(".cm-content")!.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+  });
+  await expect.poll(() => activeTabContent(page)).toBe("Read the design doc (https://example.com/doc) first");
+});
