@@ -110,7 +110,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-@codemirror/view 6.44.2
+@codemirror/view 6.44.3
 MIT
 
 MIT License
@@ -455,7 +455,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-svelte-check 4.7.9
+svelte-check 4.8.1
 MIT
 
 Copyright (c) 2020-Present [these people](https://github.com/sveltejs/language-tools/graphs/contributors) 
@@ -4694,10 +4694,10 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-chrononote 0.40.4
+chrononote 0.40.5
 brotli-decompressor 6.0.1
 chrono-tz 0.10.4
-chrono 0.4.45
+chrono 0.4.46
 dpi 0.1.2
 minisign-verify 0.3.0
 siphasher 1.0.3
@@ -4994,9 +4994,9 @@ proc-macro2 1.0.107
 quote 1.0.47
 semver 1.0.28
 serde-untagged 0.1.9
-serde 1.0.229
-serde_core 1.0.229
-serde_derive 1.0.229
+serde 1.0.230
+serde_core 1.0.230
+serde_derive 1.0.230
 serde_derive_internals 0.29.1
 serde_json 1.0.157
 serde_repr 0.1.21
