@@ -1,4 +1,4 @@
-import { htmlToNoteText, isOwnChronoNoteHtml, tabsToTwoSpaces } from "../richClipboard";
+import { addLinkUrlsToPlainText, htmlToNoteText, isOwnChronoNoteHtml, tabsToTwoSpaces } from "../richClipboard";
 
 export interface ClipboardPastePayload {
   html: string;
@@ -26,6 +26,11 @@ export function resolveClipboardPaste(
   const fromHtml = html ? htmlToNoteText(html) : null;
   if (fromHtml !== null) {
     return { insertText: fromHtml, pasteCheckText: fromHtml };
+  }
+  const withLinks = html && plain ? addLinkUrlsToPlainText(html, plain) : null;
+  if (withLinks !== null) {
+    const converted = tabsToTwoSpaces(withLinks).replace(/\r\n?/g, "\n");
+    return { insertText: converted, pasteCheckText: converted };
   }
   if (plain !== undefined && plain.includes("\t")) {
     const converted = tabsToTwoSpaces(plain).replace(/\r\n?/g, "\n");

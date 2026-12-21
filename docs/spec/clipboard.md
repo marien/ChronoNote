@@ -6,7 +6,7 @@ This file specifies ChronoNote's clipboard HTML conversion rules (§439) as shor
 
 ### P1. HTML is converted only when it holds a list and is not ChronoNote's own
 
-Pasting reads the clipboard's HTML only when it contains an `<li>` element or a Word/Outlook `mso-list` paragraph with `levelN` and does not carry `data-chrononote`; otherwise `htmlToNoteText` returns `null` (`—`), so plain text is pasted as before and copying within ChronoNote pastes back unchanged.
+Pasting reads the clipboard's HTML only when it contains an `<li>` element or a Word/Outlook `mso-list` paragraph with `levelN` and does not carry `data-chrononote`; otherwise `htmlToNoteText` returns `null` (`—`), so plain text is pasted as before and copying within ChronoNote pastes back unchanged. Links in such HTML still keep their address (P15).
 
 | HTML | Text |
 | :--- | :--- |
@@ -233,6 +233,35 @@ When a Word/Outlook `mso-list` paragraph has no `mso-list:Ignore` span and its v
 | `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">1.<br>next</p>` | `1.↵···next` |
 | `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">foo 1. bar</p>` | `- foo 1. bar` |
 | `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">foo • bar</p>` | `- foo • bar` |
+
+### P14. Word multi-level numbers (`1.1.`) are kept (#314)
+
+A Word/Outlook marker of several numbers (`1.1.`, `1.2.3`, with or without the last `.`) is kept as it is with a closing `.`, like ChronoNote's own `1.1.` sub-items; items under it indent to its text column. A visible marker without an Ignore span counts only with its closing `.`, so `3.5 hours` stays text.
+
+| HTML | Text |
+| :--- | :--- |
+| `<p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">1.</span>One</p><p style="mso-list:l0 level2 lfo1"><span style="mso-list:Ignore">1.1.</span>Sub</p><p style="mso-list:l0 level3 lfo1"><span style="mso-list:Ignore">-</span>Bullet</p><p style="mso-list:l0 level2 lfo1"><span style="mso-list:Ignore">1.2.</span>Sub two</p><p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">2.</span>Two</p>` | `1. One↵···1.1. Sub↵········- Bullet↵···1.2. Sub two↵2. Two` |
+| `<p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">2.</span>Two</p><p style="mso-list:l0 level2 lfo1"><span style="mso-list:Ignore">2.1</span>No last dot</p><p style="mso-list:l0 level3 lfo1"><span style="mso-list:Ignore">2.1.1.</span>Deeper</p>` | `2. Two↵···2.1. No last dot↵········2.1.1. Deeper` |
+| `<p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">1.1.</span>Line 1<br>Line 2</p>` | `1.1. Line 1↵·····Line 2` |
+| `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">1.</p><p class="MsoListParagraph" style="mso-list:l0 level2 lfo1">1.2.&nbsp;&nbsp;Visible</p>` | `1.↵···1.2. Visible` |
+| `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">3.5 hours</p>` | `- 3.5 hours` |
+
+### P15. Links keep their address as `text (url)` (#320)
+
+A link (`<a href>`) to an `http(s)` address keeps it after its text as ` (url)`; a `mailto:` link adds the address alone; a link without text becomes its address. When the text already is the address (ignoring `https://`, `www.`, a closing `/` and case) nothing is added. Outlook Safe Links wrappers are unwrapped; relative links, `#anchors` and other schemes add nothing. HTML without a list stays plain text, and each link's address is put after its text there (unless the plain text already follows it with the address, as Outlook's `text <url>` does).
+
+| HTML | Text |
+| :--- | :--- |
+| `<ul><li>See <a href="https://example.com/page">the page</a> first</li></ul>` | `- See the page (https://example.com/page) first` |
+| `<ul><li><a href="https://example.com">https://example.com</a></li></ul>` | `- https://example.com` |
+| `<ul><li><a href="https://www.example.com/">Example.com</a></li></ul>` | `- Example.com` |
+| `<ul><li><a href="mailto:jan@example.com?subject=Hi">Jan</a></li></ul>` | `- Jan (jan@example.com)` |
+| `<ul><li><a href="mailto:jan@example.com">jan@example.com</a></li></ul>` | `- jan@example.com` |
+| `<ul><li><a href="#top">Top</a> and <a href="/relative">rel</a> and <a href="javascript:void(0)">js</a></li></ul>` | `- Top and rel and js` |
+| `<ul><li><a href="https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fa%3Fb%3D1&data=x">A</a></li></ul>` | `- A (https://example.com/a?b=1)` |
+| `<ul><li><a href="https://example.com/x"><img src="x.png"></a></li></ul>` | `- https://example.com/x` |
+| `<ol><li><a href="https://example.com/a">One</a></li><li>Two <a href="https://example.com/b">b</a></li></ol>` | `1. One (https://example.com/a)↵2. Two b (https://example.com/b)` |
+| `<p><a href="https://example.com">Link</a></p>` | — |
 
 ## Copying lists
 
