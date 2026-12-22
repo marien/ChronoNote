@@ -5,6 +5,7 @@
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusTrap } from "../../actions/focusTrap";
   import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import Segmented from "../Segmented.svelte";
   import EmptyState from "../EmptyState.svelte";
   import CompactDatePicker from "../CompactDatePicker.svelte";
@@ -76,18 +77,7 @@
 {#if review}
   <div class="overlay" role="presentation" use:closeOnOutsideClick={cancel}>
     <div class="modal-card modal-lg" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("calendarSyncReview.ariaLabel")}>
-      <div class="modal-input-wrap modal-title">
-        <Icon name="import" size={15} />
-        <span>{$t("calendarSyncReview.title")}</span>
-        <button
-          type="button"
-          class="icon-btn modal-close-btn"
-          aria-label={$t("common.closeDialog")}
-          onclick={cancel}
-        >
-          <Icon name="close" size={14} />
-        </button>
-      </div>
+      <PaneHeader icon="import" title={$t("calendarSyncReview.title")} onClose={cancel} />
       <div class="modal-list" bind:this={listEl}>
         {#if review.newItems.length}
           <div class="modal-group-header">{$t("calendarSyncReview.newMeetings")}</div>
@@ -154,8 +144,8 @@
         {/if}
       </div>
       <div class="modal-footer" style="justify-content: flex-end; gap: 8px;">
-        <button class="btn" onclick={cancel}>{$t("common.cancel")}</button>
         <button class="btn main" bind:this={syncBtn} onclick={confirm}>{$t("calendarSyncReview.syncButton")}</button>
+        <button class="btn" onclick={cancel}>{$t("common.cancel")}</button>
       </div>
     </div>
 

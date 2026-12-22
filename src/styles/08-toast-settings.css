@@ -321,6 +321,41 @@ kbd {
     overflow-wrap: anywhere;
   }
 }
+.settings-slider-val {
+  font-size: var(--type-caption);
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+.settings-range-slider {
+  width: 100%;
+  accent-color: var(--glyph-open-color);
+  cursor: pointer;
+}
+
+.s-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 200px;
+}
+
+.s-slider .settings-range-slider {
+  flex: 1;
+  min-width: 0;
+}
+
+.s-slider .settings-slider-val {
+  min-width: 42px;
+  text-align: right;
+}
+
+/* Was inside the global phone-width block that also holds the row rules. */
+@media (max-width: 600px) {
+  .s-slider {
+    width: 100%;
+  }
+}
 .s-warn {
   color: var(--state-warn);
 }

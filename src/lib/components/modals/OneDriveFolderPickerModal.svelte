@@ -5,6 +5,7 @@
   import { backendKind, oneDriveFolder, showToast } from "../../stores";
   import { syncOneDriveNow } from "../../oneDriveSync";
   import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusTrap } from "../../actions/focusTrap";
   import MigrateNotesModal from "./MigrateNotesModal.svelte";
@@ -223,15 +224,7 @@
     use:focusTrap
     aria-label={$t("oneDrivePicker.ariaLabel")}
   >
-    <div class="modal-input-wrap modal-title" style="justify-content: space-between;">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <Icon name="cloud" size={16} />
-        <span>{$t("oneDrivePicker.title")}</span>
-      </div>
-      <button type="button" class="icon-btn modal-close-btn" aria-label={$t("common.closeDialog")} onclick={onClose}>
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="cloud" title={$t("oneDrivePicker.title")} {onClose} />
 
     <!-- Breadcrumb navigation bar -->
     <div class="onedrive-breadcrumbs">
@@ -315,7 +308,6 @@
         <button
           type="submit"
           class="btn main"
-          style="height: 32px; padding: 0 12px;"
           disabled={creatingFolder || !newFolderName.trim()}
         >
           {creatingFolder ? $t("oneDrivePicker.creating") : $t("oneDrivePicker.create")}
@@ -323,7 +315,6 @@
         <button
           type="button"
           class="btn"
-          style="height: 32px; padding: 0 8px;"
           onclick={() => {
             showNewFolderInput = false;
             newFolderName = "";
@@ -337,7 +328,6 @@
         <button
           type="button"
           class="btn"
-          style="font-size: var(--type-caption); gap: 4px;"
           onclick={() => (showNewFolderInput = true)}
         >
           <span>+ {$t("oneDrivePicker.newSubfolder")}</span>
@@ -351,15 +341,15 @@
         {$t("oneDrivePicker.currentTarget")} <strong>{currentFolderPath}</strong>
       </div>
       <div style="display: flex; gap: 8px;">
-        <button type="button" class="btn" onclick={onClose}>
-          {$t("common.cancel")}
-        </button>
         <button
           type="button"
           class="btn main"
           onclick={handleSelectCurrentFolder}
         >
           {$t("oneDrivePicker.useThisFolder")}
+        </button>
+        <button type="button" class="btn" onclick={onClose}>
+          {$t("common.cancel")}
         </button>
       </div>
     </div>

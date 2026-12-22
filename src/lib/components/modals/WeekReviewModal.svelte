@@ -42,6 +42,7 @@
   } from "./virtualList";
   import { t, locale } from "../../i18n";
   import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import EmptyState from "../EmptyState.svelte";
   import HelpPopoverButton from "./HelpPopoverButton.svelte";
 
@@ -435,44 +436,29 @@
         week: $weekReviewWeek,
         range: formatWeekRange($locale, reviewModel.mondayISO, reviewModel.sundayISO),
       })}
-  <div class="modal-title week-review-header">
-    <div class="week-review-title-group">
-      <Icon name="actions" size={16} />
-      <span class="week-title" title={weekTitle}>{weekTitle}</span>
-    </div>
-    <div class="week-nav-actions">
-      <!-- Arrows only: in a narrow docked pane the labels pushed the week number out of the title. -->
-      <button
-        type="button"
-        class="week-nav-btn"
-        aria-label={$t("weekReview.prevWeekLabel", { week: prevWeekNumber })}
-        title={$t("weekReview.prevWeekLabel", { week: prevWeekNumber })}
-        onclick={() => shiftWeek(-1)}
-      >
-        <Icon name="chevron-left" size={12} />
-      </button>
-      <button
-        type="button"
-        class="week-nav-btn"
-        aria-label={$t("weekReview.nextWeekLabel", { week: nextWeekNumber })}
-        title={$t("weekReview.nextWeekLabel", { week: nextWeekNumber })}
-        onclick={() => shiftWeek(1)}
-      >
-        <Icon name="chevron-right" size={12} />
-      </button>
-      {#if !isCompactHeader}
-        {@render reviewTools()}
-      {/if}
-      <button
-        type="button"
-        class="icon-btn modal-close-btn"
-        aria-label={$t("common.closeDialog")}
-        onclick={handleClose}
-      >
-        <Icon name="close" size={14} />
-      </button>
-    </div>
-  </div>
+  <PaneHeader icon="week-review" title={weekTitle} onClose={handleClose}>
+    <button
+      type="button"
+      class="icon-btn icon-only week-nav-btn"
+      aria-label={$t("weekReview.prevWeekLabel", { week: prevWeekNumber })}
+      title={$t("weekReview.prevWeekLabel", { week: prevWeekNumber })}
+      onclick={() => shiftWeek(-1)}
+    >
+      <Icon name="chevron-left" size={14} />
+    </button>
+    <button
+      type="button"
+      class="icon-btn icon-only week-nav-btn"
+      aria-label={$t("weekReview.nextWeekLabel", { week: nextWeekNumber })}
+      title={$t("weekReview.nextWeekLabel", { week: nextWeekNumber })}
+      onclick={() => shiftWeek(1)}
+    >
+      <Icon name="chevron-right" size={14} />
+    </button>
+    {#if !isCompactHeader}
+      {@render reviewTools()}
+    {/if}
+  </PaneHeader>
 
   <div class="week-review-summary-bar">
     <div class="week-review-counts">
@@ -685,59 +671,6 @@
 {/if}
 
 <style>
-.week-review-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--edge-soft);
-  background: var(--surface-raised);
-  gap: 8px;
-  /* F8 review: with the Copy button the narrow docked pane (1000 px window) left the title 1 px; the buttons now move
-     to a second row when the title cannot keep 140 px beside them. */
-  flex-wrap: wrap;
-  row-gap: 4px;
-}
-.week-review-title-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1 1 140px;
-}
-.week-title {
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--type-body);
-  font-weight: 600;
-  font-family: var(--font-ui);
-}
-.week-nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.week-nav-actions :global(.modal-close-btn) {
-  margin-left: 0;
-}
-.week-nav-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px 6px;
-  border-radius: var(--radius-control);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  color: var(--text);
-  cursor: pointer;
-}
-.week-nav-btn:hover {
-  background: var(--surface-hover);
-}
 .week-review-summary-bar {
   display: flex;
   align-items: center;

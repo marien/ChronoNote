@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount, tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { get } from "svelte/store";
   import * as controller from "../../../controller";
   import {
@@ -7,7 +7,6 @@
     backendKind,
     calendarAutoAdd,
     calendarSyncEnabled,
-    minutesName,
     notesDir,
     oneDriveAccount,
     oneDriveSignInExpired,
@@ -15,7 +14,6 @@
     oneDriveFolder,
     oneDriveSyncing,
     recentNotesDirs,
-    startupTabMode,
     trashItems,
   } from "../../../controller";
   import * as api from "../../../tauriApi";
@@ -26,11 +24,11 @@
   import Segmented from "../../Segmented.svelte";
   import SettingRow from "../../SettingRow.svelte";
   import BackupSection from "./BackupSection.svelte";
+  import GuideLink from "../../GuideLink.svelte";
   import SettingToggle from "../../SettingToggle.svelte";
   import { phoneCompanionEnabled, setPhoneCompanion } from "../../../phoneCompanion";
   import { locale, t } from "../../../i18n";
   import { describeApiError } from "../../../apiError";
-  import type { StartupTabMode } from "../../../types";
   import { ExportBundleError, type ExportBundle } from "../../../exportImport";
 
   interface Props {
@@ -38,49 +36,6 @@
     onOpenFolderPicker: () => void;
   }
   let { openedOnNotesFolder, onOpenFolderPicker }: Props = $props();
-
-  let minutesNameTimer: ReturnType<typeof setTimeout> | null = null;
-  let minutesNameFocused = false;
-  let minutesNameDraft = $state($minutesName);
-
-  $effect(() => {
-    const storeValue = $minutesName;
-    if (!minutesNameFocused && minutesNameTimer === null) {
-      minutesNameDraft = storeValue;
-    }
-  });
-
-  function clearMinutesNameTimer() {
-    if (minutesNameTimer !== null) {
-      clearTimeout(minutesNameTimer);
-      minutesNameTimer = null;
-    }
-  }
-
-  function onMinutesNameInput(e: Event) {
-    minutesNameDraft = (e.currentTarget as HTMLInputElement).value;
-    clearMinutesNameTimer();
-    minutesNameTimer = setTimeout(() => {
-      minutesNameTimer = null;
-      void controller.setMinutesName(minutesNameDraft);
-    }, 400);
-  }
-
-  function flushMinutesName() {
-    const hadPending = minutesNameTimer !== null;
-    clearMinutesNameTimer();
-    const clamped = Array.from(minutesNameDraft.trim()).slice(0, 60).join("");
-    minutesNameDraft = clamped;
-    if (hadPending || clamped !== $minutesName) {
-      void controller.setMinutesName(clamped);
-    }
-  }
-
-  onDestroy(() => {
-    if (minutesNameTimer !== null) {
-      flushMinutesName();
-    }
-  });
 
   // Filtered at open time (not reactively) — a directory switch closes
   // this modal anyway, so there's no case where the list needs to update
@@ -462,43 +417,6 @@
   </section>
 {/if}
 
-<section class="s-group">
-  <div class="settings-section-label">{$t("settings.startup.sectionLabel")}</div>
-  <SettingRow label={$t("settings.startup.label")}>
-    {#snippet description()}
-      {$startupTabMode === "smart_last_active" ? $t("settings.startup.smartHint") : $t("settings.startup.todayHint")}
-    {/snippet}
-    <Segmented
-      options={[
-        { value: "today", label: $t("settings.startup.today") },
-        { value: "smart_last_active", label: $t("settings.startup.smart") },
-      ]}
-      value={$startupTabMode}
-      onChange={(v) => controller.setStartupTabMode(v as StartupTabMode)}
-    />
-  </SettingRow>
-</section>
-
-<section class="s-group">
-  <SettingRow label={$t("settings.minutesName.label")}>
-    {#snippet description()}
-      {$t("settings.minutesName.hint")}
-    {/snippet}
-    <input
-      type="text"
-      class="find-input s-input minutes-name-input"
-      aria-label={$t("settings.minutesName.label")}
-      value={minutesNameDraft}
-      onfocus={() => (minutesNameFocused = true)}
-      oninput={onMinutesNameInput}
-      onblur={() => {
-        minutesNameFocused = false;
-        flushMinutesName();
-      }}
-    />
-  </SettingRow>
-</section>
-
 {#if $backendKind !== "web" || $oneDriveAccount}
   <section class="s-group">
     <div class="settings-section-label">{$t("settings.calendar.sectionLabel")}</div>
@@ -508,7 +426,7 @@
       onChange={(v) => controller.setCalendarSyncEnabled(v)}
     >
       {#snippet description()}
-        {$t("settings.calendar.agendaHint.before")}<code>.agenda.json</code>{$t("settings.calendar.agendaHint.after")}
+        {$t("settings.calendar.agendaHint.before")}<code>.agenda.json</code>{$t("settings.calendar.agendaHint.after")}<GuideLink />
       {/snippet}
     </SettingToggle>
     {#if $calendarSyncEnabled}
@@ -539,7 +457,7 @@
       onChange={(v) => void setPhoneCompanion(v)}
     >
       {#snippet description()}
-        {$t("phoneCompanion.settings.toggle.hint.before")}<code>.chrononote-mobile</code>{$t("phoneCompanion.settings.toggle.hint.after")}
+        {$t("phoneCompanion.settings.toggle.hint.before")}<code>.chrononote-mobile</code>{$t("phoneCompanion.settings.toggle.hint.after")}<GuideLink />
       {/snippet}
     </SettingToggle>
   </section>
@@ -795,21 +713,5 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.minutes-name-input {
-  width: 220px;
-  max-width: 100%;
-  height: 32px;
-  box-sizing: border-box;
-  border-color: var(--edge-strong);
-  font-family: var(--font-ui);
-  font-size: var(--type-body);
-  padding: 0 10px;
-}
-
-.minutes-name-input:focus,
-.minutes-name-input:focus-visible {
-  border-color: var(--accent);
 }
 </style>

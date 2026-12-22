@@ -2,7 +2,7 @@
   import * as controller from "../../controller";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusTrap } from "../../actions/focusTrap";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { t } from "../../i18n";
   import {
     phoneConflicts,
@@ -96,18 +96,7 @@
     use:focusTrap
     aria-label={$t("phoneChanges.title")}
   >
-    <div class="modal-input-wrap modal-title">
-      <Icon name="cloud" size={15} />
-      <span>{$t("phoneChanges.title")}</span>
-      <button
-        type="button"
-        class="icon-btn modal-close-btn"
-        aria-label={$t("common.closeDialog")}
-        onclick={controller.closeAllModals}
-      >
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="cloud" title={$t("phoneChanges.title")} onClose={controller.closeAllModals} />
 
     {#if hasConflicts && current && request}
       <div class="settings-hint section-header">
@@ -115,11 +104,11 @@
       </div>
 
       {#if $phoneConflicts.length > 1}
-        <div class="settings-toggle-row chips-row">
+        <div class="segmented conflict-picker">
           {#each $phoneConflicts as c (c.request.id)}
             <button
               type="button"
-              class="btn"
+              class="segmented-option"
               class:active={c.request.id === current.request.id}
               onclick={() => (selectedId = c.request.id)}
             >
@@ -233,11 +222,6 @@
   .section-header {
     padding: 12px 12px 4px;
     margin: 0;
-  }
-  .chips-row {
-    padding: 0 12px 8px;
-    gap: 6px;
-    flex-wrap: wrap;
   }
   .conflict-body {
     padding: 0 12px 12px;

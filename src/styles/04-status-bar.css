@@ -6,6 +6,10 @@
 .conflict-view-tabs .segmented-option {
   flex: 1;
 }
+.conflict-picker {
+  flex-wrap: wrap;
+  margin: 0 12px 8px;
+}
 .conflict-badge {
   display: inline-block;
   font-size: var(--type-caption);

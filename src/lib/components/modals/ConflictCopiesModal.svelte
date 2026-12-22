@@ -6,7 +6,7 @@
   import { focusTrap } from "../../actions/focusTrap";
   import { currentNoteText, putOver, trashCopy } from "../../conflictCopies";
   import { conflictCopies } from "../../stores";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { diffLines } from "../../lineDiff";
   import { t } from "../../i18n";
 
@@ -63,13 +63,7 @@
 
 <div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
   <div class="modal-card copies-card" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("conflictCopies.title")}>
-    <div class="modal-input-wrap modal-title">
-      <Icon name="section-history" size={15} />
-      <span>{$t("conflictCopies.title")}</span>
-      <button type="button" class="icon-btn modal-close-btn" aria-label={$t("common.closeDialog")} onclick={controller.closeAllModals}>
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="section-history" title={$t("conflictCopies.title")} onClose={controller.closeAllModals} />
 
     {#if current}
       <div class="settings-hint copies-lead">{$t("conflictCopies.lead")}</div>

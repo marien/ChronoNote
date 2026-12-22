@@ -11,7 +11,7 @@
   import type { BackupComparison, BackupDifference, BackupFile } from "../../generated/tauri-types";
   import { whenLabel } from "../../health";
   import { flushAllPendingSaves } from "../../persistence";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { diffLines } from "../../lineDiff";
   import { locale, t } from "../../i18n";
 
@@ -126,13 +126,7 @@
     onkeydown={onKeydown}
     tabindex="-1"
   >
-    <div class="modal-input-wrap modal-title">
-      <Icon name="section-history" size={15} />
-      <span>{$t("restoreBackup.title")}</span>
-      <button type="button" class="icon-btn modal-close-btn" aria-label={$t("common.closeDialog")} onclick={close}>
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="section-history" title={$t("restoreBackup.title")} onClose={close} />
 
     <div class="restore-layout">
       <div class="restore-files">

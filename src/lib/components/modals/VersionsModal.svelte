@@ -2,7 +2,7 @@
   import * as controller from "../../controller";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusTrap } from "../../actions/focusTrap";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { diffLines } from "../../lineDiff";
   import { t } from "../../i18n";
   import {
@@ -112,18 +112,7 @@
     onkeydown={handleKeyDown}
     tabindex="-1"
   >
-    <div class="modal-input-wrap modal-title">
-      <Icon name="section-history" size={15} />
-      <span>{$t("versions.title", { filename })} · {filename.replace(/\.txt$/, "")}</span>
-      <button
-        type="button"
-        class="icon-btn modal-close-btn"
-        aria-label={$t("common.closeDialog")}
-        onclick={controller.closeAllModals}
-      >
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="section-history" title={`${$t("versions.title", { filename })} · ${filename.replace(/\.txt$/, "")}`} onClose={controller.closeAllModals} />
 
     {#if list.length === 0}
       <div class="settings-hint" style="padding: 24px 16px; text-align: center; font-size: var(--type-list);" data-testid="versions-empty">
@@ -205,9 +194,6 @@
         {$t("versions.hint")}
       </div>
       <div class="versions-actions">
-        <button type="button" class="btn" onclick={controller.closeAllModals}>
-          {$t("common.close")}
-        </button>
         {#if list.length > 0}
           <button
             type="button"
@@ -218,6 +204,9 @@
             {$t("versions.restore")}
           </button>
         {/if}
+        <button type="button" class="btn" onclick={controller.closeAllModals}>
+          {$t("common.close")}
+        </button>
       </div>
     </div>
   </div>

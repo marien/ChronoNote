@@ -13,11 +13,14 @@
   } from "../../controller";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import AboutPanel from "../AboutPanel.svelte";
   import { t } from "../../i18n";
   import OneDriveFolderPickerModal from "./OneDriveFolderPickerModal.svelte";
-  import AppearancePanel from "./settings/AppearancePanel.svelte";
+  import EditorPanel from "./settings/EditorPanel.svelte";
+  import GeneralPanel from "./settings/GeneralPanel.svelte";
   import NotesSyncPanel from "./settings/NotesSyncPanel.svelte";
+  import PeekPanel from "./settings/PeekPanel.svelte";
 
   interface Props {
     page?: boolean;
@@ -33,9 +36,11 @@
     }
   });
 
-  // Three tabs group settings: Appearance/Editor, Notes & Sync, and About.
+  // S1. "Notes & sync" keeps its old value `calendar`: other parts of the app open Settings on it by that name.
   const settingsTabs = $derived([
-    { value: "appearance", label: $t("settings.tabs.appearance") },
+    { value: "general", label: $t("settings.tabs.general") },
+    { value: "editor", label: $t("settings.editor.sectionLabel") },
+    ...($backendKind === "desktop" ? [{ value: "peek", label: $t("moreActions.peek") }] : []),
     { value: "calendar", label: $t("settings.tabs.notesAndSync") },
     { value: "about", label: $t("settings.tab.about") },
   ]);
@@ -67,7 +72,7 @@
   const initialSettingsTab = get(settingsInitialTab);
   const openedOnNotesFolder = initialSettingsTab !== null;
   let focusNotesFolderOnOpen = $state(initialSettingsTab === "calendar");
-  let activeSettingsTab: string = $state(initialSettingsTab ?? "appearance");
+  let activeSettingsTab: string = $state(initialSettingsTab ?? "general");
   let suppressTabFocusRing = $state(false);
   settingsInitialTab.set(null);
 
@@ -125,8 +130,12 @@
 {/snippet}
 
 {#snippet tabContent()}
-      {#if activeSettingsTab === "appearance"}
-        <AppearancePanel />
+      {#if activeSettingsTab === "general"}
+        <GeneralPanel />
+      {:else if activeSettingsTab === "editor"}
+        <EditorPanel />
+      {:else if activeSettingsTab === "peek"}
+        <PeekPanel />
       {:else if activeSettingsTab === "calendar"}
         <NotesSyncPanel
           openedOnNotesFolder={focusNotesFolderOnOpen}
@@ -165,18 +174,7 @@
       use:sheetSwipe
       aria-label={$t("settings.modal.title")}
     >
-      <div class="modal-input-wrap modal-title">
-        <Icon name="settings" size={15} />
-        <span>{$t("settings.modal.title")}</span>
-        <button
-          type="button"
-          class="icon-btn modal-close-btn"
-          aria-label={$t("common.closeDialog")}
-          onclick={controller.closeAllModals}
-        >
-          <Icon name="close" size={14} />
-        </button>
-      </div>
+      <PaneHeader icon="settings" title={$t("settings.modal.title")} onClose={controller.closeAllModals} />
       {@render tabsStrip()}
       <div class="settings-section" role="tabpanel">
         {@render tabContent()}

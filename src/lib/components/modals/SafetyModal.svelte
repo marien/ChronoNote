@@ -16,11 +16,11 @@
       <div>{$safetyMessage}</div>
     </div>
     <div class="dialog-buttons">
-      <button class="btn main" bind:this={cancelBtn} onclick={controller.cancelSafetyClose}>
-        {$t("common.cancel")}
-      </button>
       <button class="btn" onclick={controller.confirmSafetyClose}>
         {$t("safetyModal.closeAnyway")}
+      </button>
+      <button class="btn main" bind:this={cancelBtn} onclick={controller.cancelSafetyClose}>
+        {$t("common.cancel")}
       </button>
     </div>
   </div>

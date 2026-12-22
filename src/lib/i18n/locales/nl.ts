@@ -9,11 +9,12 @@ export const nl = {
   "common.allKeys": () => "Alle toetsen",
   "common.loading": () => "Laden",
   "settings.modal.title": () => "Instellingen",
-  "settings.tabs.appearance": () => "Weergave",
+  "settings.tabs.general": () => "Algemeen",
+  "settings.minutesName.sectionLabel": () => "Notulen",
+  "settings.moreInGuide": () => "Meer in de handleiding",
   "settings.tabs.notesAndSync": () => "Notities & sync",
   "settings.tab.about": () => "Over",
   "settings.back": () => "Terug",
-  "settings.appearance.sectionLabel": () => "Weergave",
   "settings.appearance.theme.label": () => "Thema",
   "settings.appearance.theme.light": () => "Licht",
   "settings.appearance.theme.dark": () => "Donker",
@@ -24,17 +25,13 @@ export const nl = {
   "settings.appearance.glyphs.label": () => "Glyphen",
   "settings.appearance.glyphs.color": () => "Kleur",
   "settings.appearance.glyphs.grayscale": () => "Grijswaarden",
-  "settings.appearance.glyphs.hint": () =>
-    "Kleur: rood open, oranje doorgeschoven, groen klaar. Grijswaarden onderscheidt ze alleen door gewicht.",
+  "settings.appearance.glyphs.hint": () => "Grijswaarden onderscheidt acties alleen door dikte.",
   "settings.appearance.pureBlack.label": () => "Puur zwart (OLED)",
-  "settings.appearance.pureBlack.hint": () =>
-    "Absoluut #000000-canvas voor OLED-schermen en batterijbesparing. Alleen actief in donkere modus.",
+  "settings.appearance.pureBlack.hint": () => "Echt zwart; spaart de batterij op OLED-schermen.",
   "settings.appearance.statusBar.label": () => "Statusbalk weergeven",
-  "settings.appearance.statusBar.hint": () =>
-    "Regel, kolom, aantal woorden en actietellers onderaan weergeven",
+  "settings.appearance.statusBar.hint": () => "Actietellers, positie en aantal woorden.",
   "settings.appearance.tabLabels.label": () => "Datums in tabs en lijsten",
-  "settings.appearance.tabLabels.hint": () =>
-    "Hoe je de datum van een notitie ziet op tabs en in Sectiegeschiedenis, Acties, Zoeken en het weekoverzicht; de volledige datum staat altijd in de tooltip.",
+  "settings.appearance.tabLabels.hint": () => "De volledige datum staat altijd in de tooltip.",
   "settings.appearance.tabLabels.iso": () => "ISO-datum",
   "settings.appearance.tabLabels.friendly": () => "Leesbaar",
   "settings.editor.sectionLabel": () => "Editor",
@@ -42,13 +39,10 @@ export const nl = {
   "settings.editor.width.full": () => "Volledig",
   "settings.editor.width.wrap": () => "Omslaan",
   "settings.editor.width.readingColumn": () => "Leeskolom",
-  "settings.editor.width.hint": () =>
-    "Volledig laat elke regel onafgebroken — het monospace-raster blijft intact voor tabellen en uitgelijnde kolommen. Omslaan breekt lange regels af om in het venster te passen. Leeskolom beperkt de tekst ook tot een prettige gecentreerde breedte, voor een pure leesmodus.",
+  "settings.editor.width.hint": () => "Volledig houdt tabellen recht; Leeskolom past bij lange tekst.",
   "settings.editor.spellCheck.label": () => "Spellingcontrole",
-  "settings.editor.spellCheck.hint": () =>
-    "Onderstreep verkeerd gespelde woorden, gecontroleerd met je Windows-talen. Klik met rechts op een gemarkeerd woord voor suggesties.",
-  "settings.editor.spellCheck.hintWeb": () =>
-    "Onderstreep verkeerd gespelde woorden, met de talen die in Windows zijn ingesteld. Shift+rechtsklik op een woord voor suggesties.",
+  "settings.editor.spellCheck.hint": () => "Klik met rechts op een gemarkeerd woord voor suggesties.",
+  "settings.editor.spellCheck.hintWeb": () => "Shift+rechtsklik op een gemarkeerd woord voor suggesties.",
     "settings.editor.spellLanguages.label": () => "Talen voor spellingcontrole",
   "settings.editor.spellLanguages.hint": () => "Een woord wordt alleen gemarkeerd als geen van de aangevinkte talen het kent.",
   "settings.editor.spellLanguages.missing": () => "Mist er een taal? Voeg die in Windows toe via Instellingen > Tijd en taal > Taal en regio; Windows installeert dan de woordenlijst.",
@@ -59,23 +53,20 @@ export const nl = {
   "settings.calendar.sectionLabel": () => "Agenda",
   "settings.calendar.showButtonToggle": () => 'Toon "Agenda synchroniseren voor deze dag"',
   "settings.calendar.autoAddToggle": () => "Nieuwe afspraken automatisch toevoegen",
-  "settings.calendar.autoAddHint": () => "Nieuwe afspraken komen vanzelf in de notitie. Wijzigingen die jouw tekst verplaatsen of verwijderen vragen het eerst.",
-  "settings.calendar.agendaHint.before": () => "Leest afspraken uit een ",
-  "settings.calendar.agendaHint.after": () =>
-    " bestand in je notitiemap — actueel gehouden door welk proces je ook gebruikt om het te synchroniseren, niet door ChronoNote zelf. Afspraken worden gekoppeld aan secties op titel — houd sectietitels overeenkomstig je agenda als je wilt dat opnieuw synchroniseren ze vindt. Twee afspraken met exact dezelfde titel op dezelfde dag zijn niet van elkaar te onderscheiden.",
+  "settings.calendar.autoAddHint": () => "Jouw tekst verplaatsen of verwijderen vraagt het eerst.",
+  "settings.calendar.agendaHint.before": () => "Leest ",
+  "settings.calendar.agendaHint.after": () => " uit je notitiemap.",
   "settings.calendar.agendaMissing.before": () => "Geen ",
   "settings.calendar.agendaMissing.after": () =>
     " bestand gevonden in deze notitiemap — de synchronisatieknop blijft grijs totdat er een bestaat.",
-  "settings.startup.sectionLabel": () => "Opstarten",
   "settings.minutesName.label": () => "Je naam in notulen",
-  "settings.minutesName.hint": () => "Staat als eigenaar bij je eigen acties als je een overleg als notulen kopieert. Leeg: geen eigenaar.",
+  "settings.minutesName.hint": () => "De eigenaar van je eigen acties. Leeg: geen eigenaar.",
   "settings.startup.label": () => "Bij het opstarten",
   "settings.startup.today": () => "Vandaag",
   "settings.startup.smart": () => "Laatste notitie",
-  "settings.startup.todayHint": () => "Opent de notitie van vandaag bij het eerste opstarten van de dag en houdt het tabblad van vandaag open.",
-  "settings.startup.smartHint": () =>
-    "Herstelt de tabbladen die je open had. Bij het eerste opstarten van de dag opent de notitie van vandaag als die notities of vergaderingen heeft.",
-  "settings.oneDrive.sectionLabel": () => "OneDrive-cloudsynchronisatie",
+  "settings.startup.todayHint": () => "Opent de notitie van vandaag bij de eerste start.",
+  "settings.startup.smartHint": () => "Herstelt de tabbladen die je open had.",
+  "settings.oneDrive.sectionLabel": () => "OneDrive-synchronisatie",
   "settings.oneDrive.safariTip.label": () => "Safari-tip:",
   "settings.oneDrive.safariTip.hint": () =>
     "Voeg ChronoNote toe aan je startscherm om te voorkomen dat Apple offline notities na 7 dagen inactiviteit opruimt.",
@@ -90,8 +81,7 @@ export const nl = {
   "settings.oneDrive.syncNow": () => "Nu synchroniseren",
   "settings.oneDrive.chooseFolderFirstTitle": () => "Kies eerst een OneDrive-map",
   "settings.oneDrive.signOut": () => "Uitloggen",
-  "settings.oneDrive.signOutHint": () =>
-    "Uitloggen schakelt terug naar browseropslag, waarbij notities worden geladen die daar zijn opgeslagen en nog niet zijn gemigreerd.",
+  "settings.oneDrive.signOutHint": () => "Je gaat terug naar de notities in de browseropslag.",
   "settings.oneDrive.removeLocalOnSignOut": () =>
     "Verwijder ook de OneDrive-notities uit deze browser. Wijzigingen die nog niet zijn gesynchroniseerd, gaan verloren. Je notities op OneDrive blijven ongewijzigd.",
   "settings.oneDrive.noFolderYetHint": () =>
@@ -119,16 +109,13 @@ export const nl = {
   "settings.oneDrive.saving": () => "Opslaan…",
   "settings.oneDrive.savedHint": () => "Opgeslagen — log uit en verbind opnieuw om dit van kracht te laten worden.",
   "settings.notesLocation.sectionLabel": () => "Locatie van notities",
-  "settings.notesLocation.hint": () =>
-    "Dit wijzigen schakelt je hele werkruimte om — open tabbladen sluiten en alles wordt opnieuw geladen vanuit de nieuwe map. Bestaande bestanden worden niet verplaatst.",
+  "settings.notesLocation.hint": () => "Open tabbladen sluiten; bestanden blijven waar ze zijn.",
   "settings.data.sectionLabel": () => "Gegevens",
   "settings.data.export": () => "Alle notities exporteren…",
   "settings.data.exporting": () => "Exporteren…",
   "settings.data.import": () => "Notities importeren uit een bestand…",
-  "settings.data.webHint": () =>
-    "Je notities bestaan alleen in deze browser — het wissen van sitegegevens, een privévenster of Safari's opslaglimieten kunnen ze kwijtraken. Maak af en toe een backup, of installeer de desktop-app voor notities die op je schijf staan.",
-  "settings.data.desktopHint": () =>
-    "Importeren leest een ChronoNote-exportbestand (van de webapp, of een andere installatie) en schrijft de notities hierin.",
+  "settings.data.webHint": () => "Notities staan alleen in deze browser: exporteer af en toe een back-up.",
+  "settings.data.desktopHint": () => "Importeren voegt de notities uit een ChronoNote-export toe.",
   "settings.data.couldntReadFile": () => "Kon dat bestand niet lezen.",
   "settings.data.noteCountInFile": ({ count }) => (count === 1 ? "1 notitie in dit bestand." : `${count} notities in dit bestand.`),
   "settings.data.importMode.merge": () => "Samenvoegen (duplicaten overslaan)",
@@ -215,21 +202,18 @@ export const nl = {
     "Voorkomens van een sectie",
   "occurrence.settings.hint.label": () =>
     "Voorkomens-hint na sectietitels tonen",
-  "occurrence.settings.hint.hint": () =>
-    "Standaard uit. Toont < (2/5) > na de titel van een sectie als andere notities dezelfde sectie hebben; klik op de pijltjes om erheen te gaan. Alt+Links / Alt+Rechts werken altijd in een sectie, met of zonder hint.",
+  "occurrence.settings.hint.hint": () => "< (2/5) > als andere notities dezelfde sectie hebben.",
   "toast.boot.failedToSave.occurrenceHint": () => "Opslaan van de voorkomens-hint mislukt",
   "phoneCompanion.settings.title": () => "Telefoon-companion",
   "phoneCompanion.settings.toggle.label": () => "Een vergaderindex bijhouden voor de telefoon-app",
-  "phoneCompanion.settings.toggle.hint.before": () => "Schrijft bestanden naar ",
-  "phoneCompanion.settings.toggle.hint.after": () => " in de notitiemap: de vergaderingen van de afgelopen en komende twee weken, zodat een telefoon-app ze via OneDrive kan bekijken. Zet dit op één computer aan.",
+  "phoneCompanion.settings.toggle.hint.before": () => "Gebruikt ",
+  "phoneCompanion.settings.toggle.hint.after": () => ". Op één computer.",
   "toast.boot.failedToSave.phoneCompanion": () => "Opslaan van de telefoon-companion-instelling mislukt",
   "peek.settings.callShortcut.label": () =>
     "Sneltoets: notities voor de vergadering die nu bezig is (werkt vanuit elke app)",
   "commandPalette.peekCall": () =>
     "Peek: notities voor de lopende vergadering",
   "call.adhocTitle": ({ time }) => `'Gesprek ${time}`,
-  "peek.settings.title": () =>
-    "Peek (compacte notities tijdens een gesprek)",
   "occurrence.peek": () =>
     "Peek op deze sectie",
   "peek.settings.fitSection.label": () =>
@@ -252,8 +236,7 @@ export const nl = {
     "Bij aanwijzen",
   "peek.settings.header.never": () =>
     "Verborgen",
-  "peek.settings.hint": () =>
-    "Peek verkleint het venster tot de sectie waar je cursor staat. Alt+Links / Alt+Rechts gaan naar de vorige / volgende keer; wijzigingen zijn gewone wijzigingen. Druk nogmaals op de sneltoets om terug te gaan.",
+  "peek.settings.hint": () => "Peek verkleint het venster tot de sectie waar je cursor staat.",
   "shortcuts.stepOccurrence.label": () =>
     "Vorig / volgend voorkomen van deze sectie",
   "shortcuts.clickGlyph.label": () =>
@@ -414,13 +397,13 @@ export const nl = {
   "commandPalette.toggleStatusBar": () => "Statusbalk in-/uitschakelen",
   "commandPalette.line.closeOpenAction": () => "Open actie op huidige regel sluiten",
   "commandPalette.line.reopenDoneAction": () => "Voltooide actie op huidige regel heropenen",
-  "commandPalette.line.setOpen": () => "Regel/selectie instellen op Open",
-  "commandPalette.line.setDone": () => "Regel/selectie instellen op Voltooid",
-  "commandPalette.line.setDeferred": () => "Regel/selectie instellen op Doorgeschoven",
-  "commandPalette.line.setWontDo": () => "Regel/selectie instellen op Vervallen",
-  "commandPalette.line.setTopicToDiscuss": () => "Regel/selectie instellen op Te bespreken",
-  "commandPalette.line.setTopicDiscussed": () => "Regel/selectie instellen op Besproken",
-  "commandPalette.line.setTopicNotDiscussed": () => "Regel/selectie instellen op Niet besproken",
+  "commandPalette.line.setOpen": () => "Regel/selectie instellen op open",
+  "commandPalette.line.setDone": () => "Regel/selectie instellen op voltooid",
+  "commandPalette.line.setDeferred": () => "Regel/selectie instellen op doorgeschoven",
+  "commandPalette.line.setWontDo": () => "Regel/selectie instellen op vervallen",
+  "commandPalette.line.setTopicToDiscuss": () => "Regel/selectie instellen op te bespreken",
+  "commandPalette.line.setTopicDiscussed": () => "Regel/selectie instellen op besproken",
+  "commandPalette.line.setTopicNotDiscussed": () => "Regel/selectie instellen op niet besproken",
   "commandPalette.line.jumpNext": () => "Naar volgende open actie springen",
   "commandPalette.line.jumpPrev": () => "Naar vorige open actie springen",
   "commandPalette.wrap.enable": () => "Woordafbreking inschakelen",
@@ -517,7 +500,7 @@ export const nl = {
     "Open acties die de komende 7 dagen vervallen of te laat zijn, in alle notities. Klik om ze te zien",
   "statusBar.dueMore": ({ count }) => `+${count} meer`,
   "statusBar.jumpNextActionTooltip": ({ combo }) => `Naar volgende open actie springen (${combo})`,
-  "statusBar.allActionsTooltip": () => "Actielade openen (alle acties)",
+  "statusBar.allActionsTooltip": () => "Alle acties tonen",
   "statusBar.whatsNew": () => "Wat is er nieuw",
   "statusBar.aboutTitleWithCombo": ({ combo }) => `Over ChronoNote (${combo})`,
   "statusBar.shortcutsTitle": ({ combo }) => `Sneltoetsen & symbolen (${combo})`,
@@ -644,14 +627,14 @@ export const nl = {
   "conflictModal.saveMineAsCopy": () => "Mijn versie als kopie",
   "conflictModal.keepMyVersion": () => "Mijn versie behouden",
 
-  "unsavedScratchpads.ariaLabel": () => "Niet-opgeslagen kladblokinhoud",
-  "unsavedScratchpads.title": () => "Niet-opgeslagen Kladblokinhoud",
+  "unsavedScratchpads.ariaLabel": () => "Niet-opgeslagen kladblokken",
+  "unsavedScratchpads.title": () => "Niet-opgeslagen kladblokken",
   "unsavedScratchpads.leadClose": () =>
     "Als je ChronoNote afsluit, worden deze kladblokken weggegooid — ze zijn nooit gepromoveerd tot een notitie en worden niet op schijf opgeslagen:",
   "unsavedScratchpads.leadSwitch": () =>
     "Het wisselen van notitiemap sluit alle open tabs. Deze kladblokken bevatten inhoud die nooit is gepromoveerd tot een notitie en permanent verloren zal gaan:",
-  "unsavedScratchpads.confirmDiscardQuit": () => "Weggooien & Afsluiten",
-  "unsavedScratchpads.confirmDiscardSwitch": () => "Weggooien & Wisselen",
+  "unsavedScratchpads.confirmDiscardQuit": () => "Weggooien en afsluiten",
+  "unsavedScratchpads.confirmDiscardSwitch": () => "Weggooien en wisselen",
 
   "unsavedNotes.title": () => "Nog Niet Opgeslagen",
   "unsavedNotes.lead": () => "ChronoNote kon de laatste tekst niet opslaan van:",
@@ -713,8 +696,8 @@ export const nl = {
   "findBar.closeFind": () => "Zoeken sluiten",
   "findBar.closeTitle": () => "Sluiten (Esc)",
 
-  "calendarSyncReview.ariaLabel": () => "Synchronisatiereview",
-  "calendarSyncReview.title": () => "Synchronisatiereview",
+  "calendarSyncReview.ariaLabel": () => "Agendawijzigingen",
+  "calendarSyncReview.title": () => "Agendawijzigingen",
   "calendarSyncReview.newMeetings": () => "Nieuwe afspraken",
   "calendarSyncReview.reordered": () => "Verplaatst",
   "calendarSyncReview.reorderedItem": ({ title }) => `${title} — vandaag vroeger/later verplaatst`,
@@ -732,7 +715,7 @@ export const nl = {
   "syncConflicts.ariaLabel": () => "Synchronisatieconflicten",
   "syncConflicts.bodyHintAfter": () =>
     "is gewijzigd op dit apparaat en in OneDrive, op dezelfde plek. Er is niets overschreven — kies wat je wilt behouden.",
-  "syncConflicts.tab.thisDevice": () => "Dit Apparaat",
+  "syncConflicts.tab.thisDevice": () => "Dit apparaat",
   "syncConflicts.badge.thisDevice": () => "Dit apparaat",
   "syncConflicts.keepThisDevice": () => "Versie van dit apparaat behouden",
   "syncConflicts.useOneDrive": () => "OneDrive-versie gebruiken",
@@ -741,7 +724,7 @@ export const nl = {
   "syncConflicts.noConflicts": () => "Geen synchronisatieconflicten.",
 
   "syncHealth.ariaLabel": () => "Cloudsynchronisatiestatus en telemetrie",
-  "syncHealth.title": () => "OneDrive-cloudsynchronisatie",
+  "syncHealth.title": () => "OneDrive-synchronisatie",
   "syncHealth.status.signInExpired": () => "Aanmelding verlopen",
   "syncHealth.status.syncingChanges": () => "Wijzigingen synchroniseren…",
   "syncHealth.status.offlineCached": () => "Offline (gecachet)",
@@ -827,11 +810,11 @@ export const nl = {
   "mobileAccessory.hideKeyboard": () => "Toetsenbord verbergen",
 
   "mobileTabDrawer.ariaLabel": () => "Open tabs",
-  "mobileTabDrawer.title": () => "Open Tabs",
+  "mobileTabDrawer.title": () => "Open tabs",
   "mobileTabDrawer.closeTabList": () => "Tabbladlijst sluiten",
   "mobileTabDrawer.memoryOnly": () => "Alleen in geheugen bewaard",
   "mobileTabDrawer.closeTab": ({ label }) => `${label} sluiten`,
-  "mobileTabDrawer.newScratchpad": () => "Nieuw Kladblok",
+  "mobileTabDrawer.newScratchpad": () => "Nieuw kladblok",
   "mobileTabDrawer.openDateNote": () => "Datum openen",
 
   "toast.actions.forwardedToToday": () => "Doorgeschoven naar de topprioriteiten van vandaag!",
@@ -1194,7 +1177,7 @@ export const nl = {
   "restoreBackup.hint": () => "De tekst die een notitie nu heeft, blijft bewaard als eerdere versie.",
   "restoreBackup.restore": ({ count }) => (count === 1 ? "1 notitie terugzetten" : `${count} notities terugzetten`),
   "toast.backup.done": () => "Back-up gemaakt en gecontroleerd",
-  "toast.backup.failed": () => "De back-up is niet compleet. Zie Instellingen, Notities en synchronisatie.",
+  "toast.backup.failed": () => "De back-up is niet compleet. Zie Instellingen, Notities & sync.",
   "toast.backup.restored": ({ count }) => (count === 1 ? "1 notitie teruggezet" : `${count} notities teruggezet`),
   "toast.backup.restoreFailed": ({ count }) =>
     count === 1 ? "1 notitie kon niet worden teruggezet" : `${count} notities konden niet worden teruggezet`,

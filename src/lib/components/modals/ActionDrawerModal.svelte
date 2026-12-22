@@ -34,6 +34,7 @@
   import { friendlyDayLabel, noteDateLabel, noteISODate } from "../../noteDateLabel";
   import { dueWordExtra } from "../../date";
   import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import Segmented from "../Segmented.svelte";
   import EmptyState from "../EmptyState.svelte";
   import HelpPopoverButton from "./HelpPopoverButton.svelte";
@@ -713,17 +714,7 @@
 </script>
 
 {#snippet modalContent()}
-  <div class="modal-input-wrap actions-header-row-1" class:is-narrow={isNarrow}>
-    <input
-      class="modal-input"
-      aria-label={$t("actionDrawer.filter.ariaLabel")}
-      aria-controls="action-drawer-list"
-      aria-activedescendant={flatList.length > 0 ? `action-drawer-item-${selectedIndex}` : undefined}
-      placeholder={$t("actionDrawer.filterPlaceholder")}
-      bind:value={filter}
-      bind:this={inputEl}
-      autocomplete="off"
-    />
+  <PaneHeader icon="actions" title={$t("actionDrawer.modal.ariaLabel")} onClose={handleClose}>
     <button
       type="button"
       class="icon-btn modal-copy-btn"
@@ -755,14 +746,18 @@
         if (!$isMobile) inputEl?.focus();
       }}
     />
-    <button
-      type="button"
-      class="icon-btn modal-close-btn"
-      aria-label={$t("common.closeDialog")}
-      onclick={handleClose}
-    >
-      <Icon name="close" size={14} />
-    </button>
+  </PaneHeader>
+  <div class="modal-input-wrap actions-header-row-1" class:is-narrow={isNarrow}>
+    <input
+      class="modal-input"
+      aria-label={$t("actionDrawer.filter.ariaLabel")}
+      aria-controls="action-drawer-list"
+      aria-activedescendant={flatList.length > 0 ? `action-drawer-item-${selectedIndex}` : undefined}
+      placeholder={$t("actionDrawer.filterPlaceholder")}
+      bind:value={filter}
+      bind:this={inputEl}
+      autocomplete="off"
+    />
   </div>
   {#if chips.length > 0}
     <div class="search-chips-row">

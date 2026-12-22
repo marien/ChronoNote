@@ -4,7 +4,7 @@
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusTrap } from "../../actions/focusTrap";
   import { sheetSwipe } from "../../actions/sheetSwipe";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { isSetextUnderline } from "../../grammar/tokenize";
   import { t } from "../../i18n";
   import { currentDateISO, renameModalTarget } from "../../stores";
@@ -140,18 +140,7 @@
       use:sheetSwipe
       aria-label={$t("rename.modal.ariaLabel")}
     >
-      <div class="modal-input-wrap modal-title">
-        <Icon name="edit" size={15} />
-        <span>{$t("rename.modal.title")}</span>
-        <button
-          type="button"
-          class="icon-btn modal-close-btn"
-          aria-label={$t("common.closeDialog")}
-          onclick={close}
-        >
-          <Icon name="close" size={14} />
-        </button>
-      </div>
+      <PaneHeader icon="edit" title={$t("rename.modal.title")} onClose={close} />
 
       <div class="rename-fields">
         <label class="rename-field">
@@ -222,7 +211,6 @@
       </div>
 
       <div class="modal-footer rename-footer">
-        <button type="button" class="btn" onclick={close}>{$t("common.cancel")}</button>
         <button
           type="button"
           class="btn main"
@@ -231,6 +219,7 @@
         >
           {$t("rename.modal.confirm", { count: tickedCount })}
         </button>
+        <button type="button" class="btn" onclick={close}>{$t("common.cancel")}</button>
       </div>
     </div>
   </div>

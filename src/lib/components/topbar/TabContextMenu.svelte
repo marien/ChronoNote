@@ -216,7 +216,7 @@
         if (t) openExportModal(t);
       }}
     >
-      <Icon name="external" size={13} />
+      <Icon name="export" size={13} />
       <span>{$t("export.menuItem")}</span>
     </button>
     <button
@@ -229,7 +229,7 @@
         if (t) printNote(t.content, printTitle(t.filename));
       }}
     >
-      <Icon name="tab-scratch" size={13} />
+      <Icon name="print" size={13} />
       <span>{$t("print.menuItem")}</span>
     </button>
   </div>

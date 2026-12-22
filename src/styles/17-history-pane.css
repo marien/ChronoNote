@@ -72,24 +72,6 @@
   background: transparent;
 }
 
-.history-pane-card .modal-input-wrap.modal-title,
-.actions-pane-card .modal-input-wrap.modal-title,
-.week-review-pane-card .modal-input-wrap.modal-title {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--edge-soft);
-  flex-shrink: 0;
-}
-
-.history-pane-card .modal-title .modal-input,
-.actions-pane-card .modal-title .modal-input,
-.week-review-pane-card .modal-title .modal-input {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .history-pane-card .history-body,
 .actions-pane-card .modal-list,
 .week-review-pane-card .modal-list,

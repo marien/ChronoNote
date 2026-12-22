@@ -234,6 +234,31 @@
   font-size: var(--type-body);
   font-weight: 600;
 }
+.pane-header {
+  flex-shrink: 0;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 8px 0 12px;
+  gap: 4px;
+}
+.pane-header > .cn-icon {
+  margin-right: 4px;
+}
+.pane-header-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.pane-header .modal-counter {
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+.pane-header .icon-btn {
+  color: var(--muted);
+}
 .modal-input {
   flex: 1;
   background: transparent;
@@ -298,29 +323,14 @@ textarea.modal-input.import-textarea {
 
 /* U1: Actions pane two-row header, filter chips, and ? help popover */
 .actions-header-row-1 {
-  padding: 8px 10px;
-  gap: 4px;
-}
-.actions-header-row-1.is-narrow {
-  padding: 8px 6px;
-  gap: 2px;
+  padding: 0 10px;
+  min-height: 34px;
 }
 .actions-header-row-1 .modal-input {
   flex: 1 1 0;
   min-width: 0;
-}
-.actions-header-row-1.is-narrow .modal-input {
-  font-size: var(--type-caption);
+  align-self: stretch;
   padding: 0;
-}
-.actions-header-row-1.is-narrow .modal-copy-btn,
-.actions-header-row-1.is-narrow .modal-help-btn,
-.actions-header-row-1.is-narrow .modal-close-btn {
-  width: 22px;
-  height: 22px;
-}
-.actions-header-row-1 .modal-close-btn {
-  margin-left: 0;
 }
 .actions-header-row-2 {
   padding: 6px 10px;
@@ -1089,27 +1099,10 @@ textarea.modal-input.import-textarea {
 .shortcuts-mobile-tabs {
   display: none;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--edge-soft);
-  background: var(--surface-chrome);
-  padding: 6px 12px;
-  gap: 8px;
+  margin: 8px 12px;
 }
 .shortcuts-tab-btn {
   flex: 1;
-  font-size: var(--type-caption);
-  padding: 6px 12px;
-  border-radius: var(--radius-control);
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--muted);
-  cursor: pointer;
-  transition: background var(--motion-normal) ease, color var(--motion-normal) ease;
-}
-.shortcuts-tab-btn.active {
-  background: var(--surface-raised);
-  border-color: var(--edge-soft);
-  color: var(--text);
-  font-weight: 600;
 }
 .shortcuts-body {
   display: flex;
