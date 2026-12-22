@@ -1,3 +1,4 @@
+import { RAISED_AFTER_UPDATE_KEY } from "../updates";
 import { get } from "svelte/store";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { countActions, countWords } from "../tokens";
@@ -98,7 +99,7 @@ export function wireWindowTitleSync() {
 export async function bringToFrontAfterUpdate(version: string): Promise<void> {
   // §415: once per update. The "Updated to" notice now stays until it is clicked or closed (the version is not marked
   // as seen at start-up any more), so this remembers on its own that the window was raised for this version.
-  const KEY = "chrononote.raisedAfterUpdate";
+  const KEY = RAISED_AFTER_UPDATE_KEY;
   try {
     if (localStorage.getItem(KEY) === version) return;
     localStorage.setItem(KEY, version);

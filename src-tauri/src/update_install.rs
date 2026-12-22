@@ -9,6 +9,7 @@
 //! Every step is also appended to `update.log` in the app's log folder.
 use std::io::Write;
 
+use semver::Version;
 use serde::Serialize;
 use tauri::{ipc::Channel, AppHandle, Manager};
 use tauri_plugin_updater::UpdaterExt;
@@ -89,6 +90,18 @@ pub fn updater_endpoints(early: bool) -> Option<Vec<tauri::Url>> {
     }
 }
 
+/// §555: the manifest of the earlier release `wanted`, for going back to it. Every release has its own `latest.json`.
+/// Only an older version: a page that asks for anything else gets nothing installed.
+fn previous_release(current: &Version, wanted: &str) -> Result<(Version, tauri::Url), String> {
+    let version = Version::parse(wanted).map_err(|e| format!("{wanted}: {e}"))?;
+    if version >= *current {
+        return Err(format!("v{version} is not older than v{current}"));
+    }
+    let url = format!("https://github.com/marien/ChronoNote/releases/download/v{version}/latest.json");
+    let url = url.parse().map_err(|e| format!("{url}: {e}"))?;
+    Ok((version, url))
+}
+
 #[tauri::command]
 pub async fn check_update(app: AppHandle, early: bool) -> Result<Option<UpdateInfo>, String> {
     let mut builder = app.updater_builder();
@@ -104,7 +117,12 @@ pub async fn check_update(app: AppHandle, early: bool) -> Result<Option<UpdateIn
 }
 
 #[tauri::command]
-pub async fn install_update(app: AppHandle, early: bool, on_event: Channel<InstallEvent>) -> Result<(), String> {
+pub async fn install_update(
+    app: AppHandle,
+    early: bool,
+    previous: Option<String>,
+    on_event: Channel<InstallEvent>,
+) -> Result<(), String> {
     let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "?".into());
     log(
         &app,
@@ -125,7 +143,17 @@ pub async fn install_update(app: AppHandle, early: bool, on_event: Channel<Insta
         crate::peek_dock::release_app(&exit_app, "installing an update");
         crate::applog::write("INFO", "exit: installing an update");
     });
-    if let Some(endpoints) = updater_endpoints(early) {
+    let endpoints = match &previous {
+        Some(wanted) => {
+            let (version, url) = previous_release(&app.package_info().version, wanted)
+                .map_err(|e| fail(&app, "can't go back to that version", e))?;
+            log(&app, &format!("going back to v{version}"));
+            builder = builder.version_comparator(move |_, release| release.version == version);
+            Some(vec![url])
+        }
+        None => updater_endpoints(early),
+    };
+    if let Some(endpoints) = endpoints {
         builder = builder
             .endpoints(endpoints)
             .map_err(|e| fail(&app, "couldn't set up the updater", e.to_string()))?;
@@ -213,7 +241,18 @@ pub async fn install_update(app: AppHandle, early: bool, on_event: Channel<Insta
 
 #[cfg(test)]
 mod tests {
-    use super::{policy_block_code, utc_stamp};
+    use super::{policy_block_code, previous_release, utc_stamp, Version};
+
+    #[test]
+    fn goes_back_only_to_an_older_release() {
+        let current = Version::parse("0.41.0-1").unwrap();
+        let (version, url) = previous_release(&current, "0.40.5").unwrap();
+        assert_eq!(version.to_string(), "0.40.5");
+        assert_eq!(url.as_str(), "https://github.com/marien/ChronoNote/releases/download/v0.40.5/latest.json");
+        for wanted in ["0.41.0-1", "0.41.0", "9.9.9", "", "../0.40.5", "0.40.5/../../x", "v0.40.5"] {
+            assert!(previous_release(&current, wanted).is_err(), "{wanted}");
+        }
+    }
 
     #[test]
     fn recognises_policy_block_errors() {

@@ -577,3 +577,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §552 Health: a quiet check, and the conflict copies get a window
 - §553 A failure simulator, and limits that block a release
 - §554 What the simulator found
+- §555 Going back to the previous version, and a calmer release rhythm

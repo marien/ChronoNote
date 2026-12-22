@@ -26,6 +26,28 @@ test.describe("update check (§update-check)", () => {
     await expect(about).toContainText(/restart/i, { timeout: 5000 });
   });
 
+  test("Go back to the previous version asks once, and installs that version (§555)", async ({ page }) => {
+    await seedApp(page, { seed: { notes: { [todayFilename()]: "hi" }, updateCheck: "none", lastSeenVersion: "0.0.1" } });
+    const about = await openViaShortcut(page, "ControlOrMeta+Shift+Comma", "about");
+    await expect(about).toContainText("Go back to version 0.0.1");
+    await about.getByRole("button", { name: "Go back…" }).click();
+    await expect(about.getByRole("button", { name: "Go back now" })).toBeFocused();
+    await about.getByRole("button", { name: "Cancel" }).click();
+    await expect(about.getByRole("button", { name: "Go back…" })).toBeFocused();
+    expect(await page.evaluate(() => window.__CHRONO_MOCK__!.installedPrevious)).toBeUndefined();
+    await about.getByRole("button", { name: "Go back…" }).click();
+    await about.getByRole("button", { name: "Go back now" }).click();
+    await expect(about).toContainText(/restart/i, { timeout: 5000 });
+    expect(await page.evaluate(() => window.__CHRONO_MOCK__!.installedPrevious)).toBe("0.0.1");
+  });
+
+  test("no way back on a fresh install (§555)", async ({ page }) => {
+    await seedApp(page, { seed: { notes: { [todayFilename()]: "hi" }, updateCheck: "none" } });
+    const about = await openViaShortcut(page, "ControlOrMeta+Shift+Comma", "about");
+    await expect(about).toContainText(/up to date/i);
+    await expect(about.getByRole("button", { name: "Go back…" })).toHaveCount(0);
+  });
+
   test("About's 'What's changed' opens the releases list, not just the latest tag (§update-check follow-up)", async ({
     page,
   }) => {

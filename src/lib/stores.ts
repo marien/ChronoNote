@@ -392,6 +392,8 @@ export const updateErrorMessage = writable<string | null>(null);
  * download/install - the install failing wants a different message and a
  * "download it from GitHub instead" way out. */
 export const updateErrorDuring = writable<"check" | "install">("check");
+/** §555: the version this computer ran before the one running now; null when unknown or not older. */
+export const previousVersion = writable<string | null>(null);
 /** The update is downloaded and the installer is being started. */
 export const updateInstalling = writable(false);
 

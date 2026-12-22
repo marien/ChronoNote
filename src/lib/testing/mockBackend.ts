@@ -184,6 +184,8 @@ export class MockBackend {
   lastCheckUpdateEarly: boolean | null = null;
   lastCheckEarly: boolean | null = null;
   lastSeenVersion: string | null;
+  /** The earlier version the last install asked for (§555); undefined: nothing installed yet. */
+  installedPrevious?: string | null;
   calendarSyncEnabled: boolean;
   calendarAutoAdd: boolean = true;
   minutesName: string = "";
@@ -915,7 +917,7 @@ export class MockBackend {
     snap_overlay_set_rect: () => snapOverlaySetRect(),
     zen_cover_monitor: () => zenCoverMonitor(),
     zen_prepare_leave: () => zenPrepareLeave(),
-    install_update: (args) => installUpdate(args),
+    install_update: (args) => installUpdate(this, args),
   };
 
   private async dispatch(cmd: string, args: Record<string, unknown>): Promise<unknown> {

@@ -83,6 +83,7 @@ const SAMPLE_PARAMS: Partial<Record<TranslationKey, unknown>> = {
   "infoBar.updated": { version: "0.14.2" },
   "statusBar.aboutTitleWithCombo": { combo: "Ctrl+Shift+," },
   "statusBar.shortcutsTitle": { combo: "Ctrl+/" },
+  "about.goBack": { version: "0.40.5" },
   "about.checkedMinutesAgo": { minutes: 3 },
   "about.checkedHoursAgo": { hours: 2 },
   "conflictModal.title": { filename: "2026-09-26.txt" },

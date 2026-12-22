@@ -46,7 +46,7 @@ import { setWriteConflictHandler } from "./persistence";
 import { ensureLoaded } from "./notesIndex";
 import { handleWriteConflict } from "./drift";
 import { initCalendarSyncDiffTracking, refreshAgendaFileExists } from "./calendarSyncActions";
-import { checkForUpdatesOnLaunch } from "./updates";
+import { checkForUpdatesOnLaunch, rememberVersion } from "./updates";
 import { applyPeekConfig } from "./peek";
 import { wireMica } from "./mica";
 import { wireHealth } from "./health";
@@ -261,6 +261,7 @@ export async function initApp() {
     wirePhoneCompanion();
     wirePhoneInboxUi();
   }
+  if (get(backendKind) === "desktop") rememberVersion(version, cfg.lastSeenVersion ?? null);
   // #50: a first launch after an in-place update shows a one-time
   // "Updated to vX.Y.Z" status-bar link (see StatusBar.svelte); a fresh
   // install or a config from before this field existed has no prior

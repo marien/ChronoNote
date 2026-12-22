@@ -503,6 +503,11 @@ export type TranslationParams = {
   "about.updates.sectionLabel": undefined;
   "about.earlyUpdates": undefined;
   "about.earlyUpdatesHint": undefined;
+  "about.goBack": { version: string };
+  "about.goBackHint": undefined;
+  "about.goBackButton": undefined;
+  "about.goBackConfirm": undefined;
+  "about.goBackNow": undefined;
   "about.version.label": undefined;
   "about.chip.alwaysCurrent": undefined;
   "about.chip.checking": undefined;
@@ -647,6 +652,8 @@ export type TranslationParams = {
   "unsavedNotes.title": undefined;
   "unsavedNotes.lead": undefined;
   "unsavedNotes.kept": undefined;
+  "unsavedNotes.keptGoBack": undefined;
+  "unsavedNotes.goBackAnyway": undefined;
   "unsavedNotes.notKept": undefined;
   "unsavedNotes.stillFailing": { count: number };
   "unsavedNotes.retry": undefined;

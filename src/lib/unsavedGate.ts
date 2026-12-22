@@ -7,7 +7,7 @@ import { activeTabNeedsChoice, saveEverything } from "./persistence";
 import { saveTextFile } from "./exportNotes";
 import type { UnsavedNote } from "./recoveryFile";
 
-export type LeaveReason = "close" | "update" | "switch";
+export type LeaveReason = "close" | "update" | "goBack" | "switch";
 
 export interface UnsavedGate {
   reason: LeaveReason;

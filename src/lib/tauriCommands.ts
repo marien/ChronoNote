@@ -285,7 +285,7 @@ export interface TauriCommands {
   zen_prepare_leave: { args: NoArgs; returns: void };
   /** Downloads and launches the Windows installer for self-updating (§update-check). */
   install_update: {
-    args: { early: boolean; onEvent: Channel<unknown> };
+    args: { early: boolean; previous: string | null; onEvent: Channel<unknown> };
     returns: void;
   };
 }
