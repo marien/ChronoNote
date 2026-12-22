@@ -525,20 +525,14 @@ for (const v of VARIANTS) {
       await expect(container).toBeVisible();
 
       const tabs = container.locator('[role="tab"]');
-      await tabs.nth(0).click();
-      await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-      // Appearance is the tab Settings opens on (the "settings" shot), so show its lower half here.
-      await container.evaluate((root) => {
-        const scrollers = [root, ...root.querySelectorAll<HTMLElement>("*")].filter(
-          (el) => el.scrollHeight > el.clientHeight + 4 && getComputedStyle(el).overflowY !== "visible",
-        );
-        for (const el of scrollers) el.scrollTop = el.scrollHeight;
-      });
-      await shot(page, v.name, "settings-appearance-end");
-
-      await tabs.nth(1).click();
-      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-      await shot(page, v.name, "settings-notes-sync");
+      // General is the tab Settings opens on (the "settings" shot). Peek is not there in a browser or on the phone.
+      for (const [name, label] of [["editor", 1], ["peek", 2], ["notes-sync", 3], ["about", 4]] as const) {
+        const tab = tabs.nth((await tabs.count()) === 5 ? label : Math.max(1, label - 1));
+        if (name === "peek" && (await tabs.count()) < 5) continue;
+        await tab.click();
+        await expect(tab).toHaveAttribute("aria-selected", "true");
+        await shot(page, v.name, `settings-${name}`);
+      }
     });
   });
 }

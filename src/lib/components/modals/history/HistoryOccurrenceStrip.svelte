@@ -356,7 +356,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 2px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 
@@ -399,7 +399,7 @@
   color: var(--text);
   font-weight: 600;
   border-radius: 5px 5px 0 0;
-  box-shadow: inset 0 -2px 0 var(--tab-active-border);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .history-occ-tab.empty {
@@ -421,12 +421,12 @@
 
 .history-occ-tab:global(.past):not(.active) .history-occ-date {
   /* D5: dimmed with the secondary text colour (4.5:1 on the grey tab) instead of opacity, which fell to 2.3:1. */
-  color: var(--text-secondary);
+  color: var(--muted);
 }
 
-.history-occ-tab.today .history-occ-date {
+.history-occ-tab.today:not(.active) .history-occ-date {
   opacity: 1;
-  color: var(--tab-active-border);
+  color: var(--accent);
 }
 
 .history-occ-tab:global(.future) .history-occ-date {
@@ -440,6 +440,13 @@
 
 .history-occ-tab.active:global(.future) {
   box-shadow: inset 0 -2px 0 var(--state-ok);
+}
+
+/* C5: after the lines above, which would hide it; inside, because the strip clips. */
+.history-occ-tab.active:focus-visible,
+.history-occ-tab.active:global(.past):focus-visible,
+.history-occ-tab.active:global(.future):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 
 /* Chat feedback: "keep today's tab button and destination section tab

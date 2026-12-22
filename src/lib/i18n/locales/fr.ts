@@ -8,11 +8,12 @@ export const fr = {
   "common.allKeys": () => "Toutes les touches",
   "common.loading": () => "Chargement",
   "settings.modal.title": () => "Paramètres",
-  "settings.tabs.appearance": () => "Apparence",
+  "settings.tabs.general": () => "Général",
+  "settings.minutesName.sectionLabel": () => "Comptes rendus",
+  "settings.moreInGuide": () => "Plus dans le guide",
   "settings.tabs.notesAndSync": () => "Notes & sync",
   "settings.tab.about": () => "À propos",
   "settings.back": () => "Retour",
-  "settings.appearance.sectionLabel": () => "Apparence",
   "settings.appearance.theme.label": () => "Thème",
   "settings.appearance.theme.light": () => "Clair",
   "settings.appearance.theme.dark": () => "Sombre",
@@ -23,17 +24,13 @@ export const fr = {
   "settings.appearance.glyphs.label": () => "Glyphes",
   "settings.appearance.glyphs.color": () => "Couleur",
   "settings.appearance.glyphs.grayscale": () => "Niveaux de gris",
-  "settings.appearance.glyphs.hint": () =>
-    "Couleur : rouge ouverte, ambre reportée, vert terminée. Niveaux de gris ne les distingue que par la graisse.",
+  "settings.appearance.glyphs.hint": () => "En niveaux de gris, seule l'épaisseur distingue les actions.",
   "settings.appearance.pureBlack.label": () => "Noir pur (OLED)",
-  "settings.appearance.pureBlack.hint": () =>
-    "Fond #000000 absolu pour écrans OLED et économie d'énergie. Actif uniquement en mode sombre.",
+  "settings.appearance.pureBlack.hint": () => "Noir absolu ; économise la batterie sur écran OLED.",
   "settings.appearance.statusBar.label": () => "Afficher la barre d'état",
-  "settings.appearance.statusBar.hint": () =>
-    "Afficher la ligne, la colonne, le nombre de mots et les métriques d'action en bas",
+  "settings.appearance.statusBar.hint": () => "Nombre d'actions, position et nombre de mots.",
   "settings.appearance.tabLabels.label": () => "Dates dans les onglets et les listes",
-  "settings.appearance.tabLabels.hint": () =>
-    "Comment la date d'une note est affichée sur les onglets et dans Historique de section, Actions, Recherche et la revue de la semaine ; la date complète figure toujours dans l'infobulle.",
+  "settings.appearance.tabLabels.hint": () => "La date complète est toujours dans l'infobulle.",
   "settings.appearance.tabLabels.iso": () => "Date ISO",
   "settings.appearance.tabLabels.friendly": () => "Lisible",
   "settings.editor.sectionLabel": () => "Éditeur",
@@ -41,13 +38,10 @@ export const fr = {
   "settings.editor.width.full": () => "Plein",
   "settings.editor.width.wrap": () => "Retour à la ligne",
   "settings.editor.width.readingColumn": () => "Colonne de lecture",
-  "settings.editor.width.hint": () =>
-    "Plein conserve chaque ligne sans coupure — la grille monospace reste intacte pour les tableaux et colonnes alignées. Retour à la ligne ajuste les longues lignes à la fenêtre. Colonne de lecture limite également le texte à une largeur centrée confortable pour la lecture.",
+  "settings.editor.width.hint": () => "Plein garde les tableaux alignés ; Colonne de lecture convient aux longs textes.",
   "settings.editor.spellCheck.label": () => "Correcteur orthographique",
-  "settings.editor.spellCheck.hint": () =>
-    "Souligner les mots mal orthographiés, vérifiés avec vos langues Windows. Clic droit sur un mot marqué pour des suggestions.",
-  "settings.editor.spellCheck.hintWeb": () =>
-    "Souligner les mots mal orthographiés, avec les langues définies dans Windows. Maj+clic droit sur un mot pour des suggestions.",
+  "settings.editor.spellCheck.hint": () => "Clic droit sur un mot souligné pour des suggestions.",
+  "settings.editor.spellCheck.hintWeb": () => "Maj+clic droit sur un mot souligné pour des suggestions.",
     "settings.editor.spellLanguages.label": () => "Langues du correcteur",
   "settings.editor.spellLanguages.hint": () => "Un mot n'est signalé que si aucune des langues cochées ne le connaît.",
   "settings.editor.spellLanguages.missing": () => "Une langue manque ? Ajoutez-la dans Windows sous Paramètres > Heure et langue > Langue et région ; Windows installe alors son dictionnaire.",
@@ -58,23 +52,20 @@ export const fr = {
   "settings.calendar.sectionLabel": () => "Calendrier",
   "settings.calendar.showButtonToggle": () => 'Afficher « Synchroniser le calendrier pour ce jour »',
   "settings.calendar.autoAddToggle": () => "Ajouter automatiquement les nouvelles réunions",
-  "settings.calendar.autoAddHint": () => "Les nouvelles réunions apparaissent d'elles-mêmes dans la note. Les modifications qui déplacent ou suppriment ce que vous avez écrit demandent toujours confirmation.",
-  "settings.calendar.agendaHint.before": () => "Lit les réunions depuis un fichier ",
-  "settings.calendar.agendaHint.after": () =>
-    " dans votre dossier de notes — tenu à jour par le processus de votre choix, pas par ChronoNote. Les réunions sont associées aux sections par leur titre — veillez à ce que les titres correspondent si vous souhaitez resynchroniser. Deux réunions avec le même titre le même jour ne peuvent être distinguées.",
+  "settings.calendar.autoAddHint": () => "Déplacer ou supprimer votre texte demande toujours confirmation.",
+  "settings.calendar.agendaHint.before": () => "Lit ",
+  "settings.calendar.agendaHint.after": () => " dans votre dossier de notes.",
   "settings.calendar.agendaMissing.before": () => "Aucun fichier ",
   "settings.calendar.agendaMissing.after": () =>
     " trouvé dans ce dossier de notes pour l'instant — le bouton reste grisé tant qu'il n'existe pas.",
-  "settings.startup.sectionLabel": () => "Démarrage",
   "settings.minutesName.label": () => "Votre nom dans les comptes rendus",
-  "settings.minutesName.hint": () => "Affiché comme responsable de vos propres actions lorsque vous copiez une réunion en compte rendu. Vide : aucun responsable.",
+  "settings.minutesName.hint": () => "Responsable de vos propres actions. Vide : personne.",
   "settings.startup.label": () => "Au démarrage",
   "settings.startup.today": () => "Aujourd'hui",
   "settings.startup.smart": () => "Dernière note",
-  "settings.startup.todayHint": () => "Ouvre la note d'aujourd'hui au premier lancement de chaque journée et garde l'onglet d'aujourd'hui ouvert.",
-  "settings.startup.smartHint": () =>
-    "Restaure les onglets que vous aviez ouverts. Au premier lancement de la journée, ouvre plutôt la note d'aujourd'hui si elle contient des notes ou des réunions.",
-  "settings.oneDrive.sectionLabel": () => "Synchronisation cloud OneDrive",
+  "settings.startup.todayHint": () => "Ouvre la note du jour au premier démarrage du jour.",
+  "settings.startup.smartHint": () => "Rouvre les onglets laissés ouverts.",
+  "settings.oneDrive.sectionLabel": () => "Synchronisation OneDrive",
   "settings.oneDrive.safariTip.label": () => "Astuce Safari :",
   "settings.oneDrive.safariTip.hint": () =>
     "Ajoutez ChronoNote à votre écran d'accueil pour empêcher Apple de purger les notes hors ligne après 7 jours d'inactivité.",
@@ -89,8 +80,7 @@ export const fr = {
   "settings.oneDrive.syncNow": () => "Synchroniser maintenant",
   "settings.oneDrive.chooseFolderFirstTitle": () => "Choisissez d'abord un dossier OneDrive",
   "settings.oneDrive.signOut": () => "Se déconnecter",
-  "settings.oneDrive.signOutHint": () =>
-    "La déconnexion basculera sur le stockage du navigateur, chargeant les notes qui y sont stockées et non migrées.",
+  "settings.oneDrive.signOutHint": () => "Vous revenez aux notes du stockage du navigateur.",
   "settings.oneDrive.removeLocalOnSignOut": () =>
     "Supprimer également les notes OneDrive de ce navigateur. Les modifications non synchronisées seront perdues. Vos notes sur OneDrive restent intactes.",
   "settings.oneDrive.noFolderYetHint": () =>
@@ -118,16 +108,13 @@ export const fr = {
   "settings.oneDrive.saving": () => "Enregistrement en cours…",
   "settings.oneDrive.savedHint": () => "Enregistré — déconnectez-vous et reconnectez-vous pour appliquer.",
   "settings.notesLocation.sectionLabel": () => "Emplacement des notes",
-  "settings.notesLocation.hint": () =>
-    "Modifier ceci change tout votre espace de travail — les onglets ouverts se ferment et tout est rechargé depuis le nouveau dossier. Les fichiers existants ne sont pas déplacés.",
+  "settings.notesLocation.hint": () => "Les onglets se ferment ; les fichiers ne sont pas déplacés.",
   "settings.data.sectionLabel": () => "Données",
   "settings.data.export": () => "Exporter toutes les notes…",
   "settings.data.exporting": () => "Exportation en cours…",
   "settings.data.import": () => "Importer des notes depuis un fichier…",
-  "settings.data.webHint": () =>
-    "Vos notes résident uniquement dans ce navigateur — vider les données de site, utiliser une fenêtre privée ou les limites de Safari peut les effacer. Exportez une sauvegarde régulière ou installez l'application de bureau pour des notes enregistrées sur votre disque.",
-  "settings.data.desktopHint": () =>
-    "L'importation lit un fichier d'export ChronoNote (depuis l'application web ou une autre installation) et y écrit ses notes.",
+  "settings.data.webHint": () => "Effacer les données du navigateur supprime les notes : exportez une sauvegarde.",
+  "settings.data.desktopHint": () => "L'import ajoute les notes d'un fichier d'export ChronoNote.",
   "settings.data.couldntReadFile": () => "Impossible de lire ce fichier.",
   "settings.data.noteCountInFile": ({ count }) =>
     count === 1 ? "1 note dans ce fichier." : `${count} notes dans ce fichier.`,
@@ -217,21 +204,18 @@ export const fr = {
     "Occurrences d'une section",
   "occurrence.settings.hint.label": () =>
     "Afficher l'indicateur d'occurrences après les titres de section",
-  "occurrence.settings.hint.hint": () =>
-    "Désactivé par défaut. Affiche < (2/5) > après le titre d'une section lorsque d'autres notes contiennent la même section ; cliquez sur les flèches pour y aller. Alt+Gauche / Alt+Droite fonctionnent toujours dans une section, avec ou sans l'indicateur.",
+  "occurrence.settings.hint.hint": () => "< (2/5) > si d'autres notes ont la même section.",
   "toast.boot.failedToSave.occurrenceHint": () => "Échec de l'enregistrement de l'indicateur d'occurrences",
   "phoneCompanion.settings.title": () => "Compagnon mobile",
   "phoneCompanion.settings.toggle.label": () => "Tenir un index des réunions pour l'app mobile",
-  "phoneCompanion.settings.toggle.hint.before": () => "Écrit des fichiers dans ",
-  "phoneCompanion.settings.toggle.hint.after": () => " dans le dossier des notes : les réunions des deux semaines passées et à venir, pour qu'une app mobile les consulte via OneDrive. À activer sur un seul ordinateur.",
+  "phoneCompanion.settings.toggle.hint.before": () => "Utilise ",
+  "phoneCompanion.settings.toggle.hint.after": () => ". Sur un seul ordinateur.",
   "toast.boot.failedToSave.phoneCompanion": () => "Échec de l'enregistrement du réglage du compagnon mobile",
   "peek.settings.callShortcut.label": () =>
     "Raccourci : notes de la réunion en cours (fonctionne depuis n'importe quelle application)",
   "commandPalette.peekCall": () =>
     "Peek : notes de la réunion en cours",
   "call.adhocTitle": ({ time }) => `'Appel ${time}`,
-  "peek.settings.title": () =>
-    "Peek (notes compactes pendant un appel)",
   "occurrence.peek": () =>
     "Peek sur cette section",
   "peek.settings.fitSection.label": () =>
@@ -254,8 +238,7 @@ export const fr = {
     "Au survol",
   "peek.settings.header.never": () =>
     "Masqué",
-  "peek.settings.hint": () =>
-    "Peek réduit la fenêtre à la section où se trouve votre curseur. Alt+Gauche / Alt+Droite passent à l'occurrence précédente / suivante ; les modifications sont des modifications normales. Appuyez de nouveau sur le raccourci pour revenir.",
+  "peek.settings.hint": () => "Peek réduit la fenêtre à la section où se trouve le curseur.",
   "shortcuts.stepOccurrence.label": () =>
     "Occurrence précédente / suivante de cette section",
   "shortcuts.clickGlyph.label": () =>
@@ -267,7 +250,7 @@ export const fr = {
 
   "shortcuts.modal.title": () => "Raccourcis & symboles",
   "shortcuts.modal.tab.shortcuts": () => "Raccourcis",
-  "shortcuts.modal.tab.glyphs": () => "Glyphes & symboles",
+  "shortcuts.modal.tab.glyphs": () => "Symboles",
   "shortcuts.modal.group.keyboardShortcuts": () => "Raccourcis clavier",
   "shortcuts.modal.group.symbolsToGlyphs": () => "Symboles → glyphes",
   "shortcuts.modal.group.sectionHeaders": () => "En-têtes de section",
@@ -418,13 +401,13 @@ export const fr = {
   "commandPalette.toggleStatusBar": () => "Basculer la barre d'état",
   "commandPalette.line.closeOpenAction": () => "Terminer l'action ouverte sur la ligne courante",
   "commandPalette.line.reopenDoneAction": () => "Rouvrir l'action terminée sur la ligne courante",
-  "commandPalette.line.setOpen": () => "Définir la ligne/sélection sur Ouvert",
-  "commandPalette.line.setDone": () => "Définir la ligne/sélection sur Terminé",
-  "commandPalette.line.setDeferred": () => "Définir la ligne/sélection sur Reporté",
-  "commandPalette.line.setWontDo": () => "Définir la ligne/sélection sur Abandonné",
-  "commandPalette.line.setTopicToDiscuss": () => "Définir la ligne/sélection sur À aborder",
-  "commandPalette.line.setTopicDiscussed": () => "Définir la ligne/sélection sur Abordé",
-  "commandPalette.line.setTopicNotDiscussed": () => "Définir la ligne/sélection sur Non abordé",
+  "commandPalette.line.setOpen": () => "Définir la ligne/sélection sur ouvert",
+  "commandPalette.line.setDone": () => "Définir la ligne/sélection sur terminé",
+  "commandPalette.line.setDeferred": () => "Définir la ligne/sélection sur reporté",
+  "commandPalette.line.setWontDo": () => "Définir la ligne/sélection sur abandonné",
+  "commandPalette.line.setTopicToDiscuss": () => "Définir la ligne/sélection sur à aborder",
+  "commandPalette.line.setTopicDiscussed": () => "Définir la ligne/sélection sur abordé",
+  "commandPalette.line.setTopicNotDiscussed": () => "Définir la ligne/sélection sur non abordé",
   "commandPalette.line.jumpNext": () => "Aller à l'action ouverte suivante",
   "commandPalette.line.jumpPrev": () => "Aller à l'action ouverte précédente",
   "commandPalette.wrap.enable": () => "Activer le retour à la ligne",
@@ -526,7 +509,7 @@ export const fr = {
     "Actions ouvertes à échéance dans les 7 prochains jours et en retard, dans toutes les notes. Cliquez pour les afficher",
   "statusBar.dueMore": ({ count }) => `+${count} de plus`,
   "statusBar.jumpNextActionTooltip": ({ combo }) => `Aller à l'action ouverte suivante (${combo})`,
-  "statusBar.allActionsTooltip": () => "Ouvrir le volet d'actions (toutes les actions)",
+  "statusBar.allActionsTooltip": () => "Afficher toutes les actions",
   "statusBar.whatsNew": () => "Nouveautés",
   "statusBar.aboutTitleWithCombo": ({ combo }) => `À propos de ChronoNote (${combo})`,
   "statusBar.shortcutsTitle": ({ combo }) => `Raccourcis & symboles (${combo})`,
@@ -656,14 +639,14 @@ export const fr = {
   "conflictModal.saveMineAsCopy": () => "Ma version en copie",
   "conflictModal.keepMyVersion": () => "Garder ma version",
 
-  "unsavedScratchpads.ariaLabel": () => "Contenu de brouillon non enregistré",
-  "unsavedScratchpads.title": () => "Contenu de brouillon non enregistré",
+  "unsavedScratchpads.ariaLabel": () => "Brouillons non enregistrés",
+  "unsavedScratchpads.title": () => "Brouillons non enregistrés",
   "unsavedScratchpads.leadClose": () =>
     "Quitter ChronoNote supprimera ces brouillons — ils n'ont pas été transférés dans une note et ne sont pas enregistrés sur le disque :",
   "unsavedScratchpads.leadSwitch": () =>
     "Changer de dossier de notes fermera tous les onglets ouverts. Ces brouillons contiennent du texte qui n'a jamais été transféré dans une note et sera définitivement perdu :",
-  "unsavedScratchpads.confirmDiscardQuit": () => "Supprimer & quitter",
-  "unsavedScratchpads.confirmDiscardSwitch": () => "Supprimer & changer",
+  "unsavedScratchpads.confirmDiscardQuit": () => "Supprimer et quitter",
+  "unsavedScratchpads.confirmDiscardSwitch": () => "Supprimer et changer",
 
   "unsavedNotes.title": () => "Pas encore enregistré",
   "unsavedNotes.lead": () => "ChronoNote n'a pas pu enregistrer le dernier texte de :",
@@ -726,8 +709,8 @@ export const fr = {
   "findBar.closeFind": () => "Fermer la recherche",
   "findBar.closeTitle": () => "Fermer (Échap)",
 
-  "calendarSyncReview.ariaLabel": () => "Examen de synchronisation",
-  "calendarSyncReview.title": () => "Examen de la synchronisation",
+  "calendarSyncReview.ariaLabel": () => "Modifications de l'agenda",
+  "calendarSyncReview.title": () => "Modifications de l'agenda",
   "calendarSyncReview.newMeetings": () => "Nouvelles réunions",
   "calendarSyncReview.reordered": () => "Réorganisées",
   "calendarSyncReview.reorderedItem": ({ title }) => `${title} — déplacée plus tôt/plus tard aujourd'hui`,
@@ -754,7 +737,7 @@ export const fr = {
   "syncConflicts.noConflicts": () => "Aucun conflit de synchronisation.",
 
   "syncHealth.ariaLabel": () => "État et télémétrie de la synchronisation cloud",
-  "syncHealth.title": () => "Synchronisation cloud OneDrive",
+  "syncHealth.title": () => "Synchronisation OneDrive",
   "syncHealth.status.signInExpired": () => "Connexion expirée",
   "syncHealth.status.syncingChanges": () => "Synchronisation des modifications…",
   "syncHealth.status.offlineCached": () => "Hors ligne (en cache)",
@@ -1214,7 +1197,7 @@ export const fr = {
   "restoreBackup.hint": () => "Le texte actuel d'une note est conservé comme version précédente.",
   "restoreBackup.restore": ({ count }) => (count === 1 ? "Restaurer 1 note" : `Restaurer ${count} notes`),
   "toast.backup.done": () => "Sauvegarde faite et vérifiée",
-  "toast.backup.failed": () => "La sauvegarde n'est pas complète. Voir Paramètres, Notes et synchronisation.",
+  "toast.backup.failed": () => "La sauvegarde n'est pas complète. Voir Paramètres, Notes & sync.",
   "toast.backup.restored": ({ count }) => (count === 1 ? "1 note restaurée" : `${count} notes restaurées`),
   "toast.backup.restoreFailed": ({ count }) =>
     count === 1 ? "1 note n'a pas pu être restaurée" : `${count} notes n'ont pas pu être restaurées`,

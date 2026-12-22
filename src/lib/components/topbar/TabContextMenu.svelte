@@ -216,7 +216,7 @@
         if (t) openExportModal(t);
       }}
     >
-      <Icon name="external" size={13} />
+      <Icon name="export" size={13} />
       <span>{$t("export.menuItem")}</span>
     </button>
     <button
@@ -229,7 +229,7 @@
         if (t) printNote(t.content, printTitle(t.filename));
       }}
     >
-      <Icon name="tab-scratch" size={13} />
+      <Icon name="print" size={13} />
       <span>{$t("print.menuItem")}</span>
     </button>
   </div>
@@ -251,7 +251,7 @@
   border-radius: var(--radius-overlay);
   box-shadow: var(--shadow-flyout);
   padding: 4px;
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--text);
 }
 
@@ -261,7 +261,7 @@
   border: none;
   border-radius: var(--radius-control);
   color: inherit;
-  font-size: 13px;
+  font-size: var(--type-list);
   text-align: left;
   cursor: pointer;
   padding: 6px 8px;

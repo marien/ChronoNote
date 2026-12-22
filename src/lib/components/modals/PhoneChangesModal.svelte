@@ -2,7 +2,7 @@
   import * as controller from "../../controller";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusTrap } from "../../actions/focusTrap";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { t } from "../../i18n";
   import {
     phoneConflicts,
@@ -96,18 +96,7 @@
     use:focusTrap
     aria-label={$t("phoneChanges.title")}
   >
-    <div class="modal-input-wrap modal-title">
-      <Icon name="cloud" size={15} />
-      <span>{$t("phoneChanges.title")}</span>
-      <button
-        type="button"
-        class="icon-btn modal-close-btn"
-        aria-label={$t("common.closeDialog")}
-        onclick={controller.closeAllModals}
-      >
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="cloud" title={$t("phoneChanges.title")} onClose={controller.closeAllModals} />
 
     {#if hasConflicts && current && request}
       <div class="settings-hint section-header">
@@ -115,11 +104,11 @@
       </div>
 
       {#if $phoneConflicts.length > 1}
-        <div class="settings-toggle-row chips-row">
+        <div class="segmented conflict-picker">
           {#each $phoneConflicts as c (c.request.id)}
             <button
               type="button"
-              class="icon-btn"
+              class="segmented-option"
               class:active={c.request.id === current.request.id}
               onclick={() => (selectedId = c.request.id)}
             >
@@ -165,7 +154,7 @@
           {#if matchingLines.length > 0}
             <button
               type="button"
-              class="icon-btn btn-primary"
+              class="btn main"
               disabled={busy || selectedLineIndex === null}
               onclick={applyChosenLine}
             >
@@ -174,7 +163,7 @@
           {/if}
           <button
             type="button"
-            class="icon-btn"
+            class="btn"
             disabled={busy}
             onclick={() => choose("add")}
           >
@@ -182,7 +171,7 @@
           </button>
           <button
             type="button"
-            class="icon-btn"
+            class="btn"
             disabled={busy}
             onclick={() => choose("skip")}
           >
@@ -222,7 +211,7 @@
     {/if}
 
     <div class="modal-footer" style="padding: 8px 12px; display: flex; justify-content: flex-end;">
-      <button type="button" class="icon-btn" onclick={controller.closeAllModals}>
+      <button type="button" class="btn" onclick={controller.closeAllModals}>
         {$t("common.close")}
       </button>
     </div>
@@ -234,11 +223,6 @@
     padding: 12px 12px 4px;
     margin: 0;
   }
-  .chips-row {
-    padding: 0 12px 8px;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
   .conflict-body {
     padding: 0 12px 12px;
     display: flex;
@@ -246,7 +230,7 @@
     gap: 10px;
   }
   .ask-header {
-    font-size: 14px;
+    font-size: var(--type-body);
     color: var(--text);
   }
   .field-block {
@@ -255,23 +239,23 @@
     gap: 4px;
   }
   .field-label {
-    font-size: 11px;
-    color: var(--text-muted);
+    font-size: var(--type-caption);
+    color: var(--muted);
   }
   .note-font {
-    font-family: var(--font-mono, monospace);
-    font-size: 13px;
+    font-family: var(--font-mono);
+    font-size: var(--type-list);
   }
   .code-box {
-    background: var(--bg-surface-elevated, var(--bg-hover));
+    background: var(--surface-raised);
     padding: 6px 8px;
     border-radius: 4px;
     word-break: break-all;
     white-space: pre-wrap;
   }
   .reason-text {
-    font-size: 12px;
-    color: var(--text-muted);
+    font-size: var(--type-caption);
+    color: var(--muted);
     word-break: break-word;
     white-space: pre-wrap;
   }
@@ -309,13 +293,13 @@
     align-items: baseline;
     gap: 8px;
     padding: 6px 0;
-    border-bottom: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.15));
+    border-bottom: 1px solid var(--edge-soft);
   }
   .applied-row:last-child {
     border-bottom: none;
   }
   .applied-ask {
-    font-size: 12px;
+    font-size: var(--type-caption);
     font-weight: 600;
     color: var(--text);
   }
@@ -325,7 +309,7 @@
   }
   .applied-date {
     margin: 0;
-    font-size: 11px;
+    font-size: var(--type-caption);
   }
   .empty-hint {
     padding: 16px;

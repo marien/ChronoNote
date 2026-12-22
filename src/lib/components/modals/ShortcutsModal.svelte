@@ -4,7 +4,10 @@
   import { sheetSwipe } from "../../actions/sheetSwipe";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusScrollableList, scrollableListKeys } from "../../actions/focusScrollableList";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
+  import { get } from "svelte/store";
+  import { isMobile } from "../../controller";
+  import { symbolsFirst } from "../../phoneKeyboard";
   import { t } from "../../i18n";
   import { DRAWER_ROWS, SHORTCUT_LABEL_KEYS, formatShortcut } from "../../shortcuts";
 
@@ -43,7 +46,7 @@
   // static text.
   const consequenceActionHint = $derived(formatShortcut("setActionOpen").replace(/1$/, "1-4"));
 
-  let shortcutsTab = $state<"shortcuts" | "glyphs">("shortcuts");
+  let shortcutsTab = $state<"shortcuts" | "glyphs">(get(symbolsFirst) ? "glyphs" : "shortcuts");
 </script>
 
 <!-- #47: side-by-side columns instead of one long scrolling list, so the
@@ -60,23 +63,12 @@
     use:sheetSwipe
     aria-label="Keyboard shortcuts"
   >
-    <div class="modal-input-wrap modal-title">
-      <Icon name="keyboard" size={15} />
-      <span>{$t("shortcuts.modal.title")}</span>
-      <button
-        type="button"
-        class="icon-btn modal-close-btn"
-        aria-label={$t("common.closeDialog")}
-        onclick={controller.closeAllModals}
-      >
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="keyboard" title={$t("shortcuts.modal.title")} onClose={controller.closeAllModals} />
     <!-- §194: Mobile tab switcher for viewports <= 680px -->
-    <div class="shortcuts-mobile-tabs">
+    <div class="segmented shortcuts-mobile-tabs">
       <button
         type="button"
-        class="shortcuts-tab-btn"
+        class="segmented-option shortcuts-tab-btn"
         class:active={shortcutsTab === "shortcuts"}
         onclick={() => (shortcutsTab = "shortcuts")}
       >
@@ -84,7 +76,7 @@
       </button>
       <button
         type="button"
-        class="shortcuts-tab-btn"
+        class="segmented-option shortcuts-tab-btn"
         class:active={shortcutsTab === "glyphs"}
         onclick={() => (shortcutsTab = "glyphs")}
       >
@@ -186,8 +178,10 @@
         </div>
       </div>
     </div>
-    <div class="modal-footer" style="justify-content: flex-end;">
-      <button class="icon-btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
-    </div>
+    {#if !$isMobile}
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+      </div>
+    {/if}
   </div>
 </div>

@@ -148,7 +148,7 @@ test.describe("compact date picker - places and opening triggers", () => {
 
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Shift+C");
-    const dialog = page.getByRole("dialog", { name: "Sync review" });
+    const dialog = page.getByRole("dialog", { name: "Calendar changes" });
     await expect(dialog).toBeVisible();
 
     const removal = dialog.locator(".sync-review-removal");
@@ -770,7 +770,7 @@ test.describe("compact date picker - footer", () => {
     await expect.poll(async () => activeTabContent(page)).toBe("# Task with due date");
   });
 
-  test("footer: 'No due date' button is not present in Export or Calendar Sync Review", async ({
+  test("footer: 'No due date' button is not present in Export or Calendar Calendar changes", async ({
     page,
   }) => {
     await seedApp(page, { seed: "empty" });
@@ -1122,7 +1122,7 @@ test.describe("compact date picker - Calendar sync review", () => {
 
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Shift+C");
-    const dialog = page.getByRole("dialog", { name: "Sync review" });
+    const dialog = page.getByRole("dialog", { name: "Calendar changes" });
     await expect(dialog).toBeVisible();
 
     const removal = dialog.locator(".sync-review-removal");

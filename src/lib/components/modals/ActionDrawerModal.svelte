@@ -34,6 +34,7 @@
   import { friendlyDayLabel, noteDateLabel, noteISODate } from "../../noteDateLabel";
   import { dueWordExtra } from "../../date";
   import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import Segmented from "../Segmented.svelte";
   import EmptyState from "../EmptyState.svelte";
   import HelpPopoverButton from "./HelpPopoverButton.svelte";
@@ -41,7 +42,6 @@
   import type { ActionSnapshotItem } from "../../types";
   import {
     MODAL_HEADER_ROW_HEIGHT,
-    MODAL_ITEM_ROW_HEIGHT,
     ACTION_ITEM_ROW_HEIGHT,
     ACTION_ITEM_ROW_HEIGHT_MOBILE,
     clampIndex,
@@ -713,17 +713,7 @@
 </script>
 
 {#snippet modalContent()}
-  <div class="modal-input-wrap actions-header-row-1" class:is-narrow={isNarrow}>
-    <input
-      class="modal-input"
-      aria-label={$t("actionDrawer.filter.ariaLabel")}
-      aria-controls="action-drawer-list"
-      aria-activedescendant={flatList.length > 0 ? `action-drawer-item-${selectedIndex}` : undefined}
-      placeholder={$t("actionDrawer.filterPlaceholder")}
-      bind:value={filter}
-      bind:this={inputEl}
-      autocomplete="off"
-    />
+  <PaneHeader icon="actions" title={$t("actionDrawer.modal.ariaLabel")} onClose={handleClose}>
     <button
       type="button"
       class="icon-btn modal-copy-btn"
@@ -755,14 +745,18 @@
         if (!$isMobile) inputEl?.focus();
       }}
     />
-    <button
-      type="button"
-      class="icon-btn modal-close-btn"
-      aria-label={$t("common.closeDialog")}
-      onclick={handleClose}
-    >
-      <Icon name="close" size={14} />
-    </button>
+  </PaneHeader>
+  <div class="modal-input-wrap actions-header-row-1" class:is-narrow={isNarrow}>
+    <input
+      class="modal-input"
+      aria-label={$t("actionDrawer.filter.ariaLabel")}
+      aria-controls="action-drawer-list"
+      aria-activedescendant={flatList.length > 0 ? `action-drawer-item-${selectedIndex}` : undefined}
+      placeholder={$t("actionDrawer.filterPlaceholder")}
+      bind:value={filter}
+      bind:this={inputEl}
+      autocomplete="off"
+    />
   </div>
   {#if chips.length > 0}
     <div class="search-chips-row">
@@ -1015,7 +1009,7 @@
 <style>
 .modal-item {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 /* The row wraps on purpose (a source that does not fit goes to a hidden second line, 06-modals.css) and packs its
    lines to the top; the text's box fills the row's height so the glyph sits at 50%, where the tree lines meet it. */
@@ -1050,6 +1044,14 @@
   color: inherit;
   cursor: pointer;
   transform: translateY(-50%);
+}
+/* P1: 44 px to touch, square because it turns with the arrow. */
+@media (max-width: 600px) and (pointer: coarse) {
+  .group-chevron::after {
+    content: "";
+    position: absolute;
+    inset: -14px -16px;
+  }
 }
 .group-chevron[aria-expanded="true"] {
   transform: translateY(-50%) rotate(90deg);
@@ -1092,9 +1094,6 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.modal-item.selected .item-progress {
-  color: var(--selected-fg);
 }
 .context-row {
   opacity: 0.6;

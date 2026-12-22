@@ -42,14 +42,14 @@
           <div role="status">{gate.retries > 0 ? $t("unsavedNotes.stillFailing", { count: gate.retries }) : ""}</div>
         </div>
       </div>
-      <div class="dialog-buttons fit-labels">
-        <button class="dialog-btn accent" bind:this={retryBtn} aria-disabled={busy} onclick={() => run(retryUnsaved)}>
+      <div class="dialog-buttons">
+        <button class="btn main" bind:this={retryBtn} aria-disabled={busy} onclick={() => run(retryUnsaved)}>
           {$t("unsavedNotes.retry")}
         </button>
-        <button class="dialog-btn" aria-disabled={busy} onclick={() => run(saveUnsavedCopy)}>
+        <button class="btn" aria-disabled={busy} onclick={() => run(saveUnsavedCopy)}>
           {$t("unsavedNotes.saveCopy")}
         </button>
-        <button class="dialog-btn" onclick={leaveUnsaved}>
+        <button class="btn" onclick={leaveUnsaved}>
           {gate.reason === "close"
             ? $t("unsavedNotes.closeAnyway")
             : gate.reason === "update"
@@ -58,7 +58,7 @@
                 ? $t("unsavedNotes.goBackAnyway")
                 : $t("unsavedNotes.switchAnyway")}
         </button>
-        <button class="dialog-btn" onclick={stayWithUnsaved}>
+        <button class="btn" onclick={stayWithUnsaved}>
           {$t("common.cancel")}
         </button>
       </div>

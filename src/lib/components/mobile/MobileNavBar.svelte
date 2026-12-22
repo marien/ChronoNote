@@ -104,7 +104,7 @@
     justify-content: center;
     background: transparent;
     border: none;
-    color: var(--text-secondary, var(--muted));
+    color: var(--muted);
     cursor: pointer;
     padding: 0;
     -webkit-tap-highlight-color: transparent;
@@ -126,11 +126,11 @@
   }
 
   .mobile-nav-dest.active .mobile-nav-pill {
-    background: color-mix(in srgb, var(--selected-bg) 22%, transparent);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
   .mobile-nav-label {
-    font-size: 11px;
+    font-size: var(--type-caption);
     margin-top: 4px;
     line-height: 1;
     white-space: nowrap;
@@ -143,14 +143,15 @@
     position: absolute;
     top: -4px;
     right: 4px;
-    min-width: 16px;
-    height: 16px;
+    min-width: 18px;
+    height: 18px;
     padding: 0 4px;
-    border-radius: 8px;
+    box-sizing: border-box;
+    border-radius: 9px;
     background: var(--surface-raised);
     border: 1px solid var(--edge-strong);
     color: var(--text);
-    font-size: 10px;
+    font-size: var(--type-caption);
     font-weight: 600;
     display: inline-flex;
     align-items: center;

@@ -31,7 +31,7 @@ test.describe("D4 independent E2E: list keys behind a state symbol", () => {
     await editor(page).locator(".cm-line").first().click({ button: "right" });
     const menu = page.locator(".editor-context-menu");
     await expect(menu).toBeVisible();
-    await menu.locator(".editor-context-item", { hasText: "Set line/selection to Open" }).click();
+    await menu.locator(".editor-context-item", { hasText: "Set line/selection to open" }).click();
     await expect(menu).toBeHidden();
     expect(await activeTabContent(page)).toBe("# 1. task\n2. next");
   });

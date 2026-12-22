@@ -168,8 +168,8 @@ test.describe("Dates in tabs and lists & shared list style (Part 1 & 2)", () => 
       };
     });
 
-    // Background should be rgba(128, 128, 128, 0.2)
-    expect(styles.bg).toContain("rgba(128, 128, 128, 0.2");
+    // C3: --row-selected in light (the grey of a raised surface)
+    expect(styles.bg).toBe("rgb(231, 231, 231)");
     // Text weight 600
     expect(styles.fontWeight).toBe("600");
 

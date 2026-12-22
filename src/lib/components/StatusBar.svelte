@@ -174,26 +174,30 @@
     >
       <span class="stat-line" aria-hidden="true"><span class="stat-glyph glyph-open" aria-hidden="true">☐</span><span class="stat-full" aria-hidden="true">{$t("statusBar.labelOpen", { count: $statusCounts.open })}</span><span class="stat-compact" aria-hidden="true">{$statusCounts.open}</span></span>
     </button>
-    <button
-      type="button"
-      id="stat-forwarded"
-      class="stat-count"
-      aria-label={$t("statusBar.labelDeferred", { count: $statusCounts.forwarded })}
-      title={$t("statusBar.allActionsTooltip")}
-      onclick={openAllActions}
-    >
-      <span class="stat-line" aria-hidden="true"><span class="stat-glyph glyph-progress" aria-hidden="true">☐</span><span class="stat-full" aria-hidden="true">{$t("statusBar.labelDeferred", { count: $statusCounts.forwarded })}</span><span class="stat-compact" aria-hidden="true">{$statusCounts.forwarded}</span></span>
-    </button>
-    <button
-      type="button"
-      id="stat-closed"
-      class="stat-count"
-      aria-label={$t("statusBar.labelDone", { count: $statusCounts.closed })}
-      title={$t("statusBar.allActionsTooltip")}
-      onclick={openAllActions}
-    >
-      <span class="stat-line" aria-hidden="true"><span class="stat-glyph glyph-done" aria-hidden="true">☑</span><span class="stat-full" aria-hidden="true">{$t("statusBar.labelDone", { count: $statusCounts.closed })}</span><span class="stat-compact" aria-hidden="true">{$statusCounts.closed}</span></span>
-    </button>
+    {#if $statusCounts.forwarded > 0}
+      <button
+        type="button"
+        id="stat-forwarded"
+        class="stat-count"
+        aria-label={$t("statusBar.labelDeferred", { count: $statusCounts.forwarded })}
+        title={$t("statusBar.allActionsTooltip")}
+        onclick={openAllActions}
+      >
+        <span class="stat-line" aria-hidden="true"><span class="stat-glyph glyph-progress" aria-hidden="true">☐</span><span class="stat-full" aria-hidden="true">{$t("statusBar.labelDeferred", { count: $statusCounts.forwarded })}</span><span class="stat-compact" aria-hidden="true">{$statusCounts.forwarded}</span></span>
+      </button>
+    {/if}
+    {#if $statusCounts.closed > 0}
+      <button
+        type="button"
+        id="stat-closed"
+        class="stat-count"
+        aria-label={$t("statusBar.labelDone", { count: $statusCounts.closed })}
+        title={$t("statusBar.allActionsTooltip")}
+        onclick={openAllActions}
+      >
+        <span class="stat-line" aria-hidden="true"><span class="stat-glyph glyph-done" aria-hidden="true">☑</span><span class="stat-full" aria-hidden="true">{$t("statusBar.labelDone", { count: $statusCounts.closed })}</span><span class="stat-compact" aria-hidden="true">{$statusCounts.closed}</span></span>
+      </button>
+    {/if}
     {#if $dueSummary.overdue > 0 || $dueSummary.upcoming > 0}
       <button
         type="button"
@@ -367,7 +371,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 20px;
+  /* S2: the whole height of the bar is the target. */
+  height: 24px;
+  min-width: 24px;
   padding: 0 4px;
   background: transparent;
   border: none;
@@ -388,7 +394,7 @@
 
 :global([data-color-mode="grayscale"]) .stat-due-overdue {
   color: var(--text);
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .stat-due-upcoming.has-today {
@@ -401,7 +407,7 @@
 
 .stat-glyph {
   font-family: var(--font-mono);
-  font-weight: bold;
+  font-weight: 600;
   /* Inside `.stat-line`, plain text: the box stands on the baseline next to its label. */
   margin-right: 5px;
 }
@@ -466,8 +472,10 @@
   border: none;
   color: inherit;
   font: inherit;
-  padding: 0;
-  margin: 0;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 4px;
+  margin: 0 -4px;
   cursor: pointer;
 }
 
@@ -627,7 +635,7 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--status-fg);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 #stat-message::before {
@@ -646,8 +654,8 @@
   border: none;
   padding: 0;
   margin: 0;
+  min-height: 24px;
   color: var(--status-fg);
-  font-family: inherit;
   font-size: inherit;
   font-weight: 600;
   text-decoration: underline;
@@ -668,16 +676,18 @@
   text-underline-offset: 2px;
 }
 
+/* S2: drawn 16 px, 24 px to click. */
 .status-help {
+  position: relative;
+  isolation: isolate;
   background: transparent;
-  border: 1px solid var(--border);
+  border: none;
   color: var(--status-fg);
   border-radius: var(--radius-control);
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   line-height: 1;
-  font-family: inherit;
-  font-size: 10px;
+  font-size: var(--type-caption);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -685,10 +695,23 @@
   padding: 0;
 }
 
-.status-help:hover {
+.status-help::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.status-help:hover::before {
   background: var(--surface-raised);
   border-color: var(--muted);
 }
 
-
+/* The zones clip what sticks out, so the focus ring is drawn inside. */
+#status-bar :global(button:focus-visible) {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--text);
+}
 </style>

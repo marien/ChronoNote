@@ -101,7 +101,7 @@ test.describe("calendar sync: new meetings are added by themselves", () => {
     // By hand it can be brought back: listed unchecked.
     await editor(page).click();
     await page.keyboard.press("Control+Shift+C");
-    const dialog = page.getByRole("dialog", { name: "Sync review" });
+    const dialog = page.getByRole("dialog", { name: "Calendar changes" });
     await expect(dialog).toBeVisible();
     const boxes = dialog.locator(".sync-review-check input[type=checkbox]");
     await expect(boxes).toHaveCount(1);

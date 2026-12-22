@@ -7,7 +7,7 @@ precise enough to hand to a script (or an AI agent) directly, not just a
 human — every rule below is the literal parsing behavior, not an
 approximation. See `docs/migration-guide.md` if what you're looking for is
 instead a **one-time bulk import** of existing notes from another tool —
-that's a different feature (Settings → Notes & Sync → Data → "Import notes from a file…")
+that's a different feature (Settings → Notes & sync → Data → "Import notes from a file…")
 with its own file format; this document is about the **ongoing, repeated**
 calendar-sync feed, a completely separate JSON schema for a completely
 separate purpose.
@@ -60,7 +60,7 @@ notes folder** — the same folder your daily `YYYY-MM-DD.txt` files live in,
 not a subfolder.
 
 **Web app:** the feature is available there too, but only once you've
-connected a OneDrive account and folder (Settings → Notes & Sync). The web app
+connected a OneDrive account and folder (Settings → Notes & sync). The web app
 has no local filesystem of its own — it reads `.agenda.json` the same way
 it reads everything else, from whatever OneDrive has synced down into the
 browser's own storage. Concretely: put `.agenda.json` in the same

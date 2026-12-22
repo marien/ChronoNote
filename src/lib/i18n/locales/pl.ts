@@ -8,11 +8,12 @@ export const pl = {
   "common.allKeys": () => "Wszystkie klawisze",
   "common.loading": () => "Ładowanie",
   "settings.modal.title": () => "Ustawienia",
-  "settings.tabs.appearance": () => "Wygląd",
+  "settings.tabs.general": () => "Ogólne",
+  "settings.minutesName.sectionLabel": () => "Protokoły",
+  "settings.moreInGuide": () => "Więcej w przewodniku",
   "settings.tabs.notesAndSync": () => "Notatki i synchronizacja",
   "settings.tab.about": () => "O programie",
   "settings.back": () => "Wstecz",
-  "settings.appearance.sectionLabel": () => "Wygląd",
   "settings.appearance.theme.label": () => "Motyw",
   "settings.appearance.theme.light": () => "Jasny",
   "settings.appearance.theme.dark": () => "Ciemny",
@@ -23,17 +24,13 @@ export const pl = {
   "settings.appearance.glyphs.label": () => "Glify",
   "settings.appearance.glyphs.color": () => "Kolorowe",
   "settings.appearance.glyphs.grayscale": () => "Odcienie szarości",
-  "settings.appearance.glyphs.hint": () =>
-    "Kolor: czerwone otwarte, bursztynowe przełożone, zielone wykonane. Odcienie szarości różnią je tylko grubością.",
+  "settings.appearance.glyphs.hint": () => "W skali szarości zadania różnią się tylko grubością.",
   "settings.appearance.pureBlack.label": () => "Czysta czerń (OLED)",
-  "settings.appearance.pureBlack.hint": () =>
-    "Absolutne tło #000000 dla ekranów OLED i oszczędzania baterii. Działa tylko w trybie ciemnym.",
+  "settings.appearance.pureBlack.hint": () => "Prawdziwa czerń; oszczędza baterię na ekranach OLED.",
   "settings.appearance.statusBar.label": () => "Pokaż pasek stanu",
-  "settings.appearance.statusBar.hint": () =>
-    "Wyświetlaj wiersz, kolumnę, liczbę słów i stan zadań na dole okna",
+  "settings.appearance.statusBar.hint": () => "Liczba zadań, pozycja i liczba słów.",
   "settings.appearance.tabLabels.label": () => "Daty na kartach i w listach",
-  "settings.appearance.tabLabels.hint": () =>
-    "Jak data notatki jest wyświetlana na kartach oraz w Historii sekcji, Działaniach, Szukaj i przeglądzie tygodnia; pełna data jest zawsze w etykiecie narzędzia.",
+  "settings.appearance.tabLabels.hint": () => "Pełna data jest zawsze w podpowiedzi.",
   "settings.appearance.tabLabels.iso": () => "Data ISO",
   "settings.appearance.tabLabels.friendly": () => "Czytelne",
   "settings.editor.sectionLabel": () => "Edytor",
@@ -41,13 +38,10 @@ export const pl = {
   "settings.editor.width.full": () => "Pełna",
   "settings.editor.width.wrap": () => "Zawijanie",
   "settings.editor.width.readingColumn": () => "Kolumna do czytania",
-  "settings.editor.width.hint": () =>
-    "Pełna zachowuje linie bez zawijania — siatka o stałej szerokości pozostaje nienaruszona dla tabel i kolumn. Zawijanie dopasowuje długie wiersze do okna. Kolumna do czytania ogranicza tekst do wygodnej, wyśrodkowanej szerokości.",
+  "settings.editor.width.hint": () => "Pełna zachowuje tabele; Kolumna do czytania pasuje do długich tekstów.",
   "settings.editor.spellCheck.label": () => "Sprawdzanie pisowni",
-  "settings.editor.spellCheck.hint": () =>
-    "Podkreślaj błędnie zapisane słowa, sprawdzane w językach systemu Windows. Kliknij prawym przyciskiem zaznaczone słowo, aby zobaczyć podpowiedzi.",
-  "settings.editor.spellCheck.hintWeb": () =>
-    "Podkreślaj błędnie zapisane słowa, w językach ustawionych w systemie Windows. Shift+prawy klik na słowie pokazuje podpowiedzi.",
+  "settings.editor.spellCheck.hint": () => "Kliknij prawym przyciskiem oznaczone słowo, aby zobaczyć sugestie.",
+  "settings.editor.spellCheck.hintWeb": () => "Shift+prawy przycisk na słowie pokazuje sugestie.",
     "settings.editor.spellLanguages.label": () => "Języki sprawdzania pisowni",
   "settings.editor.spellLanguages.hint": () => "Słowo jest zaznaczane tylko wtedy, gdy żaden z zaznaczonych języków go nie zna.",
   "settings.editor.spellLanguages.missing": () => "Brakuje języka? Dodaj go w systemie Windows w Ustawienia > Czas i język > Język i region; Windows zainstaluje wtedy słownik.",
@@ -58,23 +52,20 @@ export const pl = {
   "settings.calendar.sectionLabel": () => "Kalendarz",
   "settings.calendar.showButtonToggle": () => 'Pokaż „Synchronizuj kalendarz na ten dzień”',
   "settings.calendar.autoAddToggle": () => "Dodawaj nowe spotkania automatycznie",
-  "settings.calendar.autoAddHint": () => "Nowe spotkania pojawiają się w notatce samoczynnie. Zmiany, które przenoszą lub usuwają to, co napisałeś, nadal najpierw pytają.",
-  "settings.calendar.agendaHint.before": () => "Odczytuje spotkania z pliku ",
-  "settings.calendar.agendaHint.after": () =>
-    " w Twoim folderze notatek — aktualizowanego przez dowolny proces, którego używasz, a nie przez samo ChronoNote. Spotkania są dopasowywane do sekcji po tytule — zachowaj tytuły sekcji zgodne z kalendarzem. Dwa spotkania o tym samym tytule w tym samym dniu są nierozróżnialne.",
+  "settings.calendar.autoAddHint": () => "Przeniesienie lub usunięcie Twojego tekstu wymaga potwierdzenia.",
+  "settings.calendar.agendaHint.before": () => "Czyta ",
+  "settings.calendar.agendaHint.after": () => " z folderu notatek.",
   "settings.calendar.agendaMissing.before": () => "Nie znaleziono pliku ",
   "settings.calendar.agendaMissing.after": () =>
     " w tym folderze notatek — przycisk synchronizacji pozostaje nieaktywny, dopóki plik nie powstanie.",
-  "settings.startup.sectionLabel": () => "Uruchamianie",
   "settings.minutesName.label": () => "Twoje imię w protokołach",
-  "settings.minutesName.hint": () => "Wyświetlane jako właściciel Twoich własnych zadań, gdy kopiujesz spotkanie jako protokół. Puste: brak właściciela.",
+  "settings.minutesName.hint": () => "Właściciel Twoich zadań. Puste: brak właściciela.",
   "settings.startup.label": () => "Przy uruchomieniu",
   "settings.startup.today": () => "Dzisiaj",
   "settings.startup.smart": () => "Ostatnia notatka",
-  "settings.startup.todayHint": () => "Otwiera dzisiejszą notatkę przy pierwszym uruchomieniu w danym dniu i pozostawia otwartą kartę z dzisiejszą notatką.",
-  "settings.startup.smartHint": () =>
-    "Przywraca karty, które były otwarte. Przy pierwszym uruchomieniu w danym dniu otwiera zamiast tego dzisiejszą notatkę, jeśli zawiera notatki lub spotkania.",
-  "settings.oneDrive.sectionLabel": () => "Synchronizacja w chmurze OneDrive",
+  "settings.startup.todayHint": () => "Otwiera dzisiejszą notatkę przy pierwszym uruchomieniu danego dnia.",
+  "settings.startup.smartHint": () => "Przywraca otwarte wcześniej karty.",
+  "settings.oneDrive.sectionLabel": () => "Synchronizacja OneDrive",
   "settings.oneDrive.safariTip.label": () => "Wskazówka dla Safari:",
   "settings.oneDrive.safariTip.hint": () =>
     "Dodaj ChronoNote do ekranu początkowego, aby Apple nie usuwało notatek offline po 7 dniach bezczynności.",
@@ -89,8 +80,7 @@ export const pl = {
   "settings.oneDrive.syncNow": () => "Synchronizuj teraz",
   "settings.oneDrive.chooseFolderFirstTitle": () => "Najpierw wybierz folder OneDrive",
   "settings.oneDrive.signOut": () => "Wyloguj się",
-  "settings.oneDrive.signOutHint": () =>
-    "Wylogowanie przełączy z powrotem na pamięć przeglądarki, ładując notatki, które są tam zapisane i nie zostały zmigrowane.",
+  "settings.oneDrive.signOutHint": () => "Wracasz do notatek w pamięci przeglądarki.",
   "settings.oneDrive.removeLocalOnSignOut": () =>
     "Usuń również notatki OneDrive z tej przeglądarki. Niezsynchronizowane zmiany zostaną utracone. Notatki w usłudze OneDrive pozostaną nienaruszone.",
   "settings.oneDrive.noFolderYetHint": () =>
@@ -118,16 +108,13 @@ export const pl = {
   "settings.oneDrive.saving": () => "Zapisywanie…",
   "settings.oneDrive.savedHint": () => "Zapisano — wyloguj się i połącz ponownie, aby zastosować.",
   "settings.notesLocation.sectionLabel": () => "Lokalizacja notatek",
-  "settings.notesLocation.hint": () =>
-    "Zmiana tego ustawienia przełącza całą przestrzeń roboczą — otwarte karty zostaną zamknięte, a wszystko załaduje się z nowego folderu. Istniejące pliki nie zostaną przeniesione.",
+  "settings.notesLocation.hint": () => "Karty zostaną zamknięte; pliki nie są przenoszone.",
   "settings.data.sectionLabel": () => "Dane",
   "settings.data.export": () => "Eksportuj wszystkie notatki…",
   "settings.data.exporting": () => "Eksportowanie…",
   "settings.data.import": () => "Importuj notatki z pliku…",
-  "settings.data.webHint": () =>
-    "Twoje notatki znajdują się tylko w tej przeglądarce — wyczyszczenie danych witryny, okno prywatne lub limity pamięci Safari mogą je usunąć. Eksportuj kopię zapasową od czasu do czasu lub zainstaluj aplikację na komputer.",
-  "settings.data.desktopHint": () =>
-    "Import odczytuje plik eksportu ChronoNote (z aplikacji webowej lub innej instalacji) i zapisuje notatki tutaj.",
+  "settings.data.webHint": () => "Wyczyszczenie danych przeglądarki usuwa notatki: eksportuj kopię.",
+  "settings.data.desktopHint": () => "Import dodaje notatki z pliku eksportu ChronoNote.",
   "settings.data.couldntReadFile": () => "Nie udało się odczytać tego pliku.",
   "settings.data.noteCountInFile": ({ count }) =>
     count === 1 ? "1 notatka w tym pliku." : `${count} notatek w tym pliku.`,
@@ -217,21 +204,18 @@ export const pl = {
     "Wystąpienia sekcji",
   "occurrence.settings.hint.label": () =>
     "Pokazuj wskaźnik wystąpień po tytułach sekcji",
-  "occurrence.settings.hint.hint": () =>
-    "Domyślnie wyłączone. Pokazuje < (2/5) > po tytule sekcji, gdy ta sama sekcja jest w innych notatkach; kliknij strzałki, aby tam przejść. Alt+Strzałka w lewo / Alt+Strzałka w prawo działają w sekcji zawsze, ze wskaźnikiem lub bez niego.",
+  "occurrence.settings.hint.hint": () => "< (2/5) >, gdy inne notatki mają tę samą sekcję.",
   "toast.boot.failedToSave.occurrenceHint": () => "Nie udało się zapisać ustawienia wskaźnika wystąpień",
   "phoneCompanion.settings.title": () => "Towarzysz telefonu",
   "phoneCompanion.settings.toggle.label": () => "Prowadź indeks spotkań dla aplikacji na telefon",
-  "phoneCompanion.settings.toggle.hint.before": () => "Zapisuje pliki w ",
-  "phoneCompanion.settings.toggle.hint.after": () => " w folderze notatek: spotkania z ostatnich i najbliższych dwóch tygodni, aby aplikacja na telefonie mogła je przeglądać przez OneDrive. Włącz tylko na jednym komputerze.",
+  "phoneCompanion.settings.toggle.hint.before": () => "Używa ",
+  "phoneCompanion.settings.toggle.hint.after": () => ". Tylko na jednym komputerze.",
   "toast.boot.failedToSave.phoneCompanion": () => "Nie udało się zapisać ustawienia towarzysza telefonu",
   "peek.settings.callShortcut.label": () =>
     "Skrót: notatki do trwającego spotkania (działa z każdej aplikacji)",
   "commandPalette.peekCall": () =>
     "Peek: notatki do trwającego spotkania",
   "call.adhocTitle": ({ time }) => `'Rozmowa ${time}`,
-  "peek.settings.title": () =>
-    "Peek (kompaktowe notatki podczas rozmowy)",
   "occurrence.peek": () =>
     "Peek na tę sekcję",
   "peek.settings.fitSection.label": () =>
@@ -254,8 +238,7 @@ export const pl = {
     "Po najechaniu",
   "peek.settings.header.never": () =>
     "Ukryty",
-  "peek.settings.hint": () =>
-    "Peek zmniejsza okno do sekcji, w której jest kursor. Alt+Strzałka w lewo / Alt+Strzałka w prawo przechodzą do poprzedniego / następnego wystąpienia; edycje są zwykłymi edycjami. Naciśnij skrót ponownie, aby wrócić.",
+  "peek.settings.hint": () => "Peek zmniejsza okno do sekcji z kursorem.",
   "shortcuts.stepOccurrence.label": () =>
     "Poprzednie / następne wystąpienie tej sekcji",
   "shortcuts.clickGlyph.label": () =>
@@ -267,7 +250,7 @@ export const pl = {
 
   "shortcuts.modal.title": () => "Skróty i symbole",
   "shortcuts.modal.tab.shortcuts": () => "Skróty",
-  "shortcuts.modal.tab.glyphs": () => "Glify i symbole",
+  "shortcuts.modal.tab.glyphs": () => "Symbole",
   "shortcuts.modal.group.keyboardShortcuts": () => "Skróty klawiszowe",
   "shortcuts.modal.group.symbolsToGlyphs": () => "Symbole → glify",
   "shortcuts.modal.group.sectionHeaders": () => "Nagłówki sekcji",
@@ -418,13 +401,13 @@ export const pl = {
   "commandPalette.toggleStatusBar": () => "Przełącz pasek stanu",
   "commandPalette.line.closeOpenAction": () => "Ukończ otwarte zadanie w bieżącym wierszu",
   "commandPalette.line.reopenDoneAction": () => "Otwórz ponownie ukończone zadanie w bieżącym wierszu",
-  "commandPalette.line.setOpen": () => "Ustaw wiersz/zaznaczenie jako Otwarte",
-  "commandPalette.line.setDone": () => "Ustaw wiersz/zaznaczenie jako Wykonane",
-  "commandPalette.line.setDeferred": () => "Ustaw wiersz/zaznaczenie jako Odłożone",
-  "commandPalette.line.setWontDo": () => "Ustaw wiersz/zaznaczenie jako Zaniechane",
-  "commandPalette.line.setTopicToDiscuss": () => "Ustaw wiersz/zaznaczenie jako Do omówienia",
-  "commandPalette.line.setTopicDiscussed": () => "Ustaw wiersz/zaznaczenie jako Omówione",
-  "commandPalette.line.setTopicNotDiscussed": () => "Ustaw wiersz/zaznaczenie jako Nieomówione",
+  "commandPalette.line.setOpen": () => "Ustaw wiersz/zaznaczenie jako otwarte",
+  "commandPalette.line.setDone": () => "Ustaw wiersz/zaznaczenie jako wykonane",
+  "commandPalette.line.setDeferred": () => "Ustaw wiersz/zaznaczenie jako odłożone",
+  "commandPalette.line.setWontDo": () => "Ustaw wiersz/zaznaczenie jako zaniechane",
+  "commandPalette.line.setTopicToDiscuss": () => "Ustaw wiersz/zaznaczenie jako do omówienia",
+  "commandPalette.line.setTopicDiscussed": () => "Ustaw wiersz/zaznaczenie jako omówione",
+  "commandPalette.line.setTopicNotDiscussed": () => "Ustaw wiersz/zaznaczenie jako nieomówione",
   "commandPalette.line.jumpNext": () => "Przejdź do następnego otwartego zadania",
   "commandPalette.line.jumpPrev": () => "Przejdź do poprzedniego otwartego zadania",
   "commandPalette.wrap.enable": () => "Włącz zawijanie wierszy",
@@ -527,7 +510,7 @@ export const pl = {
     "Otwarte zadania z terminem w ciągu najbliższych 7 dni oraz po terminie we wszystkich notatkach. Kliknij, aby je zobaczyć",
   "statusBar.dueMore": ({ count }) => `+${count} więcej`,
   "statusBar.jumpNextActionTooltip": ({ combo }) => `Przejdź do następnego otwartego zadania (${combo})`,
-  "statusBar.allActionsTooltip": () => "Otwórz panel zadań (wszystkie zadania)",
+  "statusBar.allActionsTooltip": () => "Pokaż wszystkie zadania",
   "statusBar.whatsNew": () => "Co nowego",
   "statusBar.aboutTitleWithCombo": ({ combo }) => `O programie ChronoNote (${combo})`,
   "statusBar.shortcutsTitle": ({ combo }) => `Skróty i symbole (${combo})`,
@@ -662,8 +645,8 @@ export const pl = {
   "conflictModal.saveMineAsCopy": () => "Zapisz moją jako kopię",
   "conflictModal.keepMyVersion": () => "Zachowaj moją wersję",
 
-  "unsavedScratchpads.ariaLabel": () => "Niezapisana zawartość brudnopisu",
-  "unsavedScratchpads.title": () => "Niezapisana zawartość brudnopisu",
+  "unsavedScratchpads.ariaLabel": () => "Niezapisane brudnopisy",
+  "unsavedScratchpads.title": () => "Niezapisane brudnopisy",
   "unsavedScratchpads.leadClose": () =>
     "Zamknięcie ChronoNote spowoduje usunięcie tych brudnopisów — nie zostały one przeniesione do notatki i nie są zapisane na dysku:",
   "unsavedScratchpads.leadSwitch": () =>
@@ -733,8 +716,8 @@ export const pl = {
   "findBar.closeFind": () => "Zamknij wyszukiwanie",
   "findBar.closeTitle": () => "Zamknij (Esc)",
 
-  "calendarSyncReview.ariaLabel": () => "Przegląd synchronizacji",
-  "calendarSyncReview.title": () => "Przegląd synchronizacji",
+  "calendarSyncReview.ariaLabel": () => "Zmiany w kalendarzu",
+  "calendarSyncReview.title": () => "Zmiany w kalendarzu",
   "calendarSyncReview.newMeetings": () => "Nowe spotkania",
   "calendarSyncReview.reordered": () => "Zmieniono kolejność",
   "calendarSyncReview.reorderedItem": ({ title }) => `${title} — przesunięte wcześniej/później dzisiaj`,
@@ -761,7 +744,7 @@ export const pl = {
   "syncConflicts.noConflicts": () => "Brak konfliktów synchronizacji.",
 
   "syncHealth.ariaLabel": () => "Stan synchronizacji w chmurze i telemetria",
-  "syncHealth.title": () => "Synchronizacja w chmurze OneDrive",
+  "syncHealth.title": () => "Synchronizacja OneDrive",
   "syncHealth.status.signInExpired": () => "Logowanie wygasło",
   "syncHealth.status.syncingChanges": () => "Synchronizowanie zmian…",
   "syncHealth.status.offlineCached": () => "Offline (w pamięci podręcznej)",
@@ -781,7 +764,7 @@ export const pl = {
   "syncHealth.signInExpiredHint": () =>
     "Twoje notatki są bezpieczne na tym urządzeniu. Zaloguj się ponownie, aby kontynuować synchronizację; nie zostałeś wylogowany, a oczekujące zmiany są zachowane.",
   "syncHealth.syncNowLabel": () => "Synchronizuj teraz",
-  "syncHealth.openSettingsButton": () => "Otwórz Ustawienia",
+  "syncHealth.openSettingsButton": () => "Otwórz ustawienia",
 
   "oneDrivePicker.rootBreadcrumb": () => "Katalog główny OneDrive",
   "oneDrivePicker.ariaLabel": () => "Wybierz folder OneDrive",

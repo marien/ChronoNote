@@ -68,7 +68,7 @@
 
     <div class="dialog-buttons">
       <button
-        class="dialog-btn accent"
+        class="btn main"
         bind:this={migrateBtn}
         disabled={migrating || skipping}
         onclick={handleMigrate}
@@ -81,7 +81,7 @@
       </button>
 
       <button
-        class="dialog-btn"
+        class="btn"
         disabled={migrating || skipping}
         onclick={handleSkip}
       >
@@ -93,7 +93,7 @@
       </button>
 
       <button
-        class="dialog-btn"
+        class="btn"
         disabled={migrating || skipping}
         onclick={onCancel}
       >

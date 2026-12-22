@@ -231,7 +231,7 @@ export const modal = {
 };
 /** #71: which Settings tab to land on when Settings is opened next —
  * read once by `SettingsModal.svelte` as its initial `activeSettingsTab`
- * (falling back to the usual "appearance" default when unset), then
+ * (falling back to the usual "general" default when unset), then
  * cleared, so an ordinary Settings open right after still starts on the
  * first tab as always. Set by `openSettingsOnNotesFolder` (the status
  * bar's folder icon/name, §71) — a generic "which tab" store rather than

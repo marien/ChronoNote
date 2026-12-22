@@ -12,7 +12,7 @@ export function openSettings() {
 }
 
 /** #71: the status bar's folder icon/name — opens Settings landed
- * directly on the "Notes & Sync" tab (where the notes-folder
+ * directly on the "Notes & sync" tab (where the notes-folder
  * "Browse…" control lives) instead of the usual default first tab. */
 export function openSettingsOnNotesFolder() {
   settingsInitialTab.set("calendar");
@@ -32,7 +32,7 @@ export function openMoreActions() {
 
 /** Kept as its own entry point (Ctrl/Cmd+Shift+/, the command palette, the
  * About drawer's link) but the symbols legend now lives in the same
- * combined Shortcuts & Symbols drawer. */
+ * combined Shortcuts & symbols drawer. */
 export function openGlyphLegend() {
   modal.set("shortcuts");
 }

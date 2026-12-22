@@ -15,7 +15,7 @@ const health = (page: Page) => settings(page).getByTestId("health");
 async function openNotesAndSync(page: Page) {
   await editor(page).click();
   await page.keyboard.press("ControlOrMeta+Comma");
-  await settings(page).getByRole("tab", { name: "Notes & Sync", exact: true }).click();
+  await settings(page).getByRole("tab", { name: "Notes & sync", exact: true }).click();
 }
 
 test.describe("backup in Settings", () => {

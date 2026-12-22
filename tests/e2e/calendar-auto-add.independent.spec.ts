@@ -214,7 +214,7 @@ test.describe("calendar auto-add", () => {
 
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Shift+C");
-    const dialog = page.getByRole("dialog", { name: "Sync review" });
+    const dialog = page.getByRole("dialog", { name: "Calendar changes" });
     await expect(dialog).toBeVisible();
 
     const row = dialog.locator(".sync-review-check", { hasText: "Design review" });

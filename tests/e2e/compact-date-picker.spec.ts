@@ -286,7 +286,7 @@ test.describe("compact date picker", () => {
 
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Shift+C");
-    const dialog = page.getByRole("dialog", { name: "Sync review" });
+    const dialog = page.getByRole("dialog", { name: "Calendar changes" });
     await expect(dialog).toBeVisible();
 
     const removal = dialog.locator(".sync-review-removal");

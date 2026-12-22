@@ -20,7 +20,7 @@ test.describe("Sync health popover (Area 9)", () => {
     await cloudBtn.click();
     const popover = page.locator("#telemetry-popover");
     await expect(popover).toBeVisible();
-    await expect(popover).toContainText("OneDrive Cloud Sync");
+    await expect(popover).toContainText("OneDrive sync");
     await expect(popover).toContainText("Status:");
     await expect(popover).toContainText("Last synced:");
     await expect(popover).toContainText("Local mirror:");
@@ -51,7 +51,7 @@ test.describe("Sync health popover (Area 9)", () => {
     await expect(popover).toHaveCount(0);
   });
 
-  test("actions: Open Settings navigates to Settings modal", async ({ page }) => {
+  test("actions: Open settings navigates to Settings modal", async ({ page }) => {
     await seedApp(page, { seed: { backendKind: "web" } });
 
     const cloudBtn = page.locator("#stat-cloud");
@@ -59,13 +59,13 @@ test.describe("Sync health popover (Area 9)", () => {
     const popover = page.locator("#telemetry-popover");
     await expect(popover).toBeVisible();
 
-    // Click "Open Settings"
-    await popover.getByRole("button", { name: "Open Settings" }).click();
+    // Click "Open settings"
+    await popover.getByRole("button", { name: "Open settings" }).click();
     await expect(popover).toHaveCount(0);
 
     const settings = modalCard(page, MODAL_LABELS.settings);
     await expect(settings).toBeVisible();
-    await expect(settings).toContainText("Notes & Sync");
+    await expect(settings).toContainText("Notes & sync");
   });
 });
 
@@ -90,10 +90,10 @@ test.describe("Expired OneDrive sign-in", () => {
     await page.locator("#stat-cloud").click();
     const popover = page.locator("#telemetry-popover");
     await expect(popover).toContainText("Sign-in expired");
-    await expect(popover.getByRole("button", { name: "Sync Now" })).toBeDisabled();
+    await expect(popover.getByRole("button", { name: "Sync now" })).toBeDisabled();
 
     // Settings explains it too, next to the account it belongs to.
-    await popover.getByRole("button", { name: "Open Settings" }).click();
+    await popover.getByRole("button", { name: "Open settings" }).click();
     const settings = modalCard(page, MODAL_LABELS.settings);
     await expect(settings.getByRole("alert")).toContainText("Your OneDrive sign-in has expired");
     await expect(settings.getByText("Connected as")).toBeVisible(); // still signed in as far as the app knows

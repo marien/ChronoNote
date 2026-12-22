@@ -14,7 +14,7 @@ test.describe("editor context menu (proposal B5)", () => {
     await expect(menu).toBeVisible();
 
     const doneShortcut = formatShortcut("setActionDone");
-    const doneItem = menu.locator(".editor-context-item", { hasText: "Set line/selection to Done" });
+    const doneItem = menu.locator(".editor-context-item", { hasText: "Set line/selection to done" });
     await expect(doneItem).toBeVisible();
     await expect(doneItem.locator(".editor-context-key")).toHaveText(doneShortcut);
 
@@ -49,7 +49,7 @@ test.describe("editor context menu (proposal B5)", () => {
     const menu = page.locator(".editor-context-menu");
     await expect(menu).toBeVisible();
 
-    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to To Discuss" })).toBeVisible();
+    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to \"to discuss\"" })).toBeVisible();
     await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to Discussed" })).toBeVisible();
     await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to Not Discussed" })).toBeVisible();
   });

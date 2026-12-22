@@ -12,7 +12,7 @@
     tabs,
   } from "../../controller";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { t } from "../../i18n";
   import type { HistoryDestination, SectionOccurrence } from "../../types";
   import { clampIndex, wrapIndex } from "./virtualList";
@@ -308,23 +308,13 @@
 </script>
 
 {#snippet modalContent()}
-  <div class="modal-input-wrap modal-title">
-    <Icon name="section-history" size={15} />
-    <div class="modal-input">{$t("history.modal.titlePrefix", { header: $historyTargetHeader })}</div>
+  <PaneHeader icon="section-history" title={$t("history.modal.titlePrefix", { header: $historyTargetHeader })} onClose={handleClose}>
     {#if $historyLoading}
       <span class="modal-counter"><span class="modal-spinner" aria-label={$t("common.loading")}>⟳</span> {$t("history.modal.loadingCounter")}</span>
     {:else}
       <span class="modal-counter">{$t("history.modal.dateCount", { count: occurrences.length })}</span>
     {/if}
-    <button
-      type="button"
-      class="icon-btn modal-close-btn"
-      aria-label={$t("common.closeDialog")}
-      onclick={handleClose}
-    >
-      <Icon name="close" size={14} />
-    </button>
-  </div>
+  </PaneHeader>
 
   <HistoryOccurrenceStrip
     bind:this={stripComp}

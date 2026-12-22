@@ -2,6 +2,7 @@
   import * as controller from "../../controller";
   import { activeTabId, mobileTabDrawerOpen, tabs } from "../../controller";
   import type { NoteTab } from "../../types";
+  import PaneHeader from "../PaneHeader.svelte";
   import Icon from "../../icons/Icon.svelte";
   import { todayISO } from "../../date";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
@@ -65,16 +66,9 @@
   use:closeOnOutsideClick={closeDrawer}
 >
   <div class="modal-card mobile-drawer-card" use:focusTrap use:sheetSwipe>
-    <div class="drawer-header">
-      <div class="drawer-title-group">
-        <Icon name="tabs" size={18} />
-        <span class="drawer-title">{$t("mobileTabDrawer.title")}</span>
-        <span class="drawer-count">{$tabs.length}</span>
-      </div>
-      <button type="button" class="drawer-close-btn" onclick={closeDrawer} aria-label={$t("mobileTabDrawer.closeTabList")}>
-        <Icon name="close" size={16} />
-      </button>
-    </div>
+    <PaneHeader icon="tabs" title={$t("mobileTabDrawer.title")} onClose={closeDrawer} closeLabel={$t("mobileTabDrawer.closeTabList")}>
+      <span class="modal-counter drawer-count">{$tabs.length}</span>
+    </PaneHeader>
 
     <div class="drawer-tab-list" role="tablist">
       {#each sortedTabs as tab, i (tab.id)}
@@ -120,11 +114,11 @@
     </div>
 
     <div class="drawer-actions">
-      <button type="button" class="drawer-action-btn" onclick={handleNewScratchpad}>
+      <button type="button" class="btn" onclick={handleNewScratchpad}>
         <Icon name="new-scratchpad" size={15} />
         <span>{$t("mobileTabDrawer.newScratchpad")}</span>
       </button>
-      <button type="button" class="drawer-action-btn" onclick={handleOpenDate}>
+      <button type="button" class="btn" onclick={handleOpenDate}>
         <Icon name="date-note" size={15} />
         <span>{$t("mobileTabDrawer.openDateNote")}</span>
       </button>

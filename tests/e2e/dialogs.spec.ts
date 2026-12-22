@@ -10,7 +10,7 @@ import {
 } from "./helpers";
 
 test.describe("confirmation dialogs (§C2)", () => {
-  test("close-with-open-actions dialog shows title heading in .dialog-body, first button Cancel is accent and focused, Escape cancels", async ({
+  test("close-with-open-actions dialog shows title heading in .dialog-body, Cancel comes last, is the main button and focused, Escape cancels", async ({
     page,
   }) => {
     await seedApp(page, {
@@ -28,11 +28,11 @@ test.describe("confirmation dialogs (§C2)", () => {
     await expect(heading).toBeVisible();
     await expect(heading).toHaveText("Close with open actions?");
 
-    // First button in .dialog-buttons is Cancel with class accent and has focus
-    const firstBtn = safety.locator(".dialog-buttons .dialog-btn").first();
-    await expect(firstBtn).toHaveText("Cancel");
-    await expect(firstBtn).toHaveClass(/\baccent\b/);
-    await expect(firstBtn).toBeFocused();
+    // C2: Cancel is the last button, the main one (closing loses the open action's tab) and has focus
+    const lastBtn = safety.locator(".dialog-buttons .btn").last();
+    await expect(lastBtn).toHaveText("Cancel");
+    await expect(lastBtn).toHaveClass(/\bmain\b/);
+    await expect(lastBtn).toBeFocused();
 
     // Escape cancels the dialog and the tab stays open
     await page.keyboard.press("Escape");

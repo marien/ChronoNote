@@ -365,7 +365,7 @@
   }
 
   .cp-input:focus-visible {
-    border-color: var(--tab-active-border);
+    border-color: var(--accent);
   }
 
   .cp-head {
@@ -377,7 +377,7 @@
 
   .cp-title {
     font-size: 1em;
-    font-weight: 500;
+    font-weight: 600;
     text-align: center;
     flex: 1;
   }
@@ -394,7 +394,6 @@
     align-items: center;
     justify-content: center;
     padding: 0;
-    font-family: inherit;
   }
 
   .cp-nav:hover {
@@ -403,7 +402,7 @@
   }
 
   .cp-nav:focus-visible {
-    outline: 2px solid var(--tab-active-border);
+    outline: 2px solid var(--accent);
   }
 
   .cp-weekdays,
@@ -468,7 +467,7 @@
   }
 
   .cp-day:focus-visible {
-    outline: 2px solid var(--tab-active-border);
+    outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
 
@@ -481,17 +480,17 @@
   }
 
   .cp-day.today.selected {
-    box-shadow: inset 0 0 0 1px var(--selected-fg);
+    box-shadow: inset 0 0 0 1px var(--on-accent);
   }
 
   .cp-day.in-range:not(.selected) {
-    background: color-mix(in srgb, var(--selected-bg) 14%, transparent);
+    background: color-mix(in srgb, var(--accent-fill) 14%, transparent);
   }
 
   .cp-day.selected {
-    background: var(--selected-bg);
-    color: var(--selected-fg);
-    font-weight: 500;
+    background: var(--accent-fill);
+    color: var(--on-accent);
+    font-weight: 600;
   }
 
   .cp-foot {
@@ -509,15 +508,14 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    font-family: inherit;
     font-size: inherit;
     padding: 2px 4px;
     border-radius: var(--radius-control);
   }
 
   .cp-today {
-    color: var(--tab-active-border);
-    font-weight: 500;
+    color: var(--accent);
+    font-weight: 400;
   }
 
   .cp-today:hover {
@@ -526,7 +524,7 @@
 
   .cp-none {
     color: var(--muted);
-    font-weight: 500;
+    font-weight: 400;
   }
 
   .cp-none:hover {
@@ -536,6 +534,50 @@
 
   .cp-today:focus-visible,
   .cp-none:focus-visible {
-    outline: 2px solid var(--tab-active-border);
+    outline: 2px solid var(--accent);
+  }
+
+  /* P1: on the phone a sheet with days of 44 px to touch, like the other calendar. */
+  @media (max-width: 600px) and (pointer: coarse) {
+    .compact-picker {
+      background: var(--surface-overlay);
+      backdrop-filter: none;
+      border-radius: 16px 16px 0 0;
+      padding: 12px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      font-size: var(--type-list);
+      animation: sheet-in var(--motion-slow) var(--ease-decelerate);
+    }
+    .cp-input {
+      height: 44px;
+    }
+    .cp-nav {
+      width: 48px;
+      height: 48px;
+    }
+    .cp-weekdays,
+    .cp-grid {
+      grid-template-columns: 28px repeat(7, 1fr);
+      gap: 0;
+    }
+    .cp-grid {
+      grid-auto-rows: 44px;
+      align-items: center;
+    }
+    .cp-day {
+      width: 36px;
+      height: 36px;
+      justify-self: center;
+      border-radius: 50%;
+    }
+    .cp-day::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+    }
+    .cp-today,
+    .cp-none {
+      min-height: 44px;
+      padding: 0 12px;
+    }
   }
 </style>

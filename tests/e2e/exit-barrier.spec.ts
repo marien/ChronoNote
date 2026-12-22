@@ -60,7 +60,7 @@ test("a non-empty scratchpad blocks the close with the unsaved-scratchpads gate"
 
   const gate = modalCard(page, MODAL_LABELS.unsavedScratchpads);
   await expect(gate).toBeVisible();
-  await expect(gate).toContainText(/discard & quit/i);
+  await expect(gate).toContainText(/discard and quit/i);
   expect(await destroyCalls(page)).toBe(0);
 
   // Cancel — stay in the app.
@@ -71,6 +71,6 @@ test("a non-empty scratchpad blocks the close with the unsaved-scratchpads gate"
   // Request again, this time discard & quit.
   await requestClose(page);
   await expect(gate).toBeVisible();
-  await gate.getByRole("button", { name: /discard & quit/i }).click();
+  await gate.getByRole("button", { name: /discard and quit/i }).click();
   await expect.poll(() => destroyCalls(page)).toBe(1);
 });

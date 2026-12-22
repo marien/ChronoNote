@@ -204,8 +204,8 @@ section { padding-block: clamp(56px, 8vw, 112px); }
 }
 .btn:hover { border-color: var(--ink-2); }
 .btn:active { transform: translateY(1px); }
-.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.btn.primary:hover { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.btn.primary { background: var(--blue); color: var(--on-blue); border-color: var(--blue); }
+.btn.primary:hover { background: color-mix(in srgb, var(--blue) 88%, black); border-color: transparent; }
 .try {
   display: inline-flex; align-items: center; gap: 6px; font: 600 0.9rem var(--f-body); color: var(--blue);
   background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: none;

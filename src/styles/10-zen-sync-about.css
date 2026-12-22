@@ -43,7 +43,6 @@ body.peek-mode #status-bar {
   color: var(--text);
   text-decoration: underline;
   cursor: pointer;
-  font-family: inherit;
   font-size: inherit;
   padding: 0;
 }
@@ -52,9 +51,9 @@ body.peek-mode #status-bar {
 #drop-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(14, 116, 144, 0.18);
+  background: color-mix(in srgb, var(--accent-fill) 18%, transparent);
   backdrop-filter: blur(4px);
-  border: 3px dashed var(--glyph-open-color);
+  border: 3px dashed var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,7 +67,7 @@ body.peek-mode #status-bar {
   border: 1px solid var(--edge-strong);
   border-radius: var(--radius-overlay);
   padding: 24px 36px;
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 600;
   color: var(--text);
   box-shadow: var(--shadow-dialog);
@@ -92,7 +91,7 @@ body.peek-mode #status-bar {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   animation: fadeIn var(--motion-normal) ease;
 }
 
@@ -101,7 +100,7 @@ body.peek-mode #status-bar {
   align-items: center;
   justify-content: space-between;
   font-weight: 600;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--text);
 }
 
@@ -115,7 +114,7 @@ body.peek-mode #status-bar {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 
 .telemetry-row {
@@ -162,47 +161,19 @@ body.peek-mode #status-bar {
 }
 
 .telemetry-status.error {
-  color: var(--state-danger, #ef4444);
+  color: var(--state-error);
 }
 
 .telemetry-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 4px;
 }
 
-.telemetry-btn {
-  flex: 1;
-  padding: 6px 10px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--edge-strong);
-  background: var(--surface-chrome);
-  color: var(--text);
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  transition: background var(--motion-normal) ease;
+.telemetry-actions .btn {
+  flex: 1 1 auto;
 }
-
-.telemetry-btn:hover:not(:disabled) {
-  background: var(--surface-hover);
-}
-
-.telemetry-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-  color: var(--text-tertiary);
-}
-
-.telemetry-sync-btn {
-  background: var(--surface-hover);
-}
-
-
 
 /* A message too long for the status bar's one-line slot (`LONG_TOAST_CHARS`): wraps, stays up long enough to read. */
 .long-toast {
@@ -216,7 +187,7 @@ body.peek-mode #status-bar {
   border: 1px solid var(--edge-strong);
   border-radius: var(--radius-overlay);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--type-list);
   line-height: 1.45;
   text-align: center;
   box-shadow: var(--shadow-flyout);
@@ -266,14 +237,14 @@ body.peek-mode #status-bar {
   min-width: 0;
 }
 .about-version-label {
-  font-size: 10px;
+  font-size: var(--type-caption);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .about-version-num {
-  font-family: var(--font-mono, monospace);
-  font-size: 20px;
+  font-family: var(--font-mono);
+  font-size: var(--type-subtitle);
   font-weight: 600;
   line-height: 1.1;
   color: var(--text);
@@ -284,8 +255,8 @@ body.peek-mode #status-bar {
   gap: 6px;
   flex-shrink: 0;
   padding: 3px 10px;
-  font-size: 11.5px;
-  font-weight: 500;
+  font-size: var(--type-caption);
+  font-weight: 400;
   color: var(--tone, var(--muted));
   border: 1px solid color-mix(in srgb, var(--tone, var(--muted)) 45%, transparent);
   border-radius: 999px;
@@ -297,10 +268,10 @@ body.peek-mode #status-bar {
   background: currentColor;
 }
 .about-status-chip .modal-spinner {
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 .about-version-card[data-tone="ok"] { --tone: var(--state-ok); }
-.about-version-card[data-tone="accent"] { --tone: var(--tab-active-border); }
+.about-version-card[data-tone="accent"] { --tone: var(--accent); }
 .about-version-card[data-tone="warn"] { --tone: var(--state-warn); }
 .about-version-card[data-tone="busy"] { --tone: var(--muted); }
 .about-checked {

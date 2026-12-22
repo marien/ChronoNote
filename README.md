@@ -34,7 +34,7 @@ ChronoNote runs on Windows 10 and 11. On other systems, use the web app.
 
 - **Learn it:** the [user guide](https://chrononote.mariendegelder.nl/guide.html), or `Ctrl+/` in the app for the
   shortcuts and symbols.
-- **Your notes:** plain UTF-8 files named `YYYY-MM-DD.txt` in the folder set in Settings → Notes & Sync (default
+- **Your notes:** plain UTF-8 files named `YYYY-MM-DD.txt` in the folder set in Settings → Notes & sync (default
   `~/Documents/Notes`). Earlier versions and deleted notes are kept for 30 days (in hidden folders next to them on desktop).
 - **Bringing notes in:** [`docs/migration-guide.md`](docs/migration-guide.md) describes the format to convert
   existing notes into.

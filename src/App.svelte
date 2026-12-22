@@ -590,7 +590,7 @@
 {:else if bootError}
   <div class="boot-loading" role="alert">
     ChronoNote couldn't start.<br />
-    <span style="opacity: 0.7; font-size: 12px;">{bootError}</span>
+    <span style="opacity: 0.7; font-size: var(--type-caption);">{bootError}</span>
   </div>
 {:else}
   <div class="boot-loading">Loading ChronoNote…</div>

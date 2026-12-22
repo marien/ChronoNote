@@ -129,13 +129,12 @@ test.describe("startup tab preference (Area 4)", () => {
     await expect(activeTabLabel(page)).toContainText(today);
   });
 
-  test("the setting lives under Settings → Notes & Sync and is remembered", async ({ page }) => {
+  test("the setting lives under Settings → General and is remembered", async ({ page }) => {
     await seedApp(page, { seed: base });
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
     const settings = modalCard(page, MODAL_LABELS.settings);
-    await settings.getByRole("tab", { name: "Notes & Sync" }).click();
-    await expect(settings.getByText("Startup", { exact: true })).toBeVisible();
+    await expect(settings.getByText("When the app starts", { exact: true })).toBeVisible();
     await settings.getByRole("radio", { name: "Last note" }).click();
     await expect(settings.getByRole("radio", { name: "Last note" })).toBeChecked();
     expect(await mockNote(page, PAST)).toBe("an older note\n"); // choosing a mode touches no note

@@ -9,7 +9,7 @@
   import { currentDateISO } from "../../controller";
   import { delegatedArrowGlyph, glyphForSymbol, parseGlyphLine } from "../../editor/glyphLine";
   import { t } from "../../i18n";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { noteDateLabel } from "../../noteDateLabel";
   import { ensureLoaded, notesIndex } from "../../notesIndex";
   import {
@@ -240,20 +240,7 @@
 
 {#snippet modalContent()}
   {@const headerLabel = displayName ? `@${displayName}` : ""}
-  <div class="modal-title person-header">
-    <div class="person-title-group">
-      <Icon name="person" size={16} />
-      <span class="person-title" title={headerLabel}>{headerLabel}</span>
-    </div>
-    <button
-      type="button"
-      class="icon-btn modal-close-btn"
-      aria-label={$t("common.closeDialog")}
-      onclick={handleClose}
-    >
-      <Icon name="close" size={14} />
-    </button>
-  </div>
+  <PaneHeader icon="person" title={headerLabel} onClose={handleClose} />
 
   <div
     class="modal-list person-list"
@@ -307,7 +294,7 @@
 
       {#if snapshot.hasOlder}
         <div class="person-older-wrap">
-          <button type="button" class="person-show-older-btn" onclick={handleShowOlder}>
+          <button type="button" class="btn quiet person-show-older-btn" onclick={handleShowOlder}>
             {$t("personView.showOlder")}
           </button>
         </div>
@@ -337,35 +324,6 @@
 {/if}
 
 <style>
-.person-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--edge-soft);
-  background: var(--surface-raised);
-  gap: 8px;
-}
-.person-title-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-.person-title {
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
-  font-family: var(--font-ui);
-}
-.person-header :global(.modal-close-btn) {
-  margin-left: 0;
-}
 .person-list:focus {
   outline: none;
 }
@@ -486,24 +444,11 @@
 }
 .person-empty {
   padding: 5px 16px 8px;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--muted);
   font-family: var(--font-ui);
 }
 .person-older-wrap {
   padding: 8px 14px 12px;
-}
-.person-show-older-btn {
-  padding: 4px 10px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  color: var(--text);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-.person-show-older-btn:hover {
-  background: var(--surface-hover);
 }
 </style>

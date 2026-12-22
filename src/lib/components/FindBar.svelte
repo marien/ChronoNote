@@ -195,14 +195,14 @@
       />
       <button
         type="button"
-        class="find-action-btn"
+        class="btn"
         onclick={doReplace}
       >
         {$t("findBar.replace")}
       </button>
       <button
         type="button"
-        class="find-action-btn"
+        class="btn"
         onclick={doReplaceAll}
       >
         {$t("findBar.replaceAll")}

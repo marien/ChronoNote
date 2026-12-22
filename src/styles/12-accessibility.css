@@ -42,7 +42,10 @@
     --glyph-cancelled-color: GrayText;
     --glyph-followup-color: LinkText;
     --glyph-emphasis-color: CanvasText;
-    --tab-active-border: Highlight;
+    --accent: Highlight;
+    --accent-fill: Highlight;
+    --on-accent: HighlightText;
+    --edge-control: ButtonText;
   }
 
   /* Open actions and open agenda topics */
@@ -101,7 +104,7 @@
   .glyph-emphasis-line,
   .token-glyph.glyph-emphasis {
     color: CanvasText;
-    font-weight: bold;
+    font-weight: 600;
     text-decoration: underline;
     forced-color-adjust: none;
   }
@@ -128,6 +131,11 @@
   .glyph-topic {
     background: transparent;
     border: 1px solid CanvasText;
+  }
+
+  /* Its margin gives back the padding and this border, so the name keeps the width of its text. */
+  .glyph-assignee {
+    margin: 0 -4px;
   }
 
   .glyph-topic .glyph-topic-paren {
@@ -173,6 +181,7 @@
   /* Selected list rows in drawers and command palette */
   .modal-item.selected,
   .modal-item[aria-selected="true"],
+  .segmented-option.active,
   [role="option"].selected,
   [role="option"][aria-selected="true"],
   .cm-searchMatch-selected {
@@ -186,6 +195,11 @@
   [role="option"].selected *,
   [role="option"][aria-selected="true"] * {
     color: HighlightText !important;
+    forced-color-adjust: none;
+  }
+
+  .toggle-switch input:checked + .toggle-switch-track {
+    background: Highlight;
     forced-color-adjust: none;
   }
 
@@ -205,10 +219,8 @@
   [role="button"]:disabled,
   .icon-btn:disabled,
   .btn:disabled,
-  .btn-primary:disabled,
   .more-actions-item:disabled,
   .tab-context-item:disabled,
-  .telemetry-btn:disabled,
   .peek-btn:disabled {
     color: GrayText !important;
     border-color: GrayText !important;

@@ -11,11 +11,12 @@ export const de = {
   "common.allKeys": () => "Alle Tasten",
   "common.loading": () => "Wird geladen",
   "settings.modal.title": () => "Einstellungen",
-  "settings.tabs.appearance": () => "Darstellung",
+  "settings.tabs.general": () => "Allgemein",
+  "settings.minutesName.sectionLabel": () => "Protokolle",
+  "settings.moreInGuide": () => "Mehr im Handbuch",
   "settings.tabs.notesAndSync": () => "Notizen & Sync",
   "settings.tab.about": () => "Info",
   "settings.back": () => "Zurück",
-  "settings.appearance.sectionLabel": () => "Darstellung",
   "settings.appearance.theme.label": () => "Thema",
   "settings.appearance.theme.light": () => "Hell",
   "settings.appearance.theme.dark": () => "Dunkel",
@@ -26,17 +27,13 @@ export const de = {
   "settings.appearance.glyphs.label": () => "Glyphen",
   "settings.appearance.glyphs.color": () => "Farbe",
   "settings.appearance.glyphs.grayscale": () => "Graustufen",
-  "settings.appearance.glyphs.hint": () =>
-    "Farbe: rot offen, gelb weitergeleitet, grün erledigt. Graustufen unterscheidet sie nur durch die Strichstärke.",
+  "settings.appearance.glyphs.hint": () => "Graustufen unterscheidet Aktionen nur durch Strichstärke.",
   "settings.appearance.pureBlack.label": () => "Reines Schwarz (OLED)",
-  "settings.appearance.pureBlack.hint": () =>
-    "Absolute #000000-Fläche für OLED-Displays und Akku-Ersparnis. Nur im dunklen Modus aktiv.",
+  "settings.appearance.pureBlack.hint": () => "Echtes Schwarz; spart Akku auf OLED-Bildschirmen.",
   "settings.appearance.statusBar.label": () => "Statusleiste anzeigen",
-  "settings.appearance.statusBar.hint": () =>
-    "Zeile, Spalte, Wortanzahl und Aktionsstatistiken unten anzeigen",
+  "settings.appearance.statusBar.hint": () => "Aktionszähler, Position und Wortzahl.",
   "settings.appearance.tabLabels.label": () => "Datums in Tabs und Listen",
-  "settings.appearance.tabLabels.hint": () =>
-    "Wie das Datum einer Notiz auf Tabs und in Abschnittsverlauf, Aktionen, Suche und im Wochenrückblick angezeigt wird; das vollständige Datum steht immer im Tooltip.",
+  "settings.appearance.tabLabels.hint": () => "Das volle Datum steht immer im Tooltip.",
   "settings.appearance.tabLabels.iso": () => "ISO-Datum",
   "settings.appearance.tabLabels.friendly": () => "Lesbar",
   "settings.editor.sectionLabel": () => "Editor",
@@ -44,13 +41,10 @@ export const de = {
   "settings.editor.width.full": () => "Vollständig",
   "settings.editor.width.wrap": () => "Umbrechen",
   "settings.editor.width.readingColumn": () => "Lesespalte",
-  "settings.editor.width.hint": () =>
-    "Vollständig lässt jede Zeile unverändert — das Monospace-Raster bleibt für Tabellen und ausgerichtete Spalten erhalten. Umbrechen bricht lange Zeilen um, damit sie ins Fenster passen. Lesespalte begrenzt den Text zusätzlich auf eine angenehme zentrierte Breite, für einen reinen Lesemodus.",
+  "settings.editor.width.hint": () => "Vollständig hält Tabellen ausgerichtet; Lesespalte eignet sich für lange Texte.",
   "settings.editor.spellCheck.label": () => "Rechtschreibprüfung",
-  "settings.editor.spellCheck.hint": () =>
-    "Falsch geschriebene Wörter unterstreichen, geprüft mit deinen Windows-Sprachen. Rechtsklick auf ein markiertes Wort zeigt Vorschläge.",
-  "settings.editor.spellCheck.hintWeb": () =>
-    "Falsch geschriebene Wörter unterstreichen, mit den in Windows eingestellten Sprachen. Umschalt+Rechtsklick auf ein Wort zeigt Vorschläge.",
+  "settings.editor.spellCheck.hint": () => "Rechtsklick auf ein markiertes Wort zeigt Vorschläge.",
+  "settings.editor.spellCheck.hintWeb": () => "Umschalt+Rechtsklick auf ein Wort zeigt Vorschläge.",
     "settings.editor.spellLanguages.label": () => "Sprachen für die Rechtschreibprüfung",
   "settings.editor.spellLanguages.hint": () => "Ein Wort wird nur markiert, wenn keine der ausgewählten Sprachen es kennt.",
   "settings.editor.spellLanguages.missing": () => "Fehlt eine Sprache? Füge sie in Windows unter Einstellungen > Zeit und Sprache > Sprache und Region hinzu; Windows installiert dann das Wörterbuch.",
@@ -61,23 +55,20 @@ export const de = {
   "settings.calendar.sectionLabel": () => "Kalender",
   "settings.calendar.showButtonToggle": () => '„Kalender für diesen Tag synchronisieren" anzeigen',
   "settings.calendar.autoAddToggle": () => "Neue Besprechungen automatisch hinzufügen",
-  "settings.calendar.autoAddHint": () => "Neue Besprechungen erscheinen von selbst in der Notiz. Änderungen, die deinen Text verschieben oder entfernen, fragen weiterhin vorher nach.",
-  "settings.calendar.agendaHint.before": () => "Liest Termine aus einer ",
-  "settings.calendar.agendaHint.after": () =>
-    "-Datei in deinem Notizordner — aktuell gehalten von welchem Prozess auch immer du zum Synchronisieren verwendest, nicht von ChronoNote selbst. Termine werden Abschnitten anhand des Titels zugeordnet — halte die Abschnittstitel mit deinem Kalender übereinstimmend, wenn eine erneute Synchronisierung sie finden soll. Zwei Termine mit genau demselben Titel am selben Tag lassen sich nicht unterscheiden.",
+  "settings.calendar.autoAddHint": () => "Verschiebt oder entfernt deinen Text nie ohne Rückfrage.",
+  "settings.calendar.agendaHint.before": () => "Liest ",
+  "settings.calendar.agendaHint.after": () => " aus deinem Notizordner.",
   "settings.calendar.agendaMissing.before": () => "Keine ",
   "settings.calendar.agendaMissing.after": () =>
     "-Datei in diesem Notizordner gefunden — die Synchronisierungsschaltfläche bleibt ausgegraut, bis eine existiert.",
-  "settings.startup.sectionLabel": () => "Start",
   "settings.minutesName.label": () => "Dein Name in Protokollen",
-  "settings.minutesName.hint": () => "Wird als Verantwortlicher deiner eigenen Aufgaben angezeigt, wenn du eine Besprechung als Protokoll kopierst. Leer: kein Verantwortlicher.",
+  "settings.minutesName.hint": () => "Verantwortlich für deine eigenen Aktionen. Leer: niemand.",
   "settings.startup.label": () => "Beim Start",
   "settings.startup.today": () => "Heute",
   "settings.startup.smart": () => "Letzte Notiz",
-  "settings.startup.todayHint": () => "Öffnet beim ersten Start des Tages die heutige Notiz und lässt den Tab von heute geöffnet.",
-  "settings.startup.smartHint": () =>
-    "Stellt die Tabs wieder her, die Sie geöffnet hatten. Beim ersten Start des Tages wird stattdessen die heutige Notiz geöffnet, wenn sie Notizen oder Termine enthält.",
-  "settings.oneDrive.sectionLabel": () => "OneDrive-Cloud-Synchronisierung",
+  "settings.startup.todayHint": () => "Öffnet beim ersten Start des Tages die heutige Notiz.",
+  "settings.startup.smartHint": () => "Stellt die zuletzt offenen Tabs wieder her.",
+  "settings.oneDrive.sectionLabel": () => "OneDrive-Synchronisierung",
   "settings.oneDrive.safariTip.label": () => "Safari-Tipp:",
   "settings.oneDrive.safariTip.hint": () =>
     "Füge ChronoNote deinem Startbildschirm hinzu, damit Apple offline gespeicherte Notizen nicht nach 7 Tagen Inaktivität entfernt.",
@@ -92,8 +83,7 @@ export const de = {
   "settings.oneDrive.syncNow": () => "Jetzt synchronisieren",
   "settings.oneDrive.chooseFolderFirstTitle": () => "Zuerst einen OneDrive-Ordner wählen",
   "settings.oneDrive.signOut": () => "Abmelden",
-  "settings.oneDrive.signOutHint": () =>
-    "Beim Abmelden wird zurück auf Browser-Speicher gewechselt, wobei Notizen geladen werden, die dort gespeichert und noch nicht migriert sind.",
+  "settings.oneDrive.signOutHint": () => "Du kehrst zu den Notizen im Browserspeicher zurück.",
   "settings.oneDrive.removeLocalOnSignOut": () =>
     "Auch die OneDrive-Notizen aus diesem Browser entfernen. Noch nicht synchronisierte Änderungen gehen verloren. Deine Notizen auf OneDrive werden nicht berührt.",
   "settings.oneDrive.noFolderYetHint": () =>
@@ -121,16 +111,13 @@ export const de = {
   "settings.oneDrive.saving": () => "Wird gespeichert…",
   "settings.oneDrive.savedHint": () => "Gespeichert — melde dich ab und wieder an, damit dies wirksam wird.",
   "settings.notesLocation.sectionLabel": () => "Notizspeicherort",
-  "settings.notesLocation.hint": () =>
-    "Dies zu ändern wechselt deinen gesamten Arbeitsbereich — offene Tabs schließen, und alles wird aus dem neuen Ordner neu geladen. Vorhandene Dateien werden nicht verschoben.",
+  "settings.notesLocation.hint": () => "Offene Tabs schließen; vorhandene Dateien bleiben am Ort.",
   "settings.data.sectionLabel": () => "Daten",
   "settings.data.export": () => "Alle Notizen exportieren…",
   "settings.data.exporting": () => "Wird exportiert…",
   "settings.data.import": () => "Notizen aus einer Datei importieren…",
-  "settings.data.webHint": () =>
-    "Deine Notizen existieren nur in diesem Browser — das Löschen von Website-Daten, ein privates Fenster oder Safaris Speicherbegrenzungen können sie verlieren. Erstelle gelegentlich ein Backup oder installiere die Desktop-App für Notizen, die auf deiner Festplatte liegen.",
-  "settings.data.desktopHint": () =>
-    "Import liest eine ChronoNote-Exportdatei (aus der Web-App oder einer anderen Installation) und schreibt ihre Notizen hier hinein.",
+  "settings.data.webHint": () => "Browserdaten löschen entfernt die Notizen: exportiere eine Sicherung.",
+  "settings.data.desktopHint": () => "Importieren fügt die Notizen einer ChronoNote-Exportdatei hinzu.",
   "settings.data.couldntReadFile": () => "Diese Datei konnte nicht gelesen werden.",
   "settings.data.noteCountInFile": ({ count }) => (count === 1 ? "1 Notiz in dieser Datei." : `${count} Notizen in dieser Datei.`),
   "settings.data.importMode.merge": () => "Zusammenführen (Duplikate überspringen)",
@@ -218,21 +205,18 @@ export const de = {
     "Vorkommen eines Abschnitts",
   "occurrence.settings.hint.label": () =>
     "Vorkommen-Hinweis nach Abschnittstiteln anzeigen",
-  "occurrence.settings.hint.hint": () =>
-    "Standardmäßig aus. Zeigt < (2/5) > hinter dem Titel eines Abschnitts, wenn andere Notizen denselben Abschnitt haben; mit den Pfeilen springen Sie dorthin. Alt+Links / Alt+Rechts funktionieren in einem Abschnitt immer, mit oder ohne Hinweis.",
+  "occurrence.settings.hint.hint": () => "< (2/5) >, wenn andere Notizen denselben Abschnitt haben.",
   "toast.boot.failedToSave.occurrenceHint": () => "Speichern der Vorkommen-Einstellung fehlgeschlagen",
   "phoneCompanion.settings.title": () => "Telefon-Begleiter",
   "phoneCompanion.settings.toggle.label": () => "Besprechungsindex für die Telefon-App führen",
-  "phoneCompanion.settings.toggle.hint.before": () => "Schreibt Dateien in ",
-  "phoneCompanion.settings.toggle.hint.after": () => " in den Notizordner: die Besprechungen der letzten und nächsten zwei Wochen, damit eine Telefon-App sie über OneDrive durchsuchen kann. Nur auf einem Computer einschalten.",
+  "phoneCompanion.settings.toggle.hint.before": () => "Nutzt ",
+  "phoneCompanion.settings.toggle.hint.after": () => ". Nur auf einem Computer.",
   "toast.boot.failedToSave.phoneCompanion": () => "Einstellung für den Telefon-Begleiter konnte nicht gespeichert werden",
   "peek.settings.callShortcut.label": () =>
     "Tastenkürzel: Notizen zur laufenden Besprechung (funktioniert in jeder App)",
   "commandPalette.peekCall": () =>
     "Peek: Notizen zur laufenden Besprechung",
   "call.adhocTitle": ({ time }) => `'Anruf ${time}`,
-  "peek.settings.title": () =>
-    "Peek (kompakte Notizen im Gespräch)",
   "occurrence.peek": () =>
     "Peek auf diesen Abschnitt",
   "peek.settings.fitSection.label": () =>
@@ -255,8 +239,7 @@ export const de = {
     "Bei Hover",
   "peek.settings.header.never": () =>
     "Ausgeblendet",
-  "peek.settings.hint": () =>
-    "Peek verkleinert das Fenster auf den Abschnitt, in dem dein Cursor steht. Alt+Links / Alt+Rechts wechseln zum vorherigen / nächsten Vorkommen; Änderungen sind normale Änderungen. Das Tastenkürzel erneut drücken, um zurückzukehren.",
+  "peek.settings.hint": () => "Peek verkleinert das Fenster auf den Abschnitt mit dem Cursor.",
   "shortcuts.stepOccurrence.label": () =>
     "Voriges / nächstes Vorkommen dieses Abschnitts",
   "shortcuts.clickGlyph.label": () =>
@@ -419,9 +402,9 @@ export const de = {
   "commandPalette.toggleStatusBar": () => "Statusleiste umschalten",
   "commandPalette.line.closeOpenAction": () => "Offene Aktion in aktueller Zeile schließen",
   "commandPalette.line.reopenDoneAction": () => "Erledigte Aktion in aktueller Zeile wieder öffnen",
-  "commandPalette.line.setOpen": () => "Zeile/Auswahl auf Offen setzen",
-  "commandPalette.line.setDone": () => "Zeile/Auswahl auf Erledigt setzen",
-  "commandPalette.line.setDeferred": () => "Zeile/Auswahl auf Verschoben setzen",
+  "commandPalette.line.setOpen": () => "Zeile/Auswahl auf 'offen' setzen",
+  "commandPalette.line.setDone": () => "Zeile/Auswahl auf 'erledigt' setzen",
+  "commandPalette.line.setDeferred": () => "Zeile/Auswahl auf 'verschoben' setzen",
   "commandPalette.line.setWontDo": () => "Zeile/Auswahl auf 'entfällt' setzen",
   "commandPalette.line.setTopicToDiscuss": () => "Zeile/Auswahl auf 'zu besprechen' setzen",
   "commandPalette.line.setTopicDiscussed": () => "Zeile/Auswahl auf 'besprochen' setzen",
@@ -522,7 +505,7 @@ export const de = {
     "Offene Aktionen, die in den nächsten 7 Tagen fällig oder überfällig sind, in allen Notizen. Klicken, um sie anzuzeigen",
   "statusBar.dueMore": ({ count }) => `+${count} weitere`,
   "statusBar.jumpNextActionTooltip": ({ combo }) => `Zur nächsten offenen Aktion springen (${combo})`,
-  "statusBar.allActionsTooltip": () => "Aktionsleiste öffnen (alle Aktionen)",
+  "statusBar.allActionsTooltip": () => "Alle Aktionen anzeigen",
   "statusBar.whatsNew": () => "Was ist neu",
   "statusBar.aboutTitleWithCombo": ({ combo }) => `Über ChronoNote (${combo})`,
   "statusBar.shortcutsTitle": ({ combo }) => `Tastenkürzel & Symbole (${combo})`,
@@ -649,14 +632,14 @@ export const de = {
   "conflictModal.saveMineAsCopy": () => "Als Kopie speichern",
   "conflictModal.keepMyVersion": () => "Meine Version behalten",
 
-  "unsavedScratchpads.ariaLabel": () => "Nicht gespeicherter Notizblock-Inhalt",
-  "unsavedScratchpads.title": () => "Nicht gespeicherter Notizblock-Inhalt",
+  "unsavedScratchpads.ariaLabel": () => "Nicht gespeicherte Notizblöcke",
+  "unsavedScratchpads.title": () => "Nicht gespeicherte Notizblöcke",
   "unsavedScratchpads.leadClose": () =>
     "Beim Beenden von ChronoNote gehen diese Notizblöcke verloren — sie wurden nie zu einer Notiz befördert und nicht auf der Festplatte gespeichert:",
   "unsavedScratchpads.leadSwitch": () =>
     "Der Wechsel des Notizordners schließt alle offenen Tabs. Diese Notizblöcke enthalten Inhalte, die nie zu einer Notiz befördert wurden, und gehen dauerhaft verloren:",
-  "unsavedScratchpads.confirmDiscardQuit": () => "Verwerfen & Beenden",
-  "unsavedScratchpads.confirmDiscardSwitch": () => "Verwerfen & Wechseln",
+  "unsavedScratchpads.confirmDiscardQuit": () => "Verwerfen und beenden",
+  "unsavedScratchpads.confirmDiscardSwitch": () => "Verwerfen und wechseln",
 
   "unsavedNotes.title": () => "Noch nicht gespeichert",
   "unsavedNotes.lead": () => "ChronoNote konnte den neuesten Text nicht speichern von:",
@@ -718,8 +701,8 @@ export const de = {
   "findBar.closeFind": () => "Suche schließen",
   "findBar.closeTitle": () => "Schließen (Esc)",
 
-  "calendarSyncReview.ariaLabel": () => "Sync-Überprüfung",
-  "calendarSyncReview.title": () => "Sync-Überprüfung",
+  "calendarSyncReview.ariaLabel": () => "Kalenderänderungen",
+  "calendarSyncReview.title": () => "Kalenderänderungen",
   "calendarSyncReview.newMeetings": () => "Neue Termine",
   "calendarSyncReview.reordered": () => "Verschoben",
   "calendarSyncReview.reorderedItem": ({ title }) => `${title} — heute früher/später verschoben`,
@@ -746,7 +729,7 @@ export const de = {
   "syncConflicts.noConflicts": () => "Keine Synchronisierungskonflikte.",
 
   "syncHealth.ariaLabel": () => "Cloud-Synchronisierungsstatus und Telemetrie",
-  "syncHealth.title": () => "OneDrive-Cloud-Synchronisierung",
+  "syncHealth.title": () => "OneDrive-Synchronisierung",
   "syncHealth.status.signInExpired": () => "Anmeldung abgelaufen",
   "syncHealth.status.syncingChanges": () => "Änderungen werden synchronisiert…",
   "syncHealth.status.offlineCached": () => "Offline (zwischengespeichert)",
@@ -1199,7 +1182,7 @@ export const de = {
   "restoreBackup.hint": () => "Der jetzige Text einer Notiz bleibt als frühere Version erhalten.",
   "restoreBackup.restore": ({ count }) => (count === 1 ? "1 Notiz wiederherstellen" : `${count} Notizen wiederherstellen`),
   "toast.backup.done": () => "Sicherung erstellt und geprüft",
-  "toast.backup.failed": () => "Die Sicherung ist nicht vollständig. Siehe Einstellungen, Notizen & Synchronisierung.",
+  "toast.backup.failed": () => "Die Sicherung ist nicht vollständig. Siehe Einstellungen, Notizen & Sync.",
   "toast.backup.restored": ({ count }) => (count === 1 ? "1 Notiz wiederhergestellt" : `${count} Notizen wiederhergestellt`),
   "toast.backup.restoreFailed": ({ count }) =>
     count === 1 ? "1 Notiz konnte nicht wiederhergestellt werden" : `${count} Notizen konnten nicht wiederhergestellt werden`,

@@ -4,7 +4,7 @@
   import { droppedConflicts } from "../../controller";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusTrap } from "../../actions/focusTrap";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { diffLines } from "../../lineDiff";
   import type { DroppedResolution } from "../../exportImport";
   import { t } from "../../i18n";
@@ -36,18 +36,7 @@
 
 <div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
   <div class="modal-card modal-md" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("droppedNotes.ariaLabel")}>
-    <div class="modal-input-wrap modal-title">
-      <Icon name="import" size={15} />
-      <span>{$t("droppedNotes.ariaLabel")}</span>
-      <button
-        type="button"
-        class="icon-btn modal-close-btn"
-        aria-label={$t("common.closeDialog")}
-        onclick={controller.closeAllModals}
-      >
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="import" title={$t("droppedNotes.ariaLabel")} onClose={controller.closeAllModals} />
 
     {#if current}
       <div class="settings-hint" style="padding: 12px 12px 8px; margin: 0;">
@@ -55,10 +44,10 @@
       </div>
 
       {#if $droppedConflicts.length > 1}
-        <div class="settings-toggle-row" style="padding: 0 12px 8px; gap: 6px; flex-wrap: wrap;">
+        <div class="segmented conflict-picker">
           {#each $droppedConflicts as c (c.name)}
             <button
-              class="icon-btn"
+              class="segmented-option"
               class:active={c.name === current.name}
               onclick={() => (selectedName = c.name)}>{label(c.name)}</button
             >
@@ -66,14 +55,14 @@
         </div>
       {/if}
 
-      <div class="conflict-view-tabs">
-        <button type="button" class="conflict-view-btn" class:active={viewMode === "both"} onclick={() => (viewMode = "both")}>
+      <div class="segmented conflict-view-tabs">
+        <button type="button" class="segmented-option conflict-view-btn" class:active={viewMode === "both"} onclick={() => (viewMode = "both")}>
           {$t("droppedNotes.tab.sideBySide")}
         </button>
-        <button type="button" class="conflict-view-btn" class:active={viewMode === "mine"} onclick={() => (viewMode = "mine")}>
+        <button type="button" class="segmented-option conflict-view-btn" class:active={viewMode === "mine"} onclick={() => (viewMode = "mine")}>
           {$t("droppedNotes.tab.yourNote")}
         </button>
-        <button type="button" class="conflict-view-btn" class:active={viewMode === "theirs"} onclick={() => (viewMode = "theirs")}>
+        <button type="button" class="segmented-option conflict-view-btn" class:active={viewMode === "theirs"} onclick={() => (viewMode = "theirs")}>
           {$t("droppedNotes.tab.droppedFile")}
         </button>
       </div>
@@ -93,9 +82,9 @@
       {/if}
 
       <div class="conflict-actions">
-        <button class="icon-btn btn-primary" disabled={busy} onclick={() => choose("keep")}>{$t("droppedNotes.keepMyNote")}</button>
-        <button class="icon-btn" disabled={busy} onclick={() => choose("replace")}>{$t("droppedNotes.useDroppedFile")}</button>
-        <button class="icon-btn" disabled={busy} onclick={() => choose("both")}>{$t("droppedNotes.keepBoth")}</button>
+        <button class="btn main" disabled={busy} onclick={() => choose("keep")}>{$t("droppedNotes.keepMyNote")}</button>
+        <button class="btn" disabled={busy} onclick={() => choose("replace")}>{$t("droppedNotes.useDroppedFile")}</button>
+        <button class="btn" disabled={busy} onclick={() => choose("both")}>{$t("droppedNotes.keepBoth")}</button>
       </div>
       <div class="settings-hint" style="padding: 0 12px 12px; margin: 0;">
         {$t("droppedNotes.keepBothHint", { keepBothLabel: $t("droppedNotes.keepBoth") })}
@@ -105,7 +94,7 @@
     {/if}
 
     <div class="modal-footer" style="padding: 8px 12px; display: flex; justify-content: flex-end;">
-      <button class="icon-btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+      <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
     </div>
   </div>
 </div>

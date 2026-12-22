@@ -195,13 +195,13 @@
 
   <div class="telemetry-actions">
     {#if $oneDriveSignInExpired}
-      <button type="button" class="telemetry-btn telemetry-sync-btn" onclick={() => controller.signInAgain()}>
+      <button type="button" class="btn" onclick={() => controller.signInAgain()}>
         {$t("statusBar.oneDrive.signInAgain")}
       </button>
     {/if}
     <button
       type="button"
-      class="telemetry-btn telemetry-sync-btn"
+      class="btn"
       disabled={isSyncing || $oneDriveSignInExpired}
       onclick={handleSyncNow}
     >
@@ -213,7 +213,7 @@
     </button>
     <button
       type="button"
-      class="telemetry-btn"
+      class="btn"
       onclick={handleOpenSettings}
     >
       {$t("syncHealth.openSettingsButton")}

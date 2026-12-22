@@ -16,7 +16,7 @@ async function openSettings(page: Page) {
   await expect(settings(page)).toBeVisible();
 }
 
-async function openSettingsTab(page: Page, label: "Appearance" | "Notes & Sync" | "About") {
+async function openSettingsTab(page: Page, label: "General" | "Editor" | "Peek" | "Notes & sync" | "About") {
   await settings(page).getByRole("tab", { name: label, exact: true }).click();
 }
 
@@ -47,9 +47,9 @@ test.describe("recently deleted notes trash", () => {
     await expect(tab(page, "2026-10-10.txt")).not.toBeVisible();
     await expect.poll(() => mockNote(page, "2026-10-10.txt")).toBeNull();
 
-    // Settings -> Notes & Sync -> Recently deleted -> Show
+    // Settings -> Notes & sync -> Recently deleted -> Show
     await openSettings(page);
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
     await settings(page).getByRole("button", { name: "Show" }).click();
 
     // Lists it with preview
@@ -98,9 +98,9 @@ test.describe("recently deleted notes trash", () => {
     await expect(tab(page, "2026-10-10.txt")).not.toBeVisible();
     await expect.poll(() => mockNote(page, "2026-10-10.txt")).toBeNull();
 
-    // Settings -> Notes & Sync -> Recently deleted -> Show
+    // Settings -> Notes & sync -> Recently deleted -> Show
     await openSettings(page);
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
     await settings(page).getByRole("button", { name: "Show" }).click();
 
     // Lists it with old text as preview (copied from last kept version)
@@ -149,9 +149,9 @@ test.describe("recently deleted notes trash", () => {
       window.__CHRONO_MOCK__!.setNote("2026-10-10.txt", "New existing content\n");
     });
 
-    // Settings -> Notes & Sync -> Show trash
+    // Settings -> Notes & sync -> Show trash
     await openSettings(page);
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
     await settings(page).getByRole("button", { name: "Show" }).click();
 
     // Click Restore

@@ -6,6 +6,7 @@
   import { sheetSwipe } from "../../actions/sheetSwipe";
   import {
     backendKind,
+    isMobile,
     oneDriveAccount,
     oneDriveFolder,
     oneDriveFolderPickerOpen,
@@ -13,11 +14,14 @@
   } from "../../controller";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import AboutPanel from "../AboutPanel.svelte";
   import { t } from "../../i18n";
   import OneDriveFolderPickerModal from "./OneDriveFolderPickerModal.svelte";
-  import AppearancePanel from "./settings/AppearancePanel.svelte";
+  import EditorPanel from "./settings/EditorPanel.svelte";
+  import GeneralPanel from "./settings/GeneralPanel.svelte";
   import NotesSyncPanel from "./settings/NotesSyncPanel.svelte";
+  import PeekPanel from "./settings/PeekPanel.svelte";
 
   interface Props {
     page?: boolean;
@@ -33,9 +37,11 @@
     }
   });
 
-  // Three tabs group settings: Appearance/Editor, Notes & Sync, and About.
+  // S1. "Notes & sync" keeps its old value `calendar`: other parts of the app open Settings on it by that name.
   const settingsTabs = $derived([
-    { value: "appearance", label: $t("settings.tabs.appearance") },
+    { value: "general", label: $t("settings.tabs.general") },
+    { value: "editor", label: $t("settings.editor.sectionLabel") },
+    ...($backendKind === "desktop" ? [{ value: "peek", label: $t("moreActions.peek") }] : []),
     { value: "calendar", label: $t("settings.tabs.notesAndSync") },
     { value: "about", label: $t("settings.tab.about") },
   ]);
@@ -67,7 +73,7 @@
   const initialSettingsTab = get(settingsInitialTab);
   const openedOnNotesFolder = initialSettingsTab !== null;
   let focusNotesFolderOnOpen = $state(initialSettingsTab === "calendar");
-  let activeSettingsTab: string = $state(initialSettingsTab ?? "appearance");
+  let activeSettingsTab: string = $state(initialSettingsTab ?? "general");
   let suppressTabFocusRing = $state(false);
   settingsInitialTab.set(null);
 
@@ -125,8 +131,12 @@
 {/snippet}
 
 {#snippet tabContent()}
-      {#if activeSettingsTab === "appearance"}
-        <AppearancePanel />
+      {#if activeSettingsTab === "general"}
+        <GeneralPanel />
+      {:else if activeSettingsTab === "editor"}
+        <EditorPanel />
+      {:else if activeSettingsTab === "peek"}
+        <PeekPanel />
       {:else if activeSettingsTab === "calendar"}
         <NotesSyncPanel
           openedOnNotesFolder={focusNotesFolderOnOpen}
@@ -165,25 +175,16 @@
       use:sheetSwipe
       aria-label={$t("settings.modal.title")}
     >
-      <div class="modal-input-wrap modal-title">
-        <Icon name="settings" size={15} />
-        <span>{$t("settings.modal.title")}</span>
-        <button
-          type="button"
-          class="icon-btn modal-close-btn"
-          aria-label={$t("common.closeDialog")}
-          onclick={controller.closeAllModals}
-        >
-          <Icon name="close" size={14} />
-        </button>
-      </div>
+      <PaneHeader icon="settings" title={$t("settings.modal.title")} onClose={controller.closeAllModals} />
       {@render tabsStrip()}
       <div class="settings-section" role="tabpanel">
         {@render tabContent()}
       </div>
-      <div class="modal-footer s-footer">
-        <button class="settings-btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
-      </div>
+      {#if !$isMobile}
+        <div class="modal-footer s-footer">
+          <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+        </div>
+      {/if}
     </div>
   </div>
 {/if}
@@ -221,7 +222,7 @@
   margin-bottom: -1px;
   padding: 7px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--muted);
   cursor: pointer;
   white-space: nowrap;
@@ -234,12 +235,12 @@
 .settings-tab[aria-selected="true"] {
   color: var(--text);
   font-weight: 600;
-  border-bottom-color: var(--tab-active-border);
+  border-bottom-color: var(--accent);
 }
 
 .settings-tab:focus-visible {
   color: var(--status-fg);
-  border-bottom-color: var(--tab-active-border);
+  border-bottom-color: var(--accent);
 }
 
 .settings-tab.suppress-focus-ring:focus-visible {
@@ -254,8 +255,8 @@
      widths: a long translation ("Notities & sync") must never overflow its tab. */
   .settings-tab {
     flex: 1 1 auto;
-    padding: 7px 6px;
-    font-size: 11.5px;
+    padding: 7px 10px;
+    min-height: 48px;
     text-align: center;
   }
 }
@@ -269,62 +270,6 @@
 .settings-section :global(.s-group) {
   display: flex;
   flex-direction: column;
-}
-
-/* Buttons in Settings read as buttons: bordered, the primary one filled. */
-
-.settings-btn,
-.settings-section :global(.settings-btn) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: 1px solid var(--edge-strong);
-  border-radius: var(--radius-control);
-  color: var(--text);
-  padding: 5px 12px;
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.settings-btn:hover,
-.settings-section :global(.settings-btn:hover) {
-  background: var(--surface-raised);
-}
-
-.settings-section :global(.settings-btn.primary) {
-  background: var(--text);
-  color: var(--bg);
-  border-color: transparent;
-}
-
-.settings-section :global(.settings-btn.primary:hover) {
-  background: var(--text);
-  opacity: 0.85;
-}
-
-.settings-section :global(.settings-btn.quiet) {
-  border-color: var(--edge-soft);
-}
-
-.settings-section :global(.settings-btn.quiet:hover) {
-  background: var(--surface-raised);
-  border-color: var(--edge-strong);
-}
-
-.settings-section :global(.settings-btn:disabled) {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.settings-section :global(.settings-btn:disabled:hover) {
-  background: transparent;
-}
-
-.settings-section :global(.settings-btn.primary:disabled:hover) {
-  background: var(--text);
-  opacity: 0.4;
 }
 
 .settings-section :global(.s-note) {

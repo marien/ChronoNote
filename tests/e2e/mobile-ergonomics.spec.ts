@@ -63,7 +63,7 @@ test.describe("mobile ergonomics & modal reflow (Area 5.4, 5.5, 6)", () => {
     await expect(mobileTabs).toBeVisible();
 
     const shortcutsTabBtn = mobileTabs.locator("button", { hasText: "Shortcuts" });
-    const glyphsTabBtn = mobileTabs.locator("button", { hasText: "Glyphs & Symbols" });
+    const glyphsTabBtn = mobileTabs.locator("button", { hasText: "Symbols" });
 
     // Initial state: Shortcuts tab active
     await expect(shortcutsTabBtn).toHaveClass(/\bactive\b/);
@@ -73,7 +73,7 @@ test.describe("mobile ergonomics & modal reflow (Area 5.4, 5.5, 6)", () => {
     await expect(shortcutsCol).toBeVisible();
     await expect(glyphsCol).toBeHidden();
 
-    // Switch to Glyphs & Symbols
+    // Switch to Symbols
     await glyphsTabBtn.click();
     await expect(glyphsTabBtn).toHaveClass(/\bactive\b/);
     await expect(shortcutsTabBtn).not.toHaveClass(/\bactive\b/);
@@ -173,7 +173,7 @@ test.describe("narrow reflow: sync conflicts and calendar review (Area 5.4)", ()
     await expect(local).toBeVisible();
     await expect(remote).toBeVisible();
 
-    await dialog.locator(".conflict-view-btn", { hasText: "This Device" }).click();
+    await dialog.locator(".conflict-view-btn", { hasText: "This device" }).click();
     await expect(local).toBeVisible();
     await expect(remote).toBeHidden();
 
@@ -200,7 +200,7 @@ test.describe("narrow reflow: sync conflicts and calendar review (Area 5.4)", ()
     // On a phone-width top bar the button is folded into More actions; the shortcut is the direct route.
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Shift+C");
-    const dialog = page.getByRole("dialog", { name: "Sync review" });
+    const dialog = page.getByRole("dialog", { name: "Calendar changes" });
     await expect(dialog).toBeVisible();
 
     const removal = dialog.locator(".sync-review-removal").first();

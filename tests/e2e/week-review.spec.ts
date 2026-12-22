@@ -8,6 +8,7 @@ import {
   todayFilename,
   cursorLine,
   datePicker,
+  openViaShortcut,
 } from "./helpers";
 
 const reviewCard = (page: Page) => modalCard(page, MODAL_LABELS.weekReview);
@@ -53,17 +54,17 @@ test.describe("Week review (feature review A3 / §432)", () => {
     await page.keyboard.press("ControlOrMeta+Shift+K");
     const card = reviewCard(page);
     await expect(card).toBeVisible();
-    await expect(card.locator(".week-title")).toContainText("Week 36");
+    await expect(card.locator(".pane-header-title")).toContainText("Week 36");
     await expect(card).toContainText("prepare quarterly review");
     await expect(card).not.toContainText("discuss roadmap"); // actions only (#184)
 
     // 2. Left changes week to 35
     await page.keyboard.press("ArrowLeft");
-    await expect(card.locator(".week-title")).toContainText("Week 35");
+    await expect(card.locator(".pane-header-title")).toContainText("Week 35");
 
     // 3. Right changes week back to 36
     await page.keyboard.press("ArrowRight");
-    await expect(card.locator(".week-title")).toContainText("Week 36");
+    await expect(card.locator(".pane-header-title")).toContainText("Week 36");
   });
 
   test("Enter jumps to line in note and closes dialog", async ({ page }) => {
@@ -161,7 +162,7 @@ test.describe("Week review (feature review A3 / §432)", () => {
     // Date picker closes and Week Review opens on Week 37
     const card = reviewCard(page);
     await expect(card).toBeVisible();
-    await expect(card.locator(".week-title")).toContainText("Week 37");
+    await expect(card.locator(".pane-header-title")).toContainText("Week 37");
     await expect(card).toContainText("kick off sprint");
   });
 
@@ -186,5 +187,27 @@ test.describe("Week review (feature review A3 / §432)", () => {
     await page.keyboard.press("Enter");
     await expect(pane).toBeVisible();
     expect(await currentModal(page)).toBe("weekReview");
+  });
+
+  test("a narrow pane beside the note keeps the week readable: short title, then the tools at the bottom", async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 800 });
+    await seedApp(page, { seed: "busy-week" });
+    const pane = await openViaShortcut(page, "ControlOrMeta+Shift+K", "weekReview");
+    const title = pane.locator(".pane-header-title");
+    const setWidth = (w: number) => pane.evaluate((el, px) => ((el as HTMLElement).style.width = `${px}px`), w);
+    for (const { width, text, footer } of [
+      { width: 440, text: /^Week 36/, footer: 0 },
+      { width: 380, text: /^Wk 36/, footer: 0 },
+      { width: 335, text: /^Wk 36/, footer: 0 },
+      { width: 300, text: /^Wk 36/, footer: 1 },
+    ]) {
+      await setWidth(width);
+      await expect(title).toHaveText(text);
+      await expect(pane.locator(".week-review-footer")).toHaveCount(footer);
+      // At most a few letters of the date range fall away, never the week.
+      await expect
+        .poll(() => title.evaluate((el) => el.clientWidth / el.scrollWidth), { message: `${width}px` })
+        .toBeGreaterThan(0.85);
+    }
   });
 });

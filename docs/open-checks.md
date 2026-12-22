@@ -8,11 +8,20 @@ then gets a line in its CHANGELOG section) or found broken (it then becomes a fi
 
 | Since | What to check | Where / how | Section |
 |---|---|---|---|
+| 2026-12-22 | **K2**: blue for what is chosen, red only for open actions: does it feel right in daily use, dark and light? | a build with §556, desktop and phone | §556 |
+| 2026-12-22 | **T1**: the note is in Cascadia Code, lines about 7 % wider: pleasant to read, and tables still line up | a build with §556, desktop | §556 |
+| 2026-12-22 | **S3**: section titles in the note are semibold, and nothing jumps while typing one | a build with §556, desktop | §556 |
+| 2026-12-22 | **C2**: the action comes first and Cancel last in every dialog (Rename everywhere, Calendar changes, Earlier versions, closing with open actions): no wrong clicks out of habit? | a build with §557, desktop | §557 |
+| 2026-12-22 | **S1**: you find each setting in the five tabs, and the Actions pane is fine with a title and one row less | a build with §558, desktop | §558 |
+| 2026-12-22 | On the phone: everything is easy to tap, the calendar and due-date sheets fit, More says "Symbols" | the web app after the release with §559 | §559 |
+| 2026-12-22 | **L1**: the blue icon on the taskbar, in the title bar, the Start menu and on the phone (Windows can show the old one until the shortcut is pinned again) | a build with §561; phone after the stable | §561 |
+| 2026-12-22 | New and shortened strings of §557-§559 in German, French, Polish, Spanish and Italian need a native speaker's look | `src/lib/i18n/locales/` | none (only the translations wait) |
+| 2026-12-22 | The blue main button on the website | chrononote.mariendegelder.nl, after the stable | §560 |
 | 2026-12-22 | About offers "Go back to version …"; Go back… and Go back now close ChronoNote and it reopens as that version, with the notes and settings as they were; then update again | after updating to a build with §555, desktop | §555 |
 | 2026-12-22 | New strings of §555 in German, French, Polish, Spanish and Italian need a native speaker's look | `src/lib/i18n/locales/` | none (only the translations wait) |
 | 2026-12-22 | Put a file `2026-12-01-LAPTOP.txt` (an existing day, some other text) in the notes folder: the status bar shows a conflict copy, the window compares it with the note, Move to trash removes it | a build with §554, desktop | §554 |
 | 2026-12-22 | New string of §554 ("… changed again meanwhile", and the lead of the conflict copies window) in German, French, Polish, Spanish and Italian needs a native speaker's look | `src/lib/i18n/locales/` | none (only the translations wait) |
-| 2026-12-22 | A minute after the start: Settings → Notes & Sync → Backup says today, your number of notes and "checked"; choose a second folder, the `.zip` is in it and opens in Explorer | a build with §551, desktop | §551 |
+| 2026-12-22 | A minute after the start: Settings → Notes & sync → Backup says today, your number of notes and "checked"; choose a second folder, the `.zip` is in it and opens in Explorer | a build with §551, desktop | §551 |
 | 2026-12-22 | Restore: delete a note's file in Explorer, open Restore…, the note is there as Missing and ticked, Restore brings it back | a build with §551, desktop | §551 |
 | 2026-12-22 | About → Health shows green lines with your own figures; the status bar shows nothing extra, or "N conflict copies" when `.chrononote-conflicts` has files; Show, Put over and Move to trash do what they say | a build with §552, desktop and web app | §552 |
 | 2026-12-22 | New strings of §551-§552 in German, French, Polish, Spanish and Italian need a native speaker's look | `src/lib/i18n/locales/` | none (only the translations wait) |

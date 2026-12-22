@@ -17,7 +17,7 @@ test.describe("OneDrive first connect (mobile)", () => {
       "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36",
   });
 
-  const picker = (page: Page) => page.getByRole("dialog", { name: "Select OneDrive Folder" });
+  const picker = (page: Page) => page.getByRole("dialog", { name: "Select OneDrive folder" });
   const settings = (page: Page) => page.getByRole("dialog", { name: /Settings/ });
 
   test("with no folder chosen: no fake path, the picker opens by itself, Sync is unavailable", async ({ page }) => {
@@ -61,7 +61,7 @@ test.describe("OneDrive first connect (mobile)", () => {
 
     await page.locator("#stat-cloud").click();
     if (await page.locator("#telemetry-popover").isVisible()) {
-      await page.locator("#telemetry-popover").getByRole("button", { name: "Open Settings" }).click();
+      await page.locator("#telemetry-popover").getByRole("button", { name: "Open settings" }).click();
     }
     const dialog = settings(page);
     const sync = dialog.getByRole("button", { name: /Sync now/ });

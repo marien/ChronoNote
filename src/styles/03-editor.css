@@ -46,9 +46,9 @@
   transform: rotate(90deg);
 }
 .find-opt-btn {
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: 400;
 }
 /* §401: the option symbols ("Aa", "ab|") are drawn here, not as text, so the button's name is its only text. */
 .find-opt-glyph::before {
@@ -56,27 +56,14 @@
 }
 .find-opt-btn[aria-pressed="true"],
 .find-opt-btn.active {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
-.find-action-btn {
-  background: var(--surface-raised);
-  border: 1px solid var(--edge-soft);
-  border-radius: var(--radius-control);
-  padding: 2px 8px;
-  font-family: inherit;
-  font-size: 12px;
-  color: var(--text);
-  cursor: pointer;
-  white-space: nowrap;
+/* The find bar is a strip over the note: its buttons keep to the row's height. */
+.find-row > .btn {
   height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.find-action-btn:hover {
-  background: var(--surface-hover, var(--surface-active));
-  color: var(--text);
+  padding: 0 8px;
+  font-size: var(--type-caption);
 }
 .find-input {
   width: 180px;
@@ -85,12 +72,12 @@
   border-radius: var(--radius-control);
   padding: 4px 7px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--text);
   outline: none;
 }
 .find-input:focus-visible {
-  border-color: var(--tab-active-border);
+  border-color: var(--accent);
 }
 .find-count {
   min-width: 62px;
@@ -104,8 +91,7 @@
   border: none;
   color: var(--muted);
   cursor: pointer;
-  font-family: inherit;
-  font-size: 13px;
+  font-size: var(--type-list);
   width: 22px;
   height: 22px;
   border-radius: var(--radius-control);
@@ -125,8 +111,8 @@
   border-radius: 2px;
 }
 .cm-searchMatch-selected {
-  background: var(--selected-bg);
-  color: var(--selected-fg);
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 .editor-host {
   height: 100%;
@@ -145,8 +131,16 @@
   scrollbar-gutter: stable;
   padding: 16px 20px !important;
 }
+/* T1: CodeMirror gives the scroller `monospace`, inside the editor that carries our font. */
+.cm-editor .cm-scroller {
+  font-family: var(--font);
+}
 .cm-line {
   line-height: var(--editor-line-height, 1.6);
+}
+/* S3: a title above `===`. Every font in `--font` is monospace, so semibold is exactly as wide. */
+.cm-line.cm-section-title {
+  font-weight: 600;
 }
 
 /* §258: Word-wrap hanging indent for continuation lines, keeping them aligned
@@ -730,7 +724,7 @@ body.peek-mode .cm-overview-ruler {
   font-weight: 600;
 }
 .glyph-emphasis-line {
-  font-weight: bold;
+  font-weight: 600;
   color: var(--glyph-emphasis-color);
 }
 /* #36 / v0.12 (2.2): a `(topic)` tag on an action line, drawn as an upright rounded pill.
@@ -748,7 +742,7 @@ body.peek-mode .cm-overview-ruler {
   background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text);
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
   transition: border-color var(--motion-normal) ease, background-color var(--motion-normal) ease;
 }
 .glyph-topic .glyph-topic-paren {
@@ -831,7 +825,7 @@ body.peek-mode .cm-overview-ruler {
 }
 
 [data-color-mode="grayscale"] .cm-due.cm-due-overdue {
-  font-weight: bold;
+  font-weight: 600;
 }
 
 [data-color-mode="grayscale"] .cm-due.cm-due-overdue .cm-due-flag {
@@ -1018,7 +1012,7 @@ body.peek-mode .cm-overview-ruler {
   box-shadow: var(--shadow-flyout);
   padding: 4px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--text);
   box-sizing: border-box;
 }
@@ -1071,7 +1065,7 @@ body.peek-mode .cm-overview-ruler {
   border-radius: var(--radius-control);
   color: inherit;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--type-list);
   text-align: left;
   cursor: pointer;
   padding: 0 8px;
@@ -1112,7 +1106,7 @@ body.peek-mode .cm-overview-ruler {
 
 .editor-context-key {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
   white-space: nowrap;
   margin-left: auto;
   padding-left: 8px;
@@ -1167,8 +1161,9 @@ body.peek-mode .cm-overview-ruler {
 }
 
 .cn-suggest-row[aria-selected="true"] {
-  background: var(--selected-bg);
-  color: var(--selected-fg);
+  background: var(--row-selected);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 600;
 }
 
 .cn-suggest-label {
@@ -1183,8 +1178,7 @@ body.peek-mode .cm-overview-ruler {
 }
 
 .cn-suggest-row[aria-selected="true"] .cn-suggest-date {
-  color: var(--selected-fg);
-  opacity: 0.8;
+  font-weight: 400;
 }
 
 

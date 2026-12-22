@@ -552,7 +552,7 @@ test.describe("due dates slice 3 independent: overdue count and due view", () =>
     // Status bar overdue button is absent
     await expect(page.locator("#stat-due")).toHaveCount(0);
 
-    // Open Action Drawer via keyboard shortcut Ctrl+Shift+A
+    // Show all actions via keyboard shortcut Ctrl+Shift+A
     await page.keyboard.press("ControlOrMeta+Shift+A");
     await expect(drawer(page)).toBeVisible();
 

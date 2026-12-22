@@ -578,3 +578,9 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §553 A failure simulator, and limits that block a release
 - §554 What the simulator found
 - §555 Going back to the previous version, and a calmer release rhythm
+- §556 One blue, one look for each meaning, bolder section titles
+- §557 The same buttons in the same order in every dialog
+- §558 One header for every pane, and Settings in five short tabs
+- §559 The phone: large enough to tap, one kind of sheet
+- §560 Blue buttons on the website
+- §561 A new icon

@@ -144,14 +144,14 @@
     <div class="more-actions-sep" role="separator"></div>
   {/if}
   <button type="button" class="more-actions-item" role="menuitem" onclick={exportNotes}>
-    <Icon name="external" size={14} /><span>{$t("export.menuItem")}</span>
+    <Icon name="export" size={14} /><span>{$t("export.menuItem")}</span>
   </button>
   <button type="button" class="more-actions-item" role="menuitem" onclick={openWeekReview}>
-    <Icon name="actions" size={14} /><span>{$t("weekReview.modal.title")}</span>
+    <Icon name="week-review" size={14} /><span>{$t("weekReview.modal.title")}</span>
     <kbd>{formatShortcut("openWeekReview")}</kbd>
   </button>
   <button type="button" class="more-actions-item" role="menuitem" onclick={print}>
-    <Icon name="tab-scratch" size={14} /><span>{$t("print.menuItem")}</span>
+    <Icon name="print" size={14} /><span>{$t("print.menuItem")}</span>
     <kbd>{formatShortcut("printNote")}</kbd>
   </button>
   <button type="button" class="more-actions-item" role="menuitem" onclick={controller.openSettings}>
@@ -163,7 +163,7 @@
     <kbd>{formatCombo(shortcutById("openShortcutsHelp").combos[0])}</kbd>
   </button>
   <button type="button" class="more-actions-item" role="menuitem" onclick={toggleZen}>
-    <Icon name="maximize" size={14} /><span>{$t("moreActions.zen")}</span>
+    <Icon name="zen" size={14} /><span>{$t("moreActions.zen")}</span>
     <kbd>{formatShortcut("toggleZenMode")}</kbd>
   </button>
   {#if $backendKind === "desktop"}

@@ -5,6 +5,7 @@
   import { backendKind, oneDriveFolder, showToast } from "../../stores";
   import { syncOneDriveNow } from "../../oneDriveSync";
   import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusTrap } from "../../actions/focusTrap";
   import MigrateNotesModal from "./MigrateNotesModal.svelte";
@@ -223,15 +224,7 @@
     use:focusTrap
     aria-label={$t("oneDrivePicker.ariaLabel")}
   >
-    <div class="modal-input-wrap modal-title" style="justify-content: space-between;">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <Icon name="cloud" size={16} />
-        <span>{$t("oneDrivePicker.title")}</span>
-      </div>
-      <button type="button" class="icon-btn modal-close-btn" aria-label={$t("common.closeDialog")} onclick={onClose}>
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="cloud" title={$t("oneDrivePicker.title")} {onClose} />
 
     <!-- Breadcrumb navigation bar -->
     <div class="onedrive-breadcrumbs">
@@ -269,7 +262,7 @@
       {:else if error}
         <div class="onedrive-error-box">
           <div>{error}</div>
-          <button class="icon-btn" style="margin-top: 8px;" onclick={() => loadFolders(currentFolderId)}>
+          <button class="btn" style="margin-top: 8px;" onclick={() => loadFolders(currentFolderId)}>
             {$t("oneDrivePicker.retry")}
           </button>
         </div>
@@ -314,16 +307,14 @@
         />
         <button
           type="submit"
-          class="icon-btn btn-primary"
-          style="height: 32px; padding: 0 12px;"
+          class="btn main"
           disabled={creatingFolder || !newFolderName.trim()}
         >
           {creatingFolder ? $t("oneDrivePicker.creating") : $t("oneDrivePicker.create")}
         </button>
         <button
           type="button"
-          class="icon-btn"
-          style="height: 32px; padding: 0 8px;"
+          class="btn"
           onclick={() => {
             showNewFolderInput = false;
             newFolderName = "";
@@ -336,8 +327,7 @@
       <div style="padding: 4px 0 8px;">
         <button
           type="button"
-          class="icon-btn"
-          style="font-size: 12px; gap: 4px;"
+          class="btn"
           onclick={() => (showNewFolderInput = true)}
         >
           <span>+ {$t("oneDrivePicker.newSubfolder")}</span>
@@ -351,15 +341,15 @@
         {$t("oneDrivePicker.currentTarget")} <strong>{currentFolderPath}</strong>
       </div>
       <div style="display: flex; gap: 8px;">
-        <button type="button" class="icon-btn" onclick={onClose}>
-          {$t("common.cancel")}
-        </button>
         <button
           type="button"
-          class="icon-btn btn-primary"
+          class="btn main"
           onclick={handleSelectCurrentFolder}
         >
           {$t("oneDrivePicker.useThisFolder")}
+        </button>
+        <button type="button" class="btn" onclick={onClose}>
+          {$t("common.cancel")}
         </button>
       </div>
     </div>
@@ -406,7 +396,6 @@
     background: none;
     border: none;
     color: var(--muted);
-    font-family: inherit;
     font-size: var(--type-caption);
     cursor: pointer;
     padding: 2px 4px;
@@ -417,8 +406,8 @@
     background: var(--surface-overlay);
   }
   .onedrive-breadcrumb-item.active {
-    color: var(--primary-accent, #38bdf8);
-    font-weight: bold;
+    color: var(--accent);
+    font-weight: 600;
   }
   .onedrive-breadcrumb-sep {
     color: var(--edge-strong);
@@ -450,8 +439,7 @@
     text-align: left;
     cursor: pointer;
     gap: 10px;
-    font-family: inherit;
-    font-size: 13px;
+    font-size: var(--type-list);
   }
   .onedrive-folder-row:last-child {
     border-bottom: none;
@@ -461,7 +449,7 @@
     background: var(--surface-overlay);
   }
   .onedrive-folder-icon {
-    color: var(--primary-accent, #38bdf8);
+    color: var(--accent);
     display: flex;
     align-items: center;
   }
@@ -475,12 +463,12 @@
     padding: 32px 16px;
     text-align: center;
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--type-caption);
   }
   .onedrive-error-box {
     padding: 16px;
     color: var(--state-error);
-    font-size: 12px;
+    font-size: var(--type-caption);
     text-align: center;
   }
   .onedrive-new-folder-form {
@@ -498,7 +486,7 @@
     margin-top: 4px;
   }
   .onedrive-selection-label {
-    font-size: 12px;
+    font-size: var(--type-caption);
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;

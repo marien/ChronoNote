@@ -1,8 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import { seedApp, mockNote, readMock, toast } from "./helpers";
 
-const picker = (page: Page) => page.getByRole("dialog", { name: "Select OneDrive Folder" });
-const migrateModal = (page: Page) => page.getByRole("dialog", { name: "Move Notes to OneDrive" });
+const picker = (page: Page) => page.getByRole("dialog", { name: "Select OneDrive folder" });
+const migrateModal = (page: Page) => page.getByRole("dialog", { name: "Move notes to OneDrive" });
 
 async function openPicker(page: Page) {
   await page.locator("#stat-cloud").click();
@@ -28,7 +28,7 @@ test.describe("OneDrive migrate browser notes", () => {
 
   // --- 1. Prompting behavior ---
 
-  test("prompts 'Move Notes to OneDrive?' naming the folder and stating '1 note' when 1 note is in browser storage", async ({ page }) => {
+  test("prompts 'Move notes to OneDrive?' naming the folder and stating '1 note' when 1 note is in browser storage", async ({ page }) => {
     await seedApp(page, {
       seed: {
         backendKind: "web",
@@ -42,7 +42,7 @@ test.describe("OneDrive migrate browser notes", () => {
 
     const modal = migrateModal(page);
     await expect(modal).toBeVisible();
-    await expect(modal.locator(".dialog-title")).toHaveText("Move Notes to OneDrive?");
+    await expect(modal.locator(".dialog-title")).toHaveText("Move notes to OneDrive?");
     await expect(modal.locator(".dialog-body")).toContainText("1 note");
     await expect(modal.locator(".dialog-body")).toContainText("/Notes");
     await expect(modal.locator(".dialog-body")).toContainText(
@@ -50,7 +50,7 @@ test.describe("OneDrive migrate browser notes", () => {
     );
   });
 
-  test("prompts 'Move Notes to OneDrive?' stating 'N notes' when multiple notes are in browser storage", async ({ page }) => {
+  test("prompts 'Move notes to OneDrive?' stating 'N notes' when multiple notes are in browser storage", async ({ page }) => {
     await seedApp(page, {
       seed: {
         backendKind: "web",
@@ -174,8 +174,8 @@ test.describe("OneDrive migrate browser notes", () => {
     await selectFolderAndUse(page, "Notes");
 
     const modal = migrateModal(page);
-    const migrateBtn = modal.locator(".dialog-btn.accent");
-    const separateBtn = modal.getByRole("button", { name: "Keep Browser storage separate" });
+    const migrateBtn = modal.locator(".btn.main");
+    const separateBtn = modal.getByRole("button", { name: "Keep browser storage separate" });
     const cancelBtn = modal.getByRole("button", { name: "Cancel" });
 
     await migrateBtn.click();
@@ -189,9 +189,9 @@ test.describe("OneDrive migrate browser notes", () => {
     await expect(modal).toHaveCount(0, { timeout: 5000 });
   });
 
-  // --- 3. 'Keep Browser storage separate' flow ---
+  // --- 3. 'Keep browser storage separate' flow ---
 
-  test("clicking 'Keep Browser storage separate' switches to OneDrive without moving browser notes", async ({ page }) => {
+  test("clicking 'Keep browser storage separate' switches to OneDrive without moving browser notes", async ({ page }) => {
     const NOTE = "2026-10-22.txt";
     const CONTENT = "keep me local only\n";
     await seedApp(page, {
@@ -204,7 +204,7 @@ test.describe("OneDrive migrate browser notes", () => {
 
     await openPicker(page);
     await selectFolderAndUse(page, "Notes");
-    await migrateModal(page).getByRole("button", { name: "Keep Browser storage separate" }).click();
+    await migrateModal(page).getByRole("button", { name: "Keep browser storage separate" }).click();
 
     await expect(toast(page)).toContainText("Switched notes directory to /Notes", { timeout: 5000 });
 
@@ -315,7 +315,7 @@ test.describe("OneDrive migrate browser notes", () => {
 
   // --- 5. Dialog accessibility and focus management ---
 
-  test("dialog has accessible name 'Move Notes to OneDrive' and initial focus on the primary action", async ({ page }) => {
+  test("dialog has accessible name 'Move notes to OneDrive' and initial focus on the primary action", async ({ page }) => {
     await seedApp(page, {
       seed: {
         backendKind: "web",
@@ -327,7 +327,7 @@ test.describe("OneDrive migrate browser notes", () => {
     await openPicker(page);
     await selectFolderAndUse(page, "Notes");
 
-    const modal = page.getByRole("dialog", { name: "Move Notes to OneDrive" });
+    const modal = page.getByRole("dialog", { name: "Move notes to OneDrive" });
     await expect(modal).toBeVisible();
     await expect(modal).toHaveAttribute("aria-modal", "true");
 
@@ -355,7 +355,7 @@ test.describe("OneDrive migrate browser notes", () => {
 
     const activeInModal = await page.evaluate(() => {
       const active = document.activeElement;
-      const modalEl = document.querySelector('.modal-card[aria-label="Move Notes to OneDrive"]');
+      const modalEl = document.querySelector('.modal-card[aria-label="Move notes to OneDrive"]');
       return modalEl?.contains(active) ?? false;
     });
     expect(activeInModal).toBe(true);
@@ -397,7 +397,7 @@ test.describe("OneDrive migrate browser notes", () => {
       await selectFolderAndUse(page, "Notes");
 
       const modal = migrateModal(page);
-      const migrateBtn = modal.locator(".dialog-btn.accent");
+      const migrateBtn = modal.locator(".btn.main");
       await migrateBtn.click();
       await expect(migrateBtn).toContainText("Moving notes…");
 
@@ -430,7 +430,7 @@ test.describe("OneDrive migrate browser notes", () => {
       await selectFolderAndUse(page, "Notes");
 
       const modal = migrateModal(page);
-      const migrateBtn = modal.locator(".dialog-btn.accent");
+      const migrateBtn = modal.locator(".btn.main");
       await migrateBtn.click();
 
       await expect(migrateBtn).toContainText("Moving notes…");
@@ -442,13 +442,13 @@ test.describe("OneDrive migrate browser notes", () => {
 
     test("focus trap allows Tab navigation to cycle between dialog buttons", async ({ page }) => {
       // Documented behaviour:
-      //   Brief §5: "The dialog is a proper dialog: it has the name 'Move Notes to OneDrive', focus stays inside it."
+      //   Brief §5: "The dialog is a proper dialog: it has the name 'Move notes to OneDrive', focus stays inside it."
       // What the app does instead:
       //   `focusTrap.ts` installs a capture-phase keydown listener on `document`. When MigrateNotesModal
       //   opens on top of OneDriveFolderPickerModal, the parent modal's focusTrap listener intercepts Tab
       //   before MigrateNotesModal. Because MigrateNotesModal's focused button is not a descendant of
       //   OneDriveFolderPickerModal's card, the parent trap detects focus outside its container and calls
-      //   `e.preventDefault()`. As a result, pressing Tab never advances focus to "Keep Browser storage separate"
+      //   `e.preventDefault()`. As a result, pressing Tab never advances focus to "Keep browser storage separate"
       //   or "Cancel", locking focus on the first button.
       await seedApp(page, {
         seed: {
@@ -463,7 +463,7 @@ test.describe("OneDrive migrate browser notes", () => {
 
       const modal = migrateModal(page);
       const moveBtn = modal.getByRole("button", { name: "Move notes to OneDrive" });
-      const separateBtn = modal.getByRole("button", { name: "Keep Browser storage separate" });
+      const separateBtn = modal.getByRole("button", { name: "Keep browser storage separate" });
       const cancelBtn = modal.getByRole("button", { name: "Cancel" });
 
       await expect(moveBtn).toBeFocused();
@@ -480,11 +480,11 @@ test.describe("OneDrive migrate browser notes", () => {
 
     test("focus trap allows Shift+Tab navigation to cycle backwards between dialog buttons", async ({ page }) => {
       // Documented behaviour:
-      //   Brief §5: "The dialog is a proper dialog: it has the name 'Move Notes to OneDrive', focus stays inside it."
+      //   Brief §5: "The dialog is a proper dialog: it has the name 'Move notes to OneDrive', focus stays inside it."
       // What the app does instead:
       //   As documented in the Tab test above, OneDriveFolderPickerModal's capture-phase focusTrap
       //   intercepts Shift+Tab and calls `e.preventDefault()`, preventing backward focus navigation
-      //   to "Cancel" and "Keep Browser storage separate".
+      //   to "Cancel" and "Keep browser storage separate".
       await seedApp(page, {
         seed: {
           backendKind: "web",
@@ -498,7 +498,7 @@ test.describe("OneDrive migrate browser notes", () => {
 
       const modal = migrateModal(page);
       const moveBtn = modal.getByRole("button", { name: "Move notes to OneDrive" });
-      const separateBtn = modal.getByRole("button", { name: "Keep Browser storage separate" });
+      const separateBtn = modal.getByRole("button", { name: "Keep browser storage separate" });
       const cancelBtn = modal.getByRole("button", { name: "Cancel" });
 
       await expect(moveBtn).toBeFocused();

@@ -32,6 +32,7 @@ test.describe("word wrap (§80)", () => {
     await setEditorText(page, LONG_LINE);
 
     await openSettings(page);
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
     // §127: "Word wrap" is now the "Wrap" segment of the Editor-width control.
     await settings(page).getByRole("radio", { name: "Wrap" }).click();
     await page.keyboard.press("Escape");
@@ -68,6 +69,7 @@ test.describe("word wrap (§80)", () => {
     });
 
     await openSettings(page);
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
     // §127: "Word wrap" is now the "Wrap" segment of the Editor-width control.
     await settings(page).getByRole("radio", { name: "Wrap" }).click();
     await page.keyboard.press("Escape");

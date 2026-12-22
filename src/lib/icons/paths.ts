@@ -1,6 +1,6 @@
 /** ChronoNote's icon set (§127, the 0.7 maturity pass — "Set A / Ruled"
  * from `docs/design/icon-system-0.7.html`, picked over B/C 2026-09-11).
- * Every icon shares one grid and stroke: 24×24 viewBox, ~1.75 stroke,
+ * Every icon shares one grid and stroke: 24×24 viewBox, 1.5 stroke,
  * round caps/joins, `stroke: currentColor`, no fill — drawn from the
  * app's own vocabulary (the section rule, the dated page, the action
  * box, the forward mark `»`) rather than a generic icon-font pick.
@@ -17,10 +17,10 @@ export const ICONS = {
   // The Peek button next to the occurrence hint: a small window with its header strip.
   peek: `<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16"/><path d="M7 8h0" stroke-width="2.2"/>`,
   "new-scratchpad": `<path d="M13 3H7a1 1 0 0 0-1 1v11"/><path d="M13 3l4 4v6"/><path d="M17 7h-4V3"/><path d="M8 19h8M12 15v8"/>`,
-  "date-note": `<rect x="4" y="4.5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8 2.5v3.5M16 2.5v3.5"/><circle cx="8" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="16.5" r="1" fill="currentColor" stroke="none"/><rect x="10.5" y="15" width="3" height="3" rx="0.8"/><circle cx="16" cy="16.5" r="1" fill="currentColor" stroke="none"/>`,
+  "date-note": `<rect x="3.75" y="5.25" width="16.5" height="15" rx="2.25"/><path d="M3.75 9.75h16.5M8.25 2.25v4.5M15.75 2.25v4.5"/>`,
   actions: `<rect x="3.5" y="4" width="6" height="6" rx="1.4"/><path d="M5 7l1.4 1.4L9 5.6"/><path d="M13 7h7"/><rect x="3.5" y="14" width="6" height="6" rx="1.4"/><path d="M13 17h7"/>`,
-  "section-history": `<rect x="8" y="4" width="12" height="12" rx="2"/><rect x="4" y="8" width="12" height="12" rx="2"/><path d="M12 12l-2 2 2 2M9 14h5"/>`,
-  search: `<circle cx="11" cy="11" r="6"/><path d="M8 10.5h6M8 12.5h4"/><path d="M15.5 15.5L20 20"/>`,
+  "section-history": `<path d="M3.75 12a8.25 8.25 0 1 0 2.6-6"/><path d="M3.75 3.75v4.5h4.5"/><path d="M12.75 8.25v4.5h3"/>`,
+  search: `<circle cx="10.5" cy="10.5" r="6.75"/><path d="M15.5 15.5L21 21"/>`,
   import: `<rect x="11" y="4" width="9" height="16" rx="2"/><path d="M3.5 8.5h6M3.5 12h6M3.5 15.5h6"/><path d="M7.5 10l2 2-2 2"/>`,
   promote: `<path d="M14.5 21H7a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6l4 4v3"/><path d="M13 5v4h4"/><path d="M18 21v-8M15 16l3-3 3 3"/>`,
   settings: `<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="8" cy="17" r="1.6" fill="currentColor" stroke="none"/>`,
@@ -69,5 +69,10 @@ export const ICONS = {
   star: `<polygon points="12 3.5 14.7 9 20.8 9.9 16.4 14.2 17.4 20.2 12 17.4 6.6 20.2 7.6 14.2 3.2 9.9 9.3 9 12 3.5"/>`,
   "star-filled": `<polygon points="12 3.5 14.7 9 20.8 9.9 16.4 14.2 17.4 20.2 12 17.4 6.6 20.2 7.6 14.2 3.2 9.9 9.3 9 12 3.5" fill="currentColor"/>`,
   person: `<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>`,
+  // C7 (December 2026): drawn so that straight lines fill whole pixels at 16 px.
+  "week-review": `<rect x="3.75" y="3.75" width="16.5" height="16.5" rx="2.25"/><path d="M3.75 8.25h16.5"/><path d="M7.5 14.25h9" stroke-width="3"/>`,
+  print: `<path d="M6.75 8.25v-4.5h10.5v4.5"/><path d="M6.75 17.25h-1.5a1.5 1.5 0 0 1-1.5-1.5v-6a1.5 1.5 0 0 1 1.5-1.5h13.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-1.5"/><path d="M6.75 14.25h10.5v6h-10.5z"/>`,
+  zen: `<path d="M3.75 8.25v-4.5h4.5M15.75 3.75h4.5v4.5M20.25 15.75v4.5h-4.5M8.25 20.25h-4.5v-4.5"/>`,
+  export: `<path d="M12.75 15.75v-12M8.25 8.25l4.5-4.5 4.5 4.5"/><path d="M3.75 14.25v4.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5v-4.5"/>`,
 } as const;
 

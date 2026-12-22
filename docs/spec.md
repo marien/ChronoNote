@@ -265,7 +265,7 @@ at the line's indentation (§363).
   * Editor right-click menu → "Copy as Markdown" (when a selection exists) and "Copy as minutes" (inside a section).
 
 ### 2.6 Spell Check (§370, §375-§378)
-* **Off by default;** Settings → Appearance → "Spell check".
+* **Off by default;** Settings → Editor → "Spell check".
 * **Desktop:** the Windows Spell Checking API in Rust (`spell.rs`, one COM thread). The editor checks the visible
   lines (debounced, cached; blank lines skipped) and draws its own underlines (`cm-misspelled`), so they survive
   CodeMirror redraws and scrolling. Right-clicking a marked word offers suggestions, "Add to dictionary" (also
@@ -340,7 +340,7 @@ bar; a dot marks the tab's date (past / today / future). Tabs stay ordered
 chronologically (earliest to latest), scratchpads after every dated tab;
 the strip auto-scrolls to keep the active tab in view, and scroll arrows
 appear when it overflows; an arrow is greyed out once the first / last tab is fully visible (no wrapping), and dragging over the tabs with the mouse scrolls the strip (§392). Labels are the ISO date, or, with Settings →
-Appearance → Dates in tabs and lists (was "Tab labels", §433) set to Friendly, "Today" / "Yesterday" / "Tomorrow"
+General → Dates in tabs and lists (was "Tab labels", §433) set to Friendly, "Today" / "Yesterday" / "Tomorrow"
 and otherwise a short date ("Thu 9 Oct"), with the ISO date as tooltip. The same setting decides every place a note's
 date is a label: the phone's tab list, Section History's date tabs, the Action Drawer's day headings and source label,
 Search's group headings and the week review's day bands (§433). The phone's app bar keeps its own title ("Today" with
@@ -386,12 +386,12 @@ opens the sync popover, "choose a folder" opens Settings, update available
 opens About) and any other message dismisses on click (§260). A right zone
 in Notepad's order: cursor line/column (plus, while text is selected, how
 many lines it spans), word count, the notes folder (full path on hover;
-click opens Settings on it), the `?` Shortcuts & Symbols trigger, an
+click opens Settings on it), the `?` Shortcuts & symbols trigger, an
 and an update-available icon when relevant (About itself is a Settings
 tab, §3.4). Segments are
 divided by thin rules. As the window narrows the folder name hides first,
 then the word count, then the position; the counts never hide. The bar can
-be turned off (Settings → Appearance → Show status bar, or the command
+be turned off (Settings → General → Show status bar, or the command
 palette); the editor then takes its space.
 
 In the web app (§7.3), when OneDrive is connected, the left zone also
@@ -400,6 +400,9 @@ carries a cloud item showing the sync state (folder name, "Syncing…",
 the sync is holding a note back for the user — an amber "⚠ N sync
 conflict(s)" item that opens the Sync conflicts drawer (§5).
 
+A count of zero is left out, except the open actions. Every item is 24 px
+high to click.
+
 ### 3.4 Settings
 
 Settings (`Ctrl/Cmd+,`) is a page that covers the note area (the title
@@ -407,20 +410,31 @@ bar and status bar stay; the editor stays mounted underneath), with a
 back button, at most 760px wide, its rows drawn as Windows 11 setting
 cards; Back, `Escape` or `Ctrl/Cmd+,` again closes it and returns focus
 to the note (§344). On a phone it is a bottom sheet instead. It is
-tabbed — Appearance / Notes & Sync / About (the tab labels are
-the same on every platform) — grouping independent controls:
+tabbed (§558) — General / Editor / Peek (desktop app only) / Notes & sync /
+About — grouping independent controls:
 
-Every setting is one row — label and a one-line description on the left,
+Every setting is one row — label and a description of one line on the left
+(what needs more is in the guide, behind "More in the guide"),
 the control on the right (stacked on a phone), rows divided by hairlines;
 the tabs are real tabs (Left/Right move between them), not segmented
 controls.
 
-**Appearance** (theme, language, glyph palette and editor)
+**General** (theme, language, dates, status bar and what opens at the start)
 - **Theme:** Light / Dark / System for the app's own chrome (System
   follows the OS setting and is the default). In dark mode a **Pure black
   (OLED)** toggle appears right below it (§3.7).
 - **Language:** System / English / Nederlands / Deutsch / Français /
   Polski / Español / Italiano; System follows the OS/browser language.
+- **When the app starts:** which note opens on the first launch of each day — "Today"
+  (default) or "Last note", which restores the previously active note
+  unless today already has content or meetings (`startupTabMode`). With
+  "Last note", every later start the same day (a restart after an update,
+  reopening the app, a web-app reload) restores exactly the saved tabs:
+  today's tab only when it was open (§430). With "Today", today's tab is
+  opened on every start.
+- **Dates in tabs and lists**, and **Show status bar** (not on the phone, which has none).
+
+**Editor** (text, glyphs, spell check, occurrence hint, your name in minutes)
 - **Glyph palette:** Color / Grayscale, independent of the chrome theme
   above. Glyphs, tab/status-bar accents, and search highlighting all follow
   it, including inside the action drawer and section history. Color (the
@@ -436,14 +450,9 @@ controls.
   arrow marks where a line was broken.
 - **Font size / line spacing:** two sliders (§3.7).
 
-**Notes & Sync** (notes location, startup, calendar and data)
-- **Startup:** which note opens on the first launch of each day — "Today"
-  (default) or "Last note", which restores the previously active note
-  unless today already has content or meetings (`startupTabMode`). With
-  "Last note", every later start the same day (a restart after an update,
-  reopening the app, a web-app reload) restores exactly the saved tabs:
-  today's tab only when it was open (§430). With "Today", today's tab is
-  opened on every start.
+**Peek** (desktop app only): the settings of §3.7, item 5.
+
+**Notes & sync** (notes location, calendar, phone companion, backup and data)
 - **Calendar** (desktop only): a single opt-in toggle, "Show 'Sync
   calendar for this day'" (off by default) — the top-bar/More-actions/
   command-palette button for it doesn't exist at all until turned on.
@@ -498,14 +507,16 @@ Every modal dialog conforms to a standardized 4-tier sizing scale, universal dis
    * `.modal-md` (560px): Standard single-column form views (`ConflictModal`, `SyncConflictsModal`, `CommandPaletteModal`, `VersionsModal`; `SettingsModal` on a phone — on desktop Settings is a page, §3.4).
    * `.modal-lg` (720px): Multi-column list views and table searches (`ActionDrawerModal`, `SearchModal`, `CalendarSyncReviewModal`, `OneDriveFolderPickerModal`).
    * `.modal-xl` (880px): Deep data inspectors and wide single-column browsers (`HistoryModal`, `ShortcutsModal`).
-2. **Universal Dismiss Affordance:** Every dialog except the disk-conflict one (which needs an explicit choice) provides a monoline `✕` icon button (`.modal-close-btn`, 26×26px, expanded to 44×44px hit-box under coarse pointers) in the top-right corner, ensuring clear, accessible exit affordance for mouse and touch users alike. The title/search row itself (`.modal-input-wrap`) is a tight ~42px regardless of which modal it belongs to.
+2. **Universal Dismiss Affordance:** Every dialog except the disk-conflict one (which needs an explicit choice) provides a monoline `✕` icon button (`.modal-close-btn`) in the top-right corner. Every pane, dialog and sheet with a title has the same header (`PaneHeader.svelte`, §558): 44 px, an icon, the title in semibold, its buttons, the cross. Search and the palette have their input there, at the same height.
+   * **Buttons (§557):** the action first, Cancel last, right-aligned, at least 88 px wide (the whole width on the phone). One button at most is the main one, filled with the accent. Enter is on the safe choice where the action destroys something.
+   * **One look for one meaning (§556):** the accent is Windows blue. A chosen row has a grey surface and an accent bar on the left; one choice of several is a raised segment in a sunken track; a filter that is on has an accent outline and a check; an on/off setting is a switch. The keyboard focus is a ring of 2 px in the text colour.
 3. **Command Palette Mobile Chips:** Prefix filter indicators (`>`, `!`, `@`, `?`) render as interactive tap-chips (`.palette-chip`) allowing quick mode changes on touch screens. Under mobile viewports and coarse pointers, desktop keyboard navigation footers and shortcut hint tags are suppressed.
 4. **Adaptive Multi-Column Layouts (≤ 680px / ≤ 520px):**
-   * `ShortcutsModal`: Reflows side-by-side columns into a top segmented switcher (`[ Shortcuts ] [ Glyphs & Symbols ]`) with touch-friendly row heights.
+   * `ShortcutsModal`: Reflows side-by-side columns into a top segmented switcher (`[ Shortcuts ] [ Symbols ]`) with touch-friendly row heights.
    * `HistoryModal`: its occurrence strip and note body are already a single column (a horizontal tab strip above a full-width body, §213) — nothing to reflow at any width.
-   * `SyncConflictsModal`: Replaces side-by-side split on small screens with a segmented view switcher (`[ Side-by-Side ] [ This Device ] [ OneDrive ]`).
+   * `SyncConflictsModal`: Replaces side-by-side split on small screens with a segmented view switcher (`[ Side-by-Side ] [ This device ] [ OneDrive ]`).
    * `CalendarSyncReviewModal`: Reflows removal rows into a stacked two-row card.
-5. **Phone layout (§333, §334, §342):** on a phone the web app has an app bar at the top (the tabs button with a count; arrows to the previous / next note; the title — Today / Yesterday / Tomorrow or a short date, with the date and open-action count below, tap for the date picker; the cloud status; and a More menu) and, in place of the status bar, a navigation bar at the bottom (Note, Actions with an open-count badge, History, Search; hidden while typing). Dialogs, drawers, the date picker and More open as bottom sheets with a handle that close on a downward swipe. Long-pressing a glyph (500ms) opens the line menu as a sheet, while a short tap still toggles it.
+5. **Phone layout (§333, §334, §342):** on a phone the web app has an app bar at the top (the tabs button with a count; arrows to the previous / next note; the title — Today / Yesterday / Tomorrow or a short date, with the date and open-action count below, tap for the date picker; the cloud status; and a More menu, whose "Symbols" opens the symbol list; it reads "Shortcuts & symbols" once a key with Ctrl or Cmd was pressed) and, in place of the status bar, a navigation bar at the bottom (Note, Actions with an open-count badge, History, Search; hidden while typing). Dialogs, drawers, the date picker and More open as bottom sheets with a handle that close on a downward swipe. Every control has at least 44 px of height to touch (§559, `phone-touch.spec.ts`); rows in Actions and the week review are 48 px. Long-pressing a glyph (500ms) opens the line menu as a sheet, while a short tap still toggles it.
 6. **Mobile Ergonomics & Dynamic Floating Toast:** On mobile form factors (`$isMobile`), transient messages float below the top bar in a pill banner (`.mobile-toast`, `role="status"`, `aria-live="polite"`), avoiding interference from on-screen keyboards. Modals and popovers feature dark mode luminance borders with inset highlights (`box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 44px rgba(0, 0, 0, 0.5)`).
 
 ### 3.7 Zen Mode, Drag-and-Drop Import, Sync Telemetry & Canvas Typography
@@ -524,13 +535,13 @@ Every modal dialog conforms to a standardized 4-tier sizing scale, universal dis
 3. **Cloud Sync Health & Telemetry Dashboard:**
    * Clicking `#stat-cloud` in the status bar (when OneDrive is connected on the web app) opens an anchored telemetry popover (`#telemetry-popover`) docked above the status bar.
    * Displays real-time sync engine status (`● In sync`, `⟳ Syncing changes…`, `▲ Offline (cached)`, or `✕ Sync error`), humanized relative time since last sync, local cached note count, pending upload count, connected Microsoft account email, and target OneDrive folder path.
-   * Provides immediate "Sync Now" button and an "Open Settings" link.
+   * Provides immediate "Sync now" button and an "Open settings" link.
 4. **Canvas Density, Typography & Pure Black OLED Mode:**
    * Customizable monospace font size slider (12px to 18px in 0.5px steps, default 13px) and line spacing slider (1.30 to 1.80 in 0.05 steps, default 1.60) in Settings, updating live via `--editor-font-size` and `--editor-line-height` CSS custom properties. `Ctrl`+scroll (`Cmd`+scroll on macOS) over the note changes the font size by 1px per notch within the same range and saves it (§347); it no longer zooms the whole page.
    * Pure black OLED dark theme toggle (`pure_black: bool`) layers `data-pure-black` on top of the dark theme, mapping the canvas to absolute `#000000` for OLED battery savings and true zero-luminance black backgrounds.
 
 5. **Peek (desktop app only):** a compact, see-through, always-on-top note window for taking notes during a call.
-   * Always available in the desktop app: there is no switch. Its one system-wide shortcut, the call shortcut (`Ctrl+Alt+J`; changeable in Settings; J types nothing with AltGr on the common layouts), is registered at startup (a key another app already holds simply does not register), and it has a command-palette entry and a Shortcuts-drawer row. Peek on the section at the caret is an in-app shortcut only. Its settings stay in Settings -> Appearance. The web app and demo have no Peek.
+   * Always available in the desktop app: there is no switch. Its one system-wide shortcut, the call shortcut (`Ctrl+Alt+J`; changeable in Settings; J types nothing with AltGr on the common layouts), is registered at startup (a key another app already holds simply does not register), and it has a command-palette entry and a Shortcuts-drawer row. Peek on the section at the caret is an in-app shortcut only. Its settings are in Settings -> Peek. The web app and demo have no Peek.
    * The same window and editor, shrunk: `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS; in-app only and fixed like every other in-app shortcut; it was a system-wide `Ctrl+F11` / `Ctrl+Alt+Space` until v0.26) enters and leaves; leaving restores the full window exactly.
    * Shows only the section's body (its title and underline are not drawn: the header strip shows the title); edits cannot touch anything outside the section or its title/underline, and the caret stays in the body. To work in another section, leave Peek, or switch to another meeting that is on now (below). **On now** (§447): when that list holds a section other than the one shown (two or more of today's sections on now, or one that is not the shown section, such as the next meeting while the shown one overruns its calendar end; #209), the bar shows a chip `i/n` (the shown section's place in that list, or `n` when it is not in it). On now means agenda meetings running or starting within 10 minutes, and ad-hoc calls whose time is in the last 60 minutes. The chip or `Ctrl+G` in Peek opens a short list of them (time and title) with **New call** last; ↑/↓ and Enter or a click show the chosen one in Peek (creating its section in time order if missing), Esc closes the list and Peek stays. When an on-now meeting has an `https://` `joinUrl` in `.agenda.json`, a **Join** button (`aria-label` "Join {title}") appears on the bar for the shown on-now meeting and next to it in the on-now list, opening the link in the browser. The list is worked out again each time it opens and every minute, so a meeting that starts while you are in Peek appears without leaving it. **New call** (the `+` in the bar, `Ctrl+Shift+M`, the command palette, the list): always a new ad-hoc section `'Call HH:MM` at the current time (`'Call HH:MM (2)` if that title exists), in time order, shown in Peek with its name selected for typing; outside Peek it enters Peek. If the visible note has no such section Peek ends. `Esc` leaves Peek, after an open drawer or the find bar has taken its `Esc`. The system-wide shortcut (default `Ctrl+Alt+J`; changeable; also in the command palette; pressed again it leaves Peek) opens Peek on the meeting that is on now according to today's `.agenda.json` (or the next one starting within 10 minutes), else on a new ad-hoc section `'Call HH:MM`; new sections are inserted in time order between the meetings. Peek opens where it was last left if that is still on a screen, else centred above the taskbar of the monitor the app is on. Opening any drawer or dialog (by its shortcut or otherwise) also ends Peek, since they do not fit the small window; the tabs are then left as they are.
    * **Docked to the bottom (§393, §396):** a button in the header strip (next to minimize; also in the thin strip) switches between floating and docked, and Peek opens in the mode it was last in (`PeekConfig.dockBottom`; not a setting). Switching to docked remembers the floating position for the way back. Docked, Peek registers as an application desktop toolbar (an AppBar, like the taskbar) on the monitor where floating Peek is (§438): the button docks on the monitor the floating window is on now; opening Peek docked goes to the monitor of the floating place (`PeekConfig.geometry`), or, before floating Peek has one, of the last strip (`PeekConfig.dockGeometry`, §435), while that monitor is there (the window is moved onto it first, before docking), else to the monitor it is on: Windows reserves a full-width strip along the bottom (above the taskbar) and maximized windows, such as a Teams call, fill the space above it. The background is solid while docked (nothing is behind it); the header follows the normal header setting. While docked the window cannot be moved and keeps full width with its bottom on the strip during any resize (a subclass of its window procedure, §394), and its corners are square like a maximized window. Dragging the top edge changes the height: when the drag ends the strip is reserved again at the new height, which is remembered (logical pixels, default 220, 60-1200, at most half the monitor). The strip is given back when Peek is left and, as a safety net, when the window is destroyed. When the strip's own screen changes while docked (its monitor unplugged, moved or changed in size, the window moved onto another monitor by the user, a display-scaling change, or a wake from sleep without that screen; §398, §404), the hold on the window is dropped before Windows moves it, the strip is given back and Peek floats for the rest of that Peek; the next Peek opens docked again. When only other monitors come, go or change (a docking station connected or disconnected while Peek is docked on the laptop screen; §540, #301), Peek stays docked: the strip is taken again on the same monitor, and for 15 seconds Windows' own moves of the window onto another monitor (putting it back where it was in that screen setup) are held to the strip. In Peek the button switches what Peek is now (docked or floating), not the saved choice, so after a lost dock one press docks again (§435). Docking is all or nothing: if a step fails, everything done so far is undone. After every transition, and when Windows moves or rescales the window while in Peek, the page compares its own idea of docked/floating with what the native side holds and repairs a mismatch; leaving Peek always gives a native dock back and brings the full window back with its title bar on a screen. Where docking is not available Peek floats as usual.
@@ -546,12 +557,12 @@ Every modal dialog conforms to a standardized 4-tier sizing scale, universal dis
 Every shortcut resolves to `Ctrl` on Windows/Linux and `Cmd` on macOS
 from one shared registry (`src/lib/shortcuts.ts`), read by the
 window-level key handler and by every place a shortcut is *displayed*
-(the Shortcuts & Symbols drawer, the command palette's hints, tooltips)
+(the Shortcuts & symbols drawer, the command palette's hints, tooltips)
 — there is exactly one definition per shortcut, not independently
 hand-maintained copies. Matching is strict: a binding fires only with
 the platform-correct modifier, never either, so the displayed label is
 always an accurate description of what actually works. The in-app
-Shortcuts & Symbols drawer (`Ctrl/Cmd+/` or `Ctrl/Cmd+Shift+/`) always
+Shortcuts & symbols drawer (`Ctrl/Cmd+/` or `Ctrl/Cmd+Shift+/`) always
 shows the exact, current, platform-correct list — the table below is a
 snapshot for reference, not the source of truth.
 
@@ -574,7 +585,7 @@ snapshot for reference, not the source of truth.
 | Peek: compact note window for the section at the caret (desktop app, in-app only) | `Ctrl+Shift+P` | `Cmd+Shift+P` |
 | Peek on the meeting that is on now / a new call section; leaves Peek when it is showing (desktop app; system-wide; changeable in Settings) | `Ctrl+Alt+J` | `Cmd+Option+J` |
 | Previous / next occurrence of the section the cursor is in (anywhere in the section, title line included; also steps Peek) | `Alt+Left` / `Alt+Right` | Peek only (Option+Arrow is word movement) |
-| Occurrence hint after section titles: `< (X/Y) >` (a setting, off by default; Settings -> Appearance), plus a small Peek button (desktop app) that opens Peek on that section; shown for the section the caret is in, or the one whose title the mouse is over (a section that occurs only once gets just the Peek button) | click the arrows / the Peek button | click the arrows / the Peek button |
+| Occurrence hint after section titles: `< (X/Y) >` (a setting, off by default; Settings -> Editor), plus a small Peek button (desktop app) that opens Peek on that section; shown for the section the caret is in, or the one whose title the mouse is over (a section that occurs only once gets just the Peek button) | click the arrows / the Peek button | click the arrows / the Peek button |
 | Jump to next / previous open action | `Ctrl+J` / `Ctrl+Shift+J` | `Cmd+J` / `Cmd+Shift+J` |
 | Caret to line start, then previous/next line start | `Ctrl+↑` / `Ctrl+↓` | *(not offered — Mac keeps the OS's own page-scroll on these keys)* |
 | Convert current line to a section header | `Ctrl+Shift+S` | `Cmd+Shift+S` |
@@ -588,7 +599,7 @@ snapshot for reference, not the source of truth.
 | Sync calendar for this day | `Ctrl+Shift+C` | `Cmd+Shift+C` |
 | Settings | `Ctrl+,` | `Cmd+,` |
 | About ChronoNote | `Ctrl+Shift+,` | `Cmd+Shift+,` |
-| Shortcuts & Symbols drawer | `Ctrl+/` / `Ctrl+Shift+/` | `Cmd+/` / `Cmd+Shift+/` |
+| Shortcuts & symbols drawer | `Ctrl+/` / `Ctrl+Shift+/` | `Cmd+/` / `Cmd+Shift+/` |
 | Indent / dedent (in editor) | `Tab` / `Shift+Tab` | `Tab` / `Shift+Tab` |
 
 Three combos are deliberately **not** made Mac-aware, each for a
@@ -875,7 +886,7 @@ reachable from the top bar, a shortcut, or the command palette:
   `<notes folder>/.chrononote-searches.txt` (up to 30 entries, dropping the
   oldest; synced and unioned line by line in the web app's OneDrive sync).
 - **Sync Calendar for This Day** (`Ctrl/Cmd+Shift+C`, see tenet 4) — an
-  opt-in feature (Settings → Notes & Sync → Calendar, §3.4; hidden entirely until turned
+  opt-in feature (Settings → Notes & sync → Calendar, §3.4; hidden entirely until turned
   on) that reads a `.agenda.json` file from the root of the notes folder
   (kept up to date by whatever external process syncs the user's real
   calendar, not by ChronoNote — full schema and rules in
@@ -923,7 +934,7 @@ reachable from the top bar, a shortcut, or the command palette:
   session file); the review lists it unchecked.
 
   The sync rules, with examples that run as tests, are in [docs/spec/calendar.md](spec/calendar.md).
-- **Shortcuts & Symbols** (`Ctrl/Cmd+/` or `Ctrl/Cmd+Shift+/`) — the
+- **Shortcuts & symbols** (`Ctrl/Cmd+/` or `Ctrl/Cmd+Shift+/`) — the
   keyboard shortcut table (§4) and the token→glyph vocabulary (§2.2)
   side by side in two independently-scrollable columns. Each column
   takes keyboard focus on open, so arrow keys/Page Up/Down/Home/End
@@ -965,7 +976,7 @@ files deleted in the meantime are silently skipped. Today's dated tab is
 always opened too, and becomes active if the previously-active one
 couldn't be restored — including on the first launch of a new day, so
 the app lands on today rather than wherever it was left (unless Settings →
-Notes & Sync → Startup is "Last note" and today is still empty with no
+General → When the app starts is "Last note" and today is still empty with no
 meetings, in which case the previously active note comes back; with "Last
 note", today's tab is only opened at all when it was open last time or
 it gets the focus, on any start, §430). Cursor
@@ -1055,7 +1066,7 @@ Notes deleted with content are moved to a hidden `.chrononote-trash/` subfolder 
 Before an overwrite (when the note is emptied, when saved without an expected hash, on an import with Replace, or on a conflict resolved with "Keep mine"), or when editing if the newest version is more than 5 minutes old, the note's previous text is saved to a hidden `.chrononote-versions/<filename>/<timestamp>.txt` subfolder. A background clean-up keeps every version saved today, collapses earlier days to the newest version per day, and removes versions older than 30 days along with empty folders. A tab's context menu provides "Earlier versions…", showing the list with a side-by-side diff against the current text and a restore action (which keeps the current text first). The web app keeps equivalent records in IndexedDB.
 
 ### 6.7 Phone Companion
-Desktop only, off by default: Settings → Notes & Sync → "Phone companion". When on, ChronoNote keeps two files in `.chrononote-mobile/` in the notes folder up to date. `meetings.json` holds the meetings of the 14 days before and after today (section titles in those days' notes, ad-hoc sections excluded, plus the agenda's live meetings on those days), each with its occurrences in that window and the 5 before it. Titles are matched as Section History matches them. The file is rebuilt a few seconds after start, when the setting is turned on, at a day change and when the window regains focus (each time re-reading the window's notes from disk, so notes OneDrive brought in from another device count), and a few seconds after edits (from what is loaded); it is written (atomically) only when its content apart from `generatedAt` changed. `outbox.json` holds the results of the phone's requests (below); it is written when they change and, while ChronoNote runs with the setting on, at least every 5 minutes (a heartbeat, so the phone can tell a quiet computer from one that is off). Both formats are in `docs/phone-companion-file-guide.md`; the phone app that reads it, and the inbox it writes, are described in `docs/design/mobile-companion-design.md`.
+Desktop only, off by default: Settings → Notes & sync → "Phone companion". When on, ChronoNote keeps two files in `.chrononote-mobile/` in the notes folder up to date. `meetings.json` holds the meetings of the 14 days before and after today (section titles in those days' notes, ad-hoc sections excluded, plus the agenda's live meetings on those days), each with its occurrences in that window and the 5 before it. Titles are matched as Section History matches them. The file is rebuilt a few seconds after start, when the setting is turned on, at a day change and when the window regains focus (each time re-reading the window's notes from disk, so notes OneDrive brought in from another device count), and a few seconds after edits (from what is loaded); it is written (atomically) only when its content apart from `generatedAt` changed. `outbox.json` holds the results of the phone's requests (below); it is written when they change and, while ChronoNote runs with the setting on, at least every 5 minutes (a heartbeat, so the phone can tell a quiet computer from one that is off). Both formats are in `docs/phone-companion-file-guide.md`; the phone app that reads it, and the inbox it writes, are described in `docs/design/mobile-companion-design.md`.
 
 **Applying phone requests.** The phone app proposes changes in `.chrononote-mobile/inbox.json` (an added line, or a new state for an action or topic line); ChronoNote makes them. It looks at the inbox shortly after start, when the setting is turned on, when the window regains focus, and every 15 seconds (the periodic check only when the file's text changed), and applies each request whose `id` it has not handled before, in the order listed. An added line goes after the last non-blank line of its section (or the day part, the lines above the first section); a section the note lacks is created, in agenda order when that day's agenda has the meeting, otherwise at the end. A state change finds its line by its exact text within the section (the line number only picks between equal lines); a line that merely has another state symbol than before is a conflict, unless it already has the requested state. Anything that cannot be placed safely (the line changed or is ambiguous) is held as a conflict and changes nothing, until the user resolves it; an invalid request, or one from a newer file format, is rejected. Held conflicts are announced in the info bar and reviewed in a "Changes from your phone" dialog, offering three choices: apply the state to a chosen line, add the requested text as a new line, or skip it. If the note changes on disk before a choice is applied, ChronoNote preserves the current text and asks the user to review the lines again. A note open in a tab is changed in the tab (after the tab's own edits are saved), any other is read, changed and written; either way its earlier text is kept as an earlier version (§6.6), so a whole phone run can be undone from "Earlier versions…", and a request counts as applied only once its note is on disk (a failed write leaves it for the next run: the phone's change is taken out of the tab again, and anything typed while the write ran stays, §465). What happened to each request (`applied`, `conflict` or `rejected`, with a reason) is recorded in a ledger and reported in the outbox's `results`, written only after the notes were; a result is dropped once its request is no longer in the inbox. The ledger is a small file in the app's data folder, one per notes folder, and deliberately not in the notes folder: a second computer syncing the same notes must not inherit what this one handled. A missing or unusable inbox (not JSON, over 1 MB) is left alone: nothing is handled and the ledger and results stay as they are (OneDrive can hide a file for a moment while it syncs). ChronoNote never writes the inbox.
 
@@ -1067,7 +1078,7 @@ Desktop only, off by default: Settings → Notes & Sync → "Phone companion". W
 - **No backup** is made when the notes folder is missing, when no note can be read, or when it has no notes while there are earlier backups (whatever else is in it); Settings says so.
 - A backup file that can no longer be unpacked is not copied to the second folder. When its size differs from the copy there, that good copy replaces it.
 - **Unreadable** is: the file can't be opened, is not UTF-8, or holds only zero bytes.
-- **Restore** (Settings → Notes & Sync → Backup) lists the notes that are missing, different or unreadable now. Only missing ones are ticked at first. The current text becomes an earlier version (an unreadable file is set aside), unsaved text of an open tab becomes a conflict copy; when that fails, the note is left alone. Notes that are not in the backup stay. **Open a backup file…** takes any such `.zip`.
+- **Restore** (Settings → Notes & sync → Backup) lists the notes that are missing, different or unreadable now. Only missing ones are ticked at first. The current text becomes an earlier version (an unreadable file is set aside), unsaved text of an open tab becomes a conflict copy; when that fails, the note is left alone. Notes that are not in the backup stay. **Open a backup file…** takes any such `.zip`.
 
 ### 6.9 Health (§552)
 - **Where:** Settings → About, or "Health" in the command palette. Not in the demo.

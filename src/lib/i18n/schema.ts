@@ -21,11 +21,12 @@ export type TranslationParams = {
    * later batch. */
   "common.loading": undefined;
   "settings.modal.title": undefined;
-  "settings.tabs.appearance": undefined;
+  "settings.tabs.general": undefined;
+  "settings.minutesName.sectionLabel": undefined;
+  "settings.moreInGuide": undefined;
   "settings.tabs.notesAndSync": undefined;
   "settings.tab.about": undefined;
   "settings.back": undefined;
-  "settings.appearance.sectionLabel": undefined;
   "settings.appearance.theme.label": undefined;
   "settings.appearance.theme.light": undefined;
   "settings.appearance.theme.dark": undefined;
@@ -69,7 +70,6 @@ export type TranslationParams = {
   "settings.calendar.agendaHint.after": undefined;
   "settings.calendar.agendaMissing.before": undefined;
   "settings.calendar.agendaMissing.after": undefined;
-  "settings.startup.sectionLabel": undefined;
   "settings.minutesName.label": undefined;
   "settings.minutesName.hint": undefined;
   "settings.startup.label": undefined;
@@ -190,7 +190,6 @@ export type TranslationParams = {
   "peek.settings.callShortcut.label": undefined;
   "commandPalette.peekCall": undefined;
   "call.adhocTitle": { time: string };
-  "peek.settings.title": undefined;
   "occurrence.settings.title": undefined;
   "occurrence.settings.hint.label": undefined;
   "occurrence.settings.hint.hint": undefined;
@@ -219,7 +218,7 @@ export type TranslationParams = {
   "shortcuts.zoomFont.label": undefined;
   "shortcuts.keyTips.label": undefined;
 
-  // Shortcuts & Symbols drawer (`ShortcutsModal.svelte`) chrome and the
+  // Shortcuts & symbols drawer (`ShortcutsModal.svelte`) chrome and the
   // glyph-legend explanations. "Delegated" and the section-headers hint
   // weave `<kbd>` examples into the middle of the sentence — split into
   // `.partN` keys around each literal `<kbd>` (see their call site),

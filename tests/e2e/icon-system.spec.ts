@@ -44,6 +44,7 @@ test.describe("icon system (§127)", () => {
     const beforeColor = await iconColor();
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
+    await modalCard(page, MODAL_LABELS.settings).getByRole("tab", { name: "Editor", exact: true }).click();
     await modalCard(page, MODAL_LABELS.settings).getByRole("radio", { name: "Grayscale", exact: true }).click();
     await page.keyboard.press("Escape");
     const afterColor = await iconColor();

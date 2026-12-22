@@ -6,7 +6,7 @@
   import { focusTrap } from "../../actions/focusTrap";
   import { currentNoteText, putOver, trashCopy } from "../../conflictCopies";
   import { conflictCopies } from "../../stores";
-  import Icon from "../../icons/Icon.svelte";
+  import PaneHeader from "../PaneHeader.svelte";
   import { diffLines } from "../../lineDiff";
   import { t } from "../../i18n";
 
@@ -63,13 +63,7 @@
 
 <div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
   <div class="modal-card copies-card" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("conflictCopies.title")}>
-    <div class="modal-input-wrap modal-title">
-      <Icon name="section-history" size={15} />
-      <span>{$t("conflictCopies.title")}</span>
-      <button type="button" class="icon-btn modal-close-btn" aria-label={$t("common.closeDialog")} onclick={controller.closeAllModals}>
-        <Icon name="close" size={14} />
-      </button>
-    </div>
+    <PaneHeader icon="section-history" title={$t("conflictCopies.title")} onClose={controller.closeAllModals} />
 
     {#if current}
       <div class="settings-hint copies-lead">{$t("conflictCopies.lead")}</div>
@@ -99,7 +93,7 @@
                 <div class="conflict-line copies-line" class:changed={row.changed}>
                   <span>{row.text}</span>
                   {#if row.changed && !diff.left[i - 1]?.changed}
-                    <button type="button" class="settings-btn copies-put" aria-disabled={busy} onclick={() => void put(i)}>
+                    <button type="button" class="btn copies-put" aria-disabled={busy} onclick={() => void put(i)}>
                       {$t("conflictCopies.putOver")}
                     </button>
                   {/if}
@@ -122,8 +116,8 @@
       <div class="conflict-actions">
         <button
           type="button"
-          class="icon-btn"
-          class:btn-primary={diff !== null && !missing}
+          class="btn"
+          class:main={diff !== null && !missing}
           aria-disabled={busy}
           onclick={(e) => {
             // Not the second click of a double-click: that would be the next copy, unseen.
@@ -132,7 +126,7 @@
         >
           {$t("conflictCopies.toTrash")}
         </button>
-        <button type="button" class="icon-btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+        <button type="button" class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
       </div>
     {:else}
       <div class="settings-hint copies-empty">{$t("conflictCopies.empty")}</div>
@@ -201,6 +195,6 @@
     flex: none;
     padding: 1px 8px;
     font-family: var(--font-ui);
-    background: var(--surface-base, transparent);
+    background: transparent;
   }
 </style>

@@ -1,6 +1,6 @@
 # UX polish: design document (December 2026)
 
-**Status: approved by Marien on 2026-12-22, not built.** All 21 proposals of the review were decided; the choices are
+**Status: approved by Marien on 2026-12-22 and built the same week, all five batches in one round (§556-§561).** All 21 proposals of the review were decided; the choices are
 in section 1. This document is written for the session that builds it: it holds the exact values, the files, the
 tests and the order. Do not re-ask the decisions in section 1.
 

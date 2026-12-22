@@ -168,7 +168,12 @@ async function findOverflows(
           const borderBottom = parseFloat(style.borderBottomWidth) || 0;
           const maxHeight = 1.6 * lineHeight + padTop + padBottom + borderTop + borderBottom;
           const rectHeight = htmlEl.getBoundingClientRect().height;
-          if (rectHeight > maxHeight) {
+          // A control may be higher than its line on purpose (24 px targets in the status bar, 36 px on the phone):
+          // only text that itself takes more than one line is a problem.
+          const range = document.createRange();
+          range.selectNodeContents(htmlEl);
+          const textHeight = range.getBoundingClientRect().height;
+          if (rectHeight > maxHeight && textHeight > 1.6 * lineHeight) {
             issues.push({
               locale: loc,
               size: sz,
@@ -282,24 +287,20 @@ test.describe("Visual layout & overflow audit across locales", () => {
       const visitedSurfaces = new Set<string>();
       const size = "1100x720";
 
-      // 1. Settings Modal - Appearance
+      // 1. Settings - General
       await editor(page).click();
       await page.keyboard.press("ControlOrMeta+Comma");
       await page.waitForSelector(".settings-modal-card, .settings-page");
 
-      await checkSurface(page, ".settings-modal-card, .settings-page", locale, "Settings (Appearance)", size, allIssues, visitedSurfaces);
+      await checkSurface(page, ".settings-modal-card, .settings-page", locale, "Settings (General)", size, allIssues, visitedSurfaces);
 
-      // Switch to Notes & Sync tab
+      // The other tabs: Editor, Peek, Notes & sync, About (S3)
       const tabButtons = page.locator(".settings-tab");
-      await tabButtons.nth(1).click();
-      await expect(tabButtons.nth(1)).toHaveAttribute("aria-selected", "true");
-      await checkSurface(page, ".settings-modal-card, .settings-page", locale, "Settings (Notes & Sync)", size, allIssues, visitedSurfaces);
-
-      // Switch to About tab if present
-      if ((await tabButtons.count()) > 2) {
-        await tabButtons.nth(2).click();
-        await expect(tabButtons.nth(2)).toHaveAttribute("aria-selected", "true");
-        await checkSurface(page, ".settings-modal-card, .settings-page", locale, "Settings (About)", size, allIssues, visitedSurfaces);
+      await expect(tabButtons).toHaveCount(5);
+      for (const [i, name] of ["Editor", "Peek", "Notes & sync", "About"].entries()) {
+        await tabButtons.nth(i + 1).click();
+        await expect(tabButtons.nth(i + 1)).toHaveAttribute("aria-selected", "true");
+        await checkSurface(page, ".settings-modal-card, .settings-page", locale, `Settings (${name})`, size, allIssues, visitedSurfaces);
       }
 
       await page.keyboard.press("Escape");
@@ -375,14 +376,15 @@ test.describe("Visual layout & overflow audit across locales", () => {
       // 11. Mobile Viewport (375x667)
       await page.setViewportSize({ width: 375, height: 667 });
 
-      // Mobile Settings - Appearance and Notes & Sync
+      // Mobile Settings - General and Notes & sync
       await editor(page).click();
       await page.keyboard.press("ControlOrMeta+Comma");
       await page.waitForSelector(".settings-modal-card, .settings-page");
       await checkSurface(page, ".settings-modal-card, .settings-page", locale, "Mobile Settings", "375x667", allIssues, visitedSurfaces);
 
-      await page.locator(".settings-tab").nth(1).click();
-      await expect(page.locator(".settings-tab").nth(1)).toHaveAttribute("aria-selected", "true");
+      const notesTab = page.locator(".settings-tab").nth(-2);
+      await notesTab.click();
+      await expect(notesTab).toHaveAttribute("aria-selected", "true");
       await checkSurface(page, ".settings-modal-card, .settings-page", locale, "Mobile Settings (Notes)", "375x667", allIssues, visitedSurfaces);
 
       await page.keyboard.press("Escape");
@@ -394,7 +396,7 @@ test.describe("Visual layout & overflow audit across locales", () => {
         await drawerBtn.click();
         await page.waitForSelector(".mobile-drawer-card");
         await checkSurface(page, ".mobile-drawer-card", locale, "MobileTabDrawer", "375x667", allIssues, visitedSurfaces);
-        await page.locator(".drawer-close-btn").click();
+        await page.locator(".mobile-drawer-card .modal-close-btn").click();
         await expect(page.locator(".mobile-drawer-card")).toHaveCount(0);
       }
 
@@ -534,18 +536,13 @@ test.describe("Visual layout & overflow audit on phone (390x844)", () => {
       // 5. Settings
       await page.locator(".more-actions-pop .more-actions-item").last().click();
       await page.waitForSelector(".settings-modal-card");
-      await checkSurface(page, ".settings-modal-card", locale, "Phone Settings (Appearance)", size, allIssues, visitedSurfaces);
+      await checkSurface(page, ".settings-modal-card", locale, "Phone Settings (General)", size, allIssues, visitedSurfaces);
 
       const tabButtons = page.locator(".settings-tab");
-      if ((await tabButtons.count()) > 1) {
-        await tabButtons.nth(1).click();
-        await expect(tabButtons.nth(1)).toHaveAttribute("aria-selected", "true");
-        await checkSurface(page, ".settings-modal-card", locale, "Phone Settings (Notes & Sync)", size, allIssues, visitedSurfaces);
-      }
-      if ((await tabButtons.count()) > 2) {
-        await tabButtons.nth(2).click();
-        await expect(tabButtons.nth(2)).toHaveAttribute("aria-selected", "true");
-        await checkSurface(page, ".settings-modal-card", locale, "Phone Settings (About)", size, allIssues, visitedSurfaces);
+      for (let i = 1; i < (await tabButtons.count()); i++) {
+        await tabButtons.nth(i).click();
+        await expect(tabButtons.nth(i)).toHaveAttribute("aria-selected", "true");
+        await checkSurface(page, ".settings-modal-card", locale, `Phone Settings (tab ${i + 1})`, size, allIssues, visitedSurfaces);
       }
 
       await page.locator(".settings-modal-card .modal-close-btn").click();

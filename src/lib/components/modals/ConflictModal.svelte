@@ -22,14 +22,14 @@
           )}<em>{$t("conflictModal.keepMyVersion")}</em>{$t("conflictModal.explanation.part3")}
         </div>
       </div>
-      <div class="dialog-buttons fit-labels">
-        <button class="dialog-btn accent" bind:this={keepDiskBtn} onclick={controller.resolveConflictKeepDisk}>
+      <div class="dialog-buttons">
+        <button class="btn main" bind:this={keepDiskBtn} onclick={controller.resolveConflictKeepDisk}>
           {$t("conflictModal.keepDiskVersion")}
         </button>
-        <button class="dialog-btn" onclick={controller.resolveConflictSaveCopy}>
+        <button class="btn" onclick={controller.resolveConflictSaveCopy}>
           {$t("conflictModal.saveMineAsCopy")}
         </button>
-        <button class="dialog-btn" onclick={controller.resolveConflictKeepMine}>
+        <button class="btn" onclick={controller.resolveConflictKeepMine}>
           {$t("conflictModal.keepMyVersion")}
         </button>
       </div>

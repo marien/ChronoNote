@@ -160,14 +160,14 @@
             <div class="about-action-buttons">
               <button
                 type="button"
-                class="settings-btn primary"
+                class="btn main"
                 onclick={() => controller.downloadAndInstallUpdate()}
               >
                 <Icon name="update" size={14} /> {$t("about.downloadAndInstall")}
               </button>
               <button
                 type="button"
-                class="settings-btn quiet"
+                class="btn quiet"
                 onclick={controller.openReleasesPage}
               >
                 {$t("about.whatsChanged")}
@@ -192,7 +192,7 @@
             <div class="about-action-buttons">
               <button
                 type="button"
-                class="settings-btn primary"
+                class="btn main"
                 onclick={() => controller.restartToFinishUpdate()}
               >
                 {$t("about.ready.restartNow")}
@@ -202,7 +202,7 @@
             <div class="about-action-buttons">
               <button
                 type="button"
-                class="settings-btn quiet"
+                class="btn quiet"
                 onclick={() =>
                   $updateErrorDuring === "install"
                     ? controller.retryInstall()
@@ -213,7 +213,7 @@
               {#if $updateErrorDuring === "install"}
                 <button
                   type="button"
-                  class="settings-btn quiet"
+                  class="btn quiet"
                   onclick={controller.openReleasesPage}
                 >
                   {$t("about.error.downloadFromGithub")}
@@ -225,7 +225,7 @@
             <div class="about-action-buttons">
               <button
                 type="button"
-                class="settings-btn quiet"
+                class="btn quiet"
                 disabled={$updateStatus === "checking"}
                 onclick={() => controller.checkForUpdates()}
               >
@@ -285,7 +285,7 @@
             <div class="about-action-buttons">
               <button
                 type="button"
-                class="settings-btn primary"
+                class="btn main"
                 bind:this={goBackNowButton}
                 onclick={() => {
                   askGoBack = false;
@@ -294,12 +294,12 @@
               >
                 {$t("about.goBackNow")}
               </button>
-              <button type="button" class="settings-btn quiet" onclick={() => toggleGoBack(false)}>
+              <button type="button" class="btn quiet" onclick={() => toggleGoBack(false)}>
                 {$t("common.cancel")}
               </button>
             </div>
           {:else}
-            <button type="button" class="settings-btn quiet" bind:this={goBackButton} onclick={() => toggleGoBack(true)}>
+            <button type="button" class="btn quiet" bind:this={goBackButton} onclick={() => toggleGoBack(true)}>
               {$t("about.goBackButton")}
             </button>
           {/if}
@@ -310,7 +310,7 @@
     <SettingRow label={$t("about.releaseNotes")}>
       <button
         type="button"
-        class="settings-btn quiet icon-only"
+        class="icon-btn icon-only"
         onclick={controller.openCurrentReleaseNotes}
         aria-label={$t("about.releaseNotes")}
       >
@@ -322,7 +322,7 @@
       {#snippet description()}{controller.WEBSITE_URL}{/snippet}
       <button
         type="button"
-        class="settings-btn quiet icon-only"
+        class="icon-btn icon-only"
         onclick={controller.openWebsiteLink}
         aria-label={$t("about.links.website").replace(/:\s*$/, "")}
       >
@@ -334,7 +334,7 @@
       {#snippet description()}{controller.PROJECT_URL}{/snippet}
       <button
         type="button"
-        class="settings-btn quiet icon-only"
+        class="icon-btn icon-only"
         onclick={controller.openProjectLink}
         aria-label={$t("about.links.project").replace(/:\s*$/, "")}
       >
@@ -346,7 +346,7 @@
       {#snippet description()}{$t("about.reportProblemHint")}{/snippet}
       <button
         type="button"
-        class="settings-btn quiet icon-only"
+        class="icon-btn icon-only"
         onclick={controller.openReportProblem}
         aria-label={$t("about.reportProblem")}
       >
@@ -358,7 +358,7 @@
       {#snippet description()}{$t("about.diagnosticsHint")}{/snippet}
       <button
         type="button"
-        class="settings-btn quiet"
+        class="btn quiet"
         onclick={copyDiagnostics}
       >
         {$t("about.diagnosticsCopy")}
@@ -370,7 +370,7 @@
         {#snippet description()}{$t("about.logFolderHint")}{/snippet}
         <button
           type="button"
-          class="settings-btn quiet icon-only"
+          class="icon-btn icon-only"
           onclick={() => void api.openLogFolder()}
           aria-label={$t("about.logFolder")}
         >
@@ -383,7 +383,7 @@
       {#snippet description()}{$t("about.privacyHint")}{/snippet}
       <button
         type="button"
-        class="settings-btn quiet icon-only"
+        class="icon-btn icon-only"
         onclick={controller.openPrivacyPage}
         aria-label={$t("about.privacy")}
       >
@@ -395,7 +395,7 @@
       {#snippet description()}{$t("about.licencesHint")}{/snippet}
       <button
         type="button"
-        class="settings-btn quiet"
+        class="btn quiet"
         onclick={toggleLicences}
       >
         {showLicences ? $t("about.licencesHide") : $t("about.licencesShow")}
@@ -407,7 +407,7 @@
         <kbd>{formatCombo(shortcutById("openShortcutsHelp").combos[0])}</kbd>
         <button
           type="button"
-          class="settings-btn quiet icon-only"
+          class="icon-btn icon-only"
           onclick={controller.openShortcutsHelp}
           aria-label={$t("commandPalette.keyboardShortcuts")}
         >
@@ -472,7 +472,7 @@
   }
 
   .about-app-name {
-    font-family: var(--font-ui-display, inherit);
+    font-family: var(--font-ui-display);
     font-size: var(--type-subtitle);
     font-weight: 600;
     line-height: 1.2;
@@ -481,7 +481,7 @@
 
   .about-version-text {
     font-size: var(--type-body);
-    color: var(--text-secondary);
+    color: var(--muted);
     line-height: 1.3;
   }
 
@@ -493,7 +493,7 @@
 
   .about-web-hint-text {
     font-size: var(--type-caption);
-    color: var(--text-secondary);
+    color: var(--muted);
     line-height: 1.3;
     max-width: 460px;
   }
@@ -520,8 +520,8 @@
     gap: 6px;
     flex-shrink: 0;
     padding: 3px 10px;
-    font-size: 11.5px;
-    font-weight: 500;
+    font-size: var(--type-caption);
+    font-weight: 400;
     color: var(--tone, var(--muted));
     border: 1px solid color-mix(in srgb, var(--tone, var(--muted)) 45%, transparent);
     border-radius: 999px;
@@ -535,11 +535,11 @@
   }
 
   .about-status-chip .modal-spinner {
-    font-size: 11px;
+    font-size: var(--type-caption);
   }
 
   .about-version-card[data-tone="ok"] { --tone: var(--state-ok); }
-  .about-version-card[data-tone="accent"] { --tone: var(--tab-active-border); }
+  .about-version-card[data-tone="accent"] { --tone: var(--accent); }
   .about-version-card[data-tone="warn"] { --tone: var(--state-warn); }
   .about-version-card[data-tone="busy"] { --tone: var(--muted); }
 
@@ -581,70 +581,18 @@
   }
 
   .about-progress-bar::-webkit-progress-value {
-    background: var(--tab-active-border, var(--accent, #4cc2ff));
+    background: var(--accent);
     border-radius: 2px;
   }
 
   .about-progress-bar::-moz-progress-bar {
-    background: var(--tab-active-border, var(--accent, #4cc2ff));
+    background: var(--accent);
     border-radius: 2px;
   }
 
   .about-progress-label {
     font-size: var(--type-caption);
     color: var(--muted);
-  }
-
-  .settings-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: transparent;
-    border: 1px solid var(--edge-strong);
-    border-radius: var(--radius-control);
-    color: var(--text);
-    padding: 5px 12px;
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .settings-btn:hover {
-    background: var(--surface-raised);
-  }
-
-  .settings-btn.primary {
-    background: var(--text);
-    color: var(--bg);
-    border-color: transparent;
-  }
-
-  .settings-btn.primary:hover {
-    background: var(--text);
-    opacity: 0.85;
-  }
-
-  .settings-btn.quiet {
-    border-color: var(--edge-soft);
-  }
-
-  .settings-btn.quiet:hover {
-    background: var(--surface-raised);
-    border-color: var(--edge-strong);
-  }
-
-  .settings-btn:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  .settings-btn.icon-only {
-    padding: 6px;
-    width: 32px;
-    height: 32px;
-    justify-content: center;
-    box-sizing: border-box;
   }
 
   .about-kbd-wrap {
@@ -670,10 +618,10 @@
   .about-licences {
     max-height: 50vh;
     overflow: auto;
-    font-family: var(--font-mono, var(--font, monospace));
-    font-size: 12px;
+    font-family: var(--font-mono);
+    font-size: var(--type-caption);
     white-space: pre-wrap;
-    background: var(--surface-sunken, var(--surface-canvas));
+    background: var(--surface-canvas);
     border: 1px solid var(--edge-soft);
     border-radius: 6px;
     padding: 12px;

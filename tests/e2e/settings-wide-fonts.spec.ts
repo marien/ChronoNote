@@ -9,10 +9,14 @@ test("the narrow Settings page keeps its controls inside their rows with wider f
   await editor(page).click();
   await page.keyboard.press("ControlOrMeta+Comma");
   await page.waitForSelector(".settings-page");
-  const issues = await page.evaluate(() =>
+  const issues: string[] = [];
+  for (const tab of await page.locator(".settings-page").getByRole("tab").all()) {
+    await tab.click();
+    issues.push(...(await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>(".settings-page .s-control, .settings-page .segmented-option")]
       .filter((el) => el.offsetParent && el.scrollWidth > el.clientWidth + 1)
       .map((el) => `${el.className}: ${el.scrollWidth}>${el.clientWidth} ${el.textContent?.slice(0, 40)}`),
-  );
+    )));
+  }
   expect(issues).toEqual([]);
 });

@@ -41,7 +41,7 @@ test.describe("Person view (F5)", () => {
 
     const pane = page.locator("aside.person-pane");
     await expect(pane).toBeVisible();
-    await expect(pane.locator(".person-title")).toHaveText("@Dana");
+    await expect(pane.locator(".pane-header-title")).toHaveText("@Dana");
 
     const bands = pane.locator(".person-band");
     await expect(bands).toHaveCount(3);
@@ -108,7 +108,7 @@ test.describe("Person view (F5)", () => {
     await expect(page.locator("aside.person-pane")).toHaveCount(0);
     const dialog = page.locator('.modal-card[role="dialog"][aria-label="Person: Dana"]');
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator(".person-title")).toHaveText("@Dana");
+    await expect(dialog.locator(".pane-header-title")).toHaveText("@Dana");
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -148,6 +148,6 @@ test.describe("Person view (F5)", () => {
     await personOption.click();
 
     await expect(pane).toBeVisible();
-    await expect(pane.locator(".person-title")).toHaveText("@Dana");
+    await expect(pane.locator(".pane-header-title")).toHaveText("@Dana");
   });
 });

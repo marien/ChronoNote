@@ -17,15 +17,15 @@
    Border: 1px in the severity colour at 35%
    Background: severity colour at 12% over var(--surface-canvas)
    Colours:
-     info: var(--selected-bg)
+     info: var(--accent)
      success: var(--state-ok)
      warning: var(--state-warn)
      error: var(--state-error)
 */
 
 .info-bar.info {
-  border: 1px solid color-mix(in srgb, var(--selected-bg) 35%, transparent);
-  background: color-mix(in srgb, var(--selected-bg) 12%, var(--surface-canvas));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-canvas));
   color: var(--text);
 }
 .info-bar.info .info-bar-icon {
@@ -81,7 +81,6 @@
   background: var(--surface-raised);
   border: 1px solid var(--edge-strong);
   color: var(--text);
-  font-family: inherit;
   font-size: var(--type-body);
   padding: 0 12px;
   cursor: pointer;

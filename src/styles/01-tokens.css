@@ -21,11 +21,20 @@
   --text: #d4d4d4;
   --muted: #a6a6a6;
   --text-tertiary: #949494; /* D5: 4.6:1 on the dark raised surfaces */
-  --selected-bg: #4a4a4a;
-  --selected-fg: #ffffff;
+  /* K2: one accent, here neutral (the grayscale mode has no hue). `-fill` with `--on-accent` on it: main button,
+     switch that is on, chosen day. Plain: links, active tab, selection bar, outline of a filter that is on. */
+  --accent-fill: var(--text);
+  --on-accent: var(--bg);
+  --accent: var(--text);
+  --edge-control: #8a8a8a; /* a switch that is off: 3:1 or better on every surface */
+  --surface-hover: color-mix(in srgb, var(--text) 8%, transparent);
+  --row-selected: var(--surface-raised);
+  --segment-track: var(--surface-canvas);
+  --segment-on: var(--surface-raised);
+  --segment-edge: transparent;
+  --scrim: rgba(0, 0, 0, 0.5);
   --status-fg: #f0f0f0;
   --highlight: rgba(255, 255, 255, 0.25);
-  --tab-active-border: var(--text);
   --caret-color: #ffffff;
   /* Neutral, deliberately hue-independent of the color/grayscale toggle:
      this backdrop needs to stay legible under every possible foreground —
@@ -39,6 +48,7 @@
 
   /* Type ramp (proposal A1) */
   --type-caption: 12px;
+  --type-list: 13px;
   --type-body: 14px;
   --type-subtitle: 20px;
 
@@ -101,15 +111,18 @@
     --edge-soft: rgba(0, 0, 0, 0.09);
     --edge-strong: rgba(0, 0, 0, 0.16);
     --state-ok: #257b53; /* D5: 4.6:1 on the light chrome */
-    --state-warn: #b5771f;
+    --state-warn: #9a5b00;
     --state-error: #c4463e;
     --spell-error: #c4463e;
 
     --text: #1b1b1b;
     --muted: #5f5f5f;
     --text-tertiary: #757575; /* D5: 4.6:1 on white */
-    --selected-bg: #d6d6d6;
-    --selected-fg: #000000;
+    --edge-control: #767676;
+    --segment-track: var(--surface-raised);
+    --segment-on: #ffffff;
+    --segment-edge: var(--edge-strong);
+    --scrim: rgba(0, 0, 0, 0.3);
     --status-fg: #1b1b1b;
     --highlight: rgba(0, 0, 0, 0.15);
     --caret-color: #000000;
@@ -130,15 +143,18 @@
   --edge-soft: rgba(0, 0, 0, 0.09);
   --edge-strong: rgba(0, 0, 0, 0.16);
   --state-ok: #257b53; /* D5: 4.6:1 on the light chrome */
-  --state-warn: #b5771f;
+  --state-warn: #9a5b00;
   --state-error: #c4463e;
   --spell-error: #c4463e;
 
   --text: #1b1b1b;
   --muted: #5f5f5f;
   --text-tertiary: #757575; /* D5: 4.6:1 on white */
-  --selected-bg: #d6d6d6;
-  --selected-fg: #000000;
+  --edge-control: #767676;
+  --segment-track: var(--surface-raised);
+  --segment-on: #ffffff;
+  --segment-edge: var(--edge-strong);
+  --scrim: rgba(0, 0, 0, 0.3);
   --status-fg: #1b1b1b;
   --highlight: rgba(0, 0, 0, 0.15);
   --caret-color: #000000;
@@ -184,10 +200,10 @@
    the separate Legacy mode is gone). Chrome accent stays the option-B blue.
    Declared after :root so it wins on source order. */
 [data-color-mode="color"] {
-  --selected-bg: #0a74c2; /* D5: white text 4.9:1 (was 3.95) */
-  --selected-fg: #ffffff;
+  --accent-fill: #0a74c2; /* D5: white text 4.9:1 (was 3.95) */
+  --on-accent: #ffffff;
+  --accent: #4cb2ff;
   --highlight: rgba(245, 200, 66, 0.28);
-  --tab-active-border: #38bdf8;
 
   --glyph-open-color: #ff6b6b;
   --glyph-open-weight: bold;
@@ -208,10 +224,10 @@
 
 @media (prefers-color-scheme: light) {
   [data-color-mode="color"]:not([data-theme="dark"]) {
-    --selected-bg: #0a6fc2;
-    --selected-fg: #ffffff;
+    --accent-fill: #0a6fc2;
+    --on-accent: #ffffff;
+    --accent: #0a6fc2;
     --highlight: rgba(245, 200, 66, 0.45);
-    --tab-active-border: #0d6f8a; /* D5 */
 
     --glyph-open-color: #d9383a;
     --glyph-done-color: #2b8a3e;
@@ -220,14 +236,14 @@
     --glyph-followup-color: #0066b8;
     --glyph-assignee-bg: rgba(0, 102, 184, 0.12);
     --glyph-assignee-color: #0066b8;
-    --glyph-emphasis-color: #f08c00;
+    --glyph-emphasis-color: #9a5b00;
   }
 }
 [data-color-mode="color"][data-theme="light"] {
-  --selected-bg: #0a6fc2;
-  --selected-fg: #ffffff;
+  --accent-fill: #0a6fc2;
+  --on-accent: #ffffff;
+  --accent: #0a6fc2;
   --highlight: rgba(245, 200, 66, 0.45);
-  --tab-active-border: #0d6f8a; /* D5 */
 
   --glyph-open-color: #d9383a;
   --glyph-done-color: #2b8a3e;
@@ -236,7 +252,7 @@
   --glyph-followup-color: #0066b8;
   --glyph-assignee-bg: rgba(0, 102, 184, 0.12);
   --glyph-assignee-color: #0066b8;
-  --glyph-emphasis-color: #f08c00;
+  --glyph-emphasis-color: #9a5b00;
 }
 
 * {
@@ -250,6 +266,11 @@ body,
 #app {
   height: 100%;
   height: var(--app-vvh, 100dvh);
+}
+
+/* T1: no joined characters. `=>` and `www` are single letters to type in, so they must look like it. */
+:root {
+  font-variant-ligatures: none;
 }
 
 body {
@@ -283,25 +304,41 @@ body {
   font-size: var(--type-caption);
 }
 
+/* T2: controls take the app's font; browsers give them Arial. Their own `font` also resets the ligatures. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-variant-ligatures: inherit;
+}
+
+/* T3: lists read a size larger on a phone. */
+@media (pointer: coarse) and (max-width: 600px) {
+  :root {
+    --type-list: 14px;
+  }
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--text-tertiary);
   opacity: 1;
 }
 
-/* Shared two-tone keyboard focus ring (proposal A4) */
-:is(
-  .btn-primary,
+/* Shared two-tone keyboard focus ring (proposal A4). `:where`: the ids in the list gave the whole rule the strength of an
+   id, so no component could adjust it (C5). */
+:where(
+  .btn,
   .icon-btn,
-  .settings-btn,
-  .telemetry-btn,
+  .segmented-option,
+  .filter-chip,
   .find-btn,
   .cal-nav,
   .cal-today-btn,
   .win-btn,
   .modal-close-btn,
   .tab-close,
-  .drawer-close-btn,
   .drawer-tab-close,
   .chip-remove-btn,
   .tab,
@@ -317,6 +354,15 @@ textarea::placeholder {
 ):focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+}
+/* Inside, because the segment beside it would cover a ring around it. */
+.segmented-option:focus-visible,
+/* A selected row draws its bar with a box-shadow too; with the focus on it, the ring wins. */
+.modal-item.selected:focus-visible,
+.onedrive-folder-row.selected:focus-visible,
+.drawer-tab-item.active:focus-visible,
+#top-bar .tab.mobile-active-tab.active:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 
 

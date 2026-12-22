@@ -217,7 +217,7 @@ function contentOfOutbox(outbox: Outbox): string {
 
 // --- Keeping the files up to date ---
 
-/** Setting: keep the companion files up to date (Settings → Notes & Sync). */
+/** Setting: keep the companion files up to date (Settings → Notes & sync). */
 export const phoneCompanionEnabled = writable(false);
 
 /** How long after the last edit meetings are rebuilt; edits rarely change the meetings, so there is no hurry. */
