@@ -47,12 +47,14 @@ export function isBlockedByPolicy(message: string): boolean {
  * rather than an unhandled rejection, since the launch call is never
  * awaited by anything that would catch it. */
 export async function checkForUpdates(): Promise<void> {
+  if (installRunning) return;
   updateStatus.set("checking");
   updateErrorMessage.set(null);
   updateErrorDuring.set("check");
   try {
     // Rust `check_update` (update_install.rs): the stable or the early channel's manifest.
     const result = await api.checkUpdate(get(earlyUpdates));
+    if (installRunning) return; // going back was chosen meanwhile (§555): the screen shows that now
     if (result) {
       updateAvailableVersion.set(result.version);
       updateReleaseNotes.set(result.body ?? null);
@@ -65,6 +67,7 @@ export async function checkForUpdates(): Promise<void> {
       updateStatus.set("upToDate");
     }
   } catch (e) {
+    if (installRunning) return;
     updateStatus.set("error");
     updateErrorMessage.set(errorMessage(e));
   }
@@ -116,10 +119,12 @@ export async function retryInstall(): Promise<void> {
   await (lastInstall === null ? downloadAndInstallUpdate() : install(lastInstall));
 }
 let lastInstall: string | null = null;
+let installRunning = false;
 
 /** `previous`: that earlier version instead of the update that was found. */
 async function install(previous: string | null): Promise<void> {
-  if (get(updateStatus) === "downloading") return;
+  if (installRunning) return;
+  installRunning = true;
   lastInstall = previous;
   updateStatus.set("downloading");
   updateInstalling.set(false);
@@ -130,10 +135,12 @@ async function install(previous: string | null): Promise<void> {
   try {
     // The process exits without the window-close barrier once the installer
     // starts, so write out anything still waiting on its autosave first.
-    if (!(await confirmNothingUnsaved("update"))) {
+    if (!(await confirmNothingUnsaved(previous ? "goBack" : "update"))) {
       updateStatus.set(get(updateAvailableVersion) ? "available" : "idle");
       return;
     }
+    // Coming forward from there later, that version is the one to go back to, not the one that is left now.
+    if (previous) saveRunVersions(previous, null);
     await new Promise<void>((resolve, reject) => {
       const channel = new Channel<InstallEvent>();
       channel.onmessage = (e) => {
@@ -169,11 +176,14 @@ async function install(previous: string | null): Promise<void> {
     // A Windows policy block gets a plain-language explanation up front, with the raw reason kept after it.
     updateErrorMessage.set(isBlockedByPolicy(raw) ? `${get(t)("about.error.blockedByPolicy", undefined)} (${raw})` : raw);
   } finally {
+    installRunning = false;
     if (launchTimer) clearTimeout(launchTimer);
   }
 }
 
 const RUN_VERSIONS_KEY = "chrononote:runVersions";
+/** Set by `bringToFrontAfterUpdate`. */
+export const RAISED_AFTER_UPDATE_KEY = "chrononote.raisedAfterUpdate";
 
 /** 0.41.0-2 < 0.41.0 < 0.41.1; anything unreadable counts as not older. */
 export function isOlderVersion(a: string, b: string): boolean {
@@ -187,8 +197,25 @@ export function isOlderVersion(a: string, b: string): boolean {
   return i !== -1 && x[i] < y[i];
 }
 
-/** At start (§555): notes which version ran before this one, on this computer only. `lastSeen` stands in for it at the
- * first start of a version that keeps track. After going back there is nothing older to go back to. */
+function saveRunVersions(now: string, before: string | null): void {
+  try {
+    localStorage.setItem(RUN_VERSIONS_KEY, JSON.stringify({ now, before }));
+  } catch {
+    // Only the way back is missing at the next start.
+  }
+}
+
+/** The version before this one, at the first start of a version that keeps track: the last one that raised its window
+ * after an update, else the last one whose notice was seen (which can lag behind). A beta of that time can't be gone
+ * back to: it has no `latest.json`. */
+function firstKnownVersion(running: string, lastSeen: string | null): string | null {
+  const raised = localStorage.getItem(RAISED_AFTER_UPDATE_KEY);
+  const version = raised && raised !== running ? raised : lastSeen;
+  return version?.includes("-") ? null : version;
+}
+
+/** At start (§555), before the window is raised after an update: notes which version ran before this one, on this
+ * computer only. After going back there is nothing older to go back to. */
 export function rememberVersion(running: string, lastSeen: string | null): void {
   let now: string | null = null;
   let before: string | null = null;
@@ -200,14 +227,11 @@ export function rememberVersion(running: string, lastSeen: string | null): void 
   } catch {
     // Unreadable: as if this is the first start.
   }
-  if (now !== running) before = now ?? lastSeen;
+  if (now === null) before = firstKnownVersion(running, lastSeen);
+  else if (now !== running) before = now;
   if (before && !isOlderVersion(before, running)) before = null;
   previousVersion.set(before);
-  try {
-    localStorage.setItem(RUN_VERSIONS_KEY, JSON.stringify({ now: running, before }));
-  } catch {
-    // Only the way back is missing at the next start.
-  }
+  saveRunVersions(running, before);
 }
 
 /** "Restart to finish" — only needed when `downloadAndInstallUpdate`

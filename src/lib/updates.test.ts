@@ -80,6 +80,41 @@ describe("going back to the previous version (§555)", () => {
     expect(before()).toBeNull();
   });
 
+  it("at the first start prefers the version that raised its window, and offers no old beta", () => {
+    localStorage.setItem("chrononote.raisedAfterUpdate", "0.40.5");
+    updates.rememberVersion("0.41.0", "0.39.0"); // the notice of 0.40.5 was never clicked
+    expect(before()).toBe("0.40.5");
+    localStorage.clear();
+    updates.rememberVersion("0.41.0", "0.40.0-2");
+    expect(before()).toBeNull();
+  });
+
+  it("after going back, the next update offers that version, not the one that was left", async () => {
+    updates.rememberVersion("0.41.0", "0.40.5");
+    await updates.goBackToPreviousVersion();
+    updates.rememberVersion("0.41.1", "0.40.5"); // 0.40.5 itself keeps no track
+    expect(before()).toBe("0.40.5");
+  });
+
+  it("a check that answers late does not hide the running install, and nothing installs beside it", async () => {
+    stores.previousVersion.set("0.40.5");
+    let answer!: (v: unknown) => void;
+    updaterMock.check.mockReturnValueOnce(new Promise((r) => (answer = r)));
+    const check = updates.checkForUpdates();
+    let finish!: () => void;
+    coreMock.invoke.mockReturnValueOnce(new Promise<void>((r) => (finish = r)));
+    const going = updates.goBackToPreviousVersion();
+    answer(fakeUpdate());
+    await check;
+    expect(get(stores.updateStatus)).toBe("downloading");
+    stores.updateAvailableVersion.set("9.9.9");
+    await updates.downloadAndInstallUpdate();
+    expect(coreMock.invoke).toHaveBeenCalledTimes(1);
+    finish();
+    await going;
+    expect(gateMock.confirmNothingUnsaved).toHaveBeenCalledWith("goBack");
+  });
+
   it("asks for exactly that version, and Try again does so once more", async () => {
     stores.previousVersion.set("0.40.5");
     stores.updateAvailableVersion.set("9.9.9");

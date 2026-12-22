@@ -1,4 +1,4 @@
-# §555: updates come in once a month, as one batch, and never within three days of their release: a tampered package is
+# §555: updates come in once a month and are taken together, and never within three days of their release: a tampered package is
 # usually found within that time. Security updates ignore both and come at once.
 version: 2
 updates:

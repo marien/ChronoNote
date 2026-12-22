@@ -652,6 +652,8 @@ export type TranslationParams = {
   "unsavedNotes.title": undefined;
   "unsavedNotes.lead": undefined;
   "unsavedNotes.kept": undefined;
+  "unsavedNotes.keptGoBack": undefined;
+  "unsavedNotes.goBackAnyway": undefined;
   "unsavedNotes.notKept": undefined;
   "unsavedNotes.stillFailing": { count: number };
   "unsavedNotes.retry": undefined;

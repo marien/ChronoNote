@@ -261,6 +261,7 @@ export async function initApp() {
     wirePhoneCompanion();
     wirePhoneInboxUi();
   }
+  if (get(backendKind) === "desktop") rememberVersion(version, cfg.lastSeenVersion ?? null);
   // #50: a first launch after an in-place update shows a one-time
   // "Updated to vX.Y.Z" status-bar link (see StatusBar.svelte); a fresh
   // install or a config from before this field existed has no prior
@@ -277,7 +278,6 @@ export async function initApp() {
       // Best-effort bookkeeping — worst case the notice repeats next launch.
     });
   }
-  if (get(backendKind) === "desktop") rememberVersion(version, cfg.lastSeenVersion ?? null);
   // §update-check: a silent background check, never blocking app-ready.
   // Quiet by design — "no update" and a failed check both leave no trace
   // beyond the About drawer; only "an update is available" shows anything

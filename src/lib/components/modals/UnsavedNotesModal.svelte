@@ -34,7 +34,11 @@
               <li>{name}</li>
             {/each}
           </ul>
-          {gate.kept ? $t("unsavedNotes.kept") : $t("unsavedNotes.notKept")}
+          {!gate.kept
+            ? $t("unsavedNotes.notKept")
+            : gate.reason === "goBack"
+              ? $t("unsavedNotes.keptGoBack")
+              : $t("unsavedNotes.kept")}
           <div role="status">{gate.retries > 0 ? $t("unsavedNotes.stillFailing", { count: gate.retries }) : ""}</div>
         </div>
       </div>
@@ -50,7 +54,9 @@
             ? $t("unsavedNotes.closeAnyway")
             : gate.reason === "update"
               ? $t("unsavedNotes.updateAnyway")
-              : $t("unsavedNotes.switchAnyway")}
+              : gate.reason === "goBack"
+                ? $t("unsavedNotes.goBackAnyway")
+                : $t("unsavedNotes.switchAnyway")}
         </button>
         <button class="dialog-btn" onclick={stayWithUnsaved}>
           {$t("common.cancel")}

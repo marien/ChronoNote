@@ -528,8 +528,7 @@ export const nl = {
   "about.goBack": ({ version }) => `Terug naar versie ${version}`,
   "about.goBackHint": () => "Voor als deze versie problemen geeft. Je notities blijven zoals ze zijn.",
   "about.goBackButton": () => "Terugzetten…",
-  "about.goBackConfirm": () =>
-    "ChronoNote sluit en opent weer als die versie. Je notities en instellingen blijven; instellingen die die versie nog niet kent, krijgen weer hun standaardwaarde.",
+  "about.goBackConfirm": () => "ChronoNote sluit en opent weer als die versie. Je notities en instellingen blijven.",
   "about.goBackNow": () => "Nu terugzetten",
   "about.version.label": () => "Versie",
   "about.chip.alwaysCurrent": () => "Altijd actueel",
@@ -657,6 +656,9 @@ export const nl = {
   "unsavedNotes.title": () => "Nog Niet Opgeslagen",
   "unsavedNotes.lead": () => "ChronoNote kon de laatste tekst niet opslaan van:",
   "unsavedNotes.kept": () => "De tekst is bewaard op dit apparaat en komt bij de volgende start in de notitie.",
+  "unsavedNotes.keptGoBack": () =>
+    "De tekst is bewaard op dit apparaat, maar een oudere versie zet hem misschien niet terug in de notitie. Sla voor de zekerheid een kopie op.",
+  "unsavedNotes.goBackAnyway": () => "Toch terugzetten",
   "unsavedNotes.notKept": () => "De tekst kon ook niet op dit apparaat worden bewaard. Sla eerst een kopie op.",
   "unsavedNotes.stillFailing": ({ count }) => `Nog steeds niet opgeslagen (${count}× opnieuw geprobeerd).`,
   "unsavedNotes.retry": () => "Opnieuw proberen",

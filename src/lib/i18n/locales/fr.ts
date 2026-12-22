@@ -537,8 +537,7 @@ export const fr = {
   "about.goBack": ({ version }) => `Revenir à la version ${version}`,
   "about.goBackHint": () => "Si cette version pose problème. Vos notes restent telles quelles.",
   "about.goBackButton": () => "Revenir…",
-  "about.goBackConfirm": () =>
-    "ChronoNote se ferme et se rouvre dans cette version. Vos notes et réglages restent ; les réglages qu’elle ne connaît pas encore reprennent leur valeur par défaut.",
+  "about.goBackConfirm": () => "ChronoNote se ferme et se rouvre dans cette version. Vos notes et réglages sont conservés.",
   "about.goBackNow": () => "Revenir maintenant",
   "about.version.label": () => "Version",
   "about.chip.alwaysCurrent": () => "Toujours à jour",
@@ -669,6 +668,9 @@ export const fr = {
   "unsavedNotes.title": () => "Pas encore enregistré",
   "unsavedNotes.lead": () => "ChronoNote n'a pas pu enregistrer le dernier texte de :",
   "unsavedNotes.kept": () => "Le texte est conservé sur cet appareil et sera remis dans la note au prochain démarrage.",
+  "unsavedNotes.keptGoBack": () =>
+    "Le texte est conservé sur cet appareil, mais une version plus ancienne ne le remettra peut-être pas dans la note. Enregistrez une copie par sécurité.",
+  "unsavedNotes.goBackAnyway": () => "Revenir quand même",
   "unsavedNotes.notKept": () => "Le texte n'a pas pu être conservé sur cet appareil non plus. Enregistrez d'abord une copie.",
   "unsavedNotes.stillFailing": ({ count }) => `Toujours pas enregistré (${count} nouvelles tentatives).`,
   "unsavedNotes.retry": () => "Réessayer",
