@@ -205,7 +205,8 @@ test.describe("the Peek button next to the occurrence hint", () => {
   test("opens Peek on that section without the global shortcut", async ({ page }) => {
     await seed(page, { hint: true });
     await goToLine(page, BODY); // the hint shows after the title of the section the caret is in
-    const button = page.locator(".occ-hint-peek");
+    // Behind that title: on a busy machine it can still be behind the one the caret came past.
+    const button = page.locator(".cm-line", { hasText: "Weekly sync" }).locator(".occ-hint-peek");
     await expect(button).toHaveCount(1);
     await expect(button).toHaveAttribute("title", "Peek at this section");
     await button.dispatchEvent("mousedown");
