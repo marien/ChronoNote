@@ -15,7 +15,7 @@ export function memoryDb(): MemoryDb {
   let lastWriter: Promise<void> = Promise.resolve();
 
   const transaction = (names: string | string[], mode: IDBTransactionMode = "readonly") => {
-    const writes: { store: string; key: string | null; value?: any; deleted?: boolean }[] = [];
+    const writes: { store: string; key: string | null; value?: unknown; deleted?: boolean }[] = [];
     const view = (store: string): Map<string, any> => {
       const m = new Map(stores[store] ?? new Map());
       for (const w of writes) {
@@ -36,7 +36,7 @@ export function memoryDb(): MemoryDb {
     const t: any = {
       objectStore: (name: string) => {
         if (![names].flat().includes(name)) throw new Error(`store ${name} is not part of this transaction`);
-        const request = (run: () => any) => {
+        const request = (run: () => unknown) => {
           if (done) throw new Error("the transaction has finished");
           const req: any = {};
           pending++;
@@ -51,7 +51,7 @@ export function memoryDb(): MemoryDb {
           );
           return req;
         };
-        const write = (w: { key: string | null; value?: any; deleted?: boolean }) => {
+        const write = (w: { key: string | null; value?: unknown; deleted?: boolean }) => {
           if (mode !== "readwrite") throw new Error("a read-only transaction cannot write");
           return request(() => void writes.push({ store: name, ...w }));
         };
@@ -59,7 +59,7 @@ export function memoryDb(): MemoryDb {
           get: (key: string) => request(() => structuredClone(view(name).get(key))),
           getAllKeys: () => request(() => [...view(name).keys()]),
           getAll: () => request(() => structuredClone([...view(name).values()])),
-          put: (value: any, key: string) => write({ key, value: structuredClone(value) }),
+          put: (value: unknown, key: string) => write({ key, value: structuredClone(value) }),
           delete: (key: string) => write({ key, deleted: true }),
           clear: () => write({ key: null }),
         };

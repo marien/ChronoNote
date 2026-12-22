@@ -8,6 +8,14 @@ import { memoryDb, type MemoryDb } from "../testing/idbStub";
 const A = "2026-12-01.txt";
 const B = "2026-12-02.txt";
 
+/** Private parts of the engine the tests replace. */
+interface Internals {
+  getValidAccessToken(): Promise<string>;
+  saveCache(): Promise<void>;
+}
+const signIn = (engine: WebOneDriveSyncEngine) =>
+  vi.spyOn(engine as unknown as Internals, "getValidAccessToken").mockResolvedValue("tok");
+
 /** A small stand-in for OneDrive: files with etags, a delta that returns what changed since the link. */
 class FakeDrive {
   files = new Map<string, { id: string; etag: string; content: string; seq: number }>();
@@ -56,7 +64,7 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     drive = new FakeDrive();
     mem = memoryDb();
     engine = new WebOneDriveSyncEngine(async () => mem.db, drive.client());
-    vi.spyOn(engine as any, "getValidAccessToken").mockResolvedValue("tok");
+    signIn(engine);
     await engine.setFolder({ folderId: "f", folderPath: "/N" });
     drive.put(A, "one\n");
     drive.put(B, "x\n");
@@ -98,11 +106,11 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
 
   it("app killed after an upload, before the bookkeeping is saved; user types on; sync again", async () => {
     await type(A, "one\ntwo\n");
-    const save = vi.spyOn(engine as any, "saveCache").mockImplementation(() => new Promise(() => {}));
+    const save = vi.spyOn(engine as unknown as Internals, "saveCache").mockImplementation(() => new Promise(() => {}));
     void engine.syncNow();
     await vi.waitFor(() => expect(save).toHaveBeenCalled());
     engine = new WebOneDriveSyncEngine(async () => mem.db, drive.client());
-    vi.spyOn(engine as any, "getValidAccessToken").mockResolvedValue("tok");
+    signIn(engine);
     await type(A, "one\ntwo\nthree\n");
     await engine.syncNow();
     await engine.syncNow();
@@ -112,11 +120,11 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
   it("the laptop creates today's note between this device's listing and its upload", async () => {
     const T = "2026-12-22.txt";
     await type(T, "phone note\n");
-    const c = drive.client() as any;
+    const c = drive.client();
     const orig = c.getFolderDelta;
-    c.getFolderDelta = async (...a: any[]) => { const r = await orig(...a); if (!drive.files.has(T)) drive.put(T, "laptop note\n"); return r; };
+    c.getFolderDelta = async (...a: Parameters<typeof orig>) => { const r = await orig(...a); if (!drive.files.has(T)) drive.put(T, "laptop note\n"); return r; };
     engine = new WebOneDriveSyncEngine(async () => mem.db, c);
-    vi.spyOn(engine as any, "getValidAccessToken").mockResolvedValue("tok");
+    signIn(engine);
     await engine.syncNow();
     await engine.syncNow();
     await engine.syncNow();
@@ -127,7 +135,7 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
   /** The app starts again: only what the database holds is left. */
   const restart = (client = drive.client()) => {
     engine = new WebOneDriveSyncEngine(async () => mem.db, client);
-    vi.spyOn(engine as any, "getValidAccessToken").mockResolvedValue("tok");
+    signIn(engine);
   };
 
   it("a changed line, sent without an answer and changed again, is no conflict", async () => {
@@ -144,9 +152,9 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
 
   it("text typed while the sync is busy is never replaced, and the other change still arrives", async () => {
     drive.put(A, "one\nlaptop\n");
-    const c = drive.client() as any;
+    const c = drive.client();
     const down = c.downloadFileContent;
-    c.downloadFileContent = async (...a: any[]) => {
+    c.downloadFileContent = async (...a: Parameters<typeof down>) => {
       const r = await down(...a);
       if (local(A) === "one\n") setTimeout(() => void type(A, "one\nphone\n"), 0);
       await new Promise((ok) => setTimeout(ok, 5));
@@ -164,18 +172,20 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
   it("a note deleted during a sync is still deleted in OneDrive by the next one", async () => {
     await engine.recordLocalDelete(B);
     mem.stores.notes_cloud.delete(B);
-    const c = drive.client() as any;
-    c.deleteItem = vi.fn(async () => {
-      if (c.deleteItem.mock.calls.length === 1) {
+    const c = drive.client();
+    const deleted: string[] = [];
+    c.deleteItem = async (_token, id) => {
+      deleted.push(id);
+      if (deleted.length === 1) {
         await engine.recordLocalDelete(A);
         mem.stores.notes_cloud.delete(A);
       }
       return "deleted";
-    });
+    };
     restart(c);
     await engine.syncNow();
     await engine.syncNow();
-    expect(c.deleteItem.mock.calls.map((x: any[]) => x[1])).toEqual([`id-${B}`, `id-${A}`]);
+    expect(deleted).toEqual([`id-${B}`, `id-${A}`]);
   });
 
   it("a few notes gone from OneDrive go to the trash here", async () => {
@@ -183,7 +193,7 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     drive.files.clear();
     await engine.syncNow();
     expect(local(A)).toBeUndefined();
-    expect(mem.stores.meta.get("trash").map((x: any) => [x.filename, x.content])).toEqual([[A, "one\n"], [B, "x\n"]]);
+    expect(mem.stores.meta.get("trash").map((x: { filename: string; content: string }) => [x.filename, x.content])).toEqual([[A, "one\n"], [B, "x\n"]]);
     expect(await engine.listHeldRemovals()).toEqual([]);
   });
 

@@ -13,12 +13,13 @@ const seed = {
 /** Makes the "disk" refuse every note, or accept them again. */
 async function lockDisk(page: Page, locked: boolean) {
   await page.evaluate((on) => {
-    const mock = window.__CHRONO_MOCK__! as any;
-    mock.realInvoke ??= mock.invoke.bind(mock);
+    type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+    const mock = window.__CHRONO_MOCK__! as unknown as { invoke: Invoke; realInvoke?: Invoke };
+    const real = (mock.realInvoke ??= mock.invoke.bind(mock));
     mock.invoke = on
-      ? (cmd: string, args: unknown) =>
-          cmd === "write_note" ? Promise.reject("The process cannot access the file (os error 32)") : mock.realInvoke(cmd, args)
-      : mock.realInvoke;
+      ? (cmd, args) =>
+          cmd === "write_note" ? Promise.reject("The process cannot access the file (os error 32)") : real(cmd, args)
+      : real;
   }, locked);
 }
 
