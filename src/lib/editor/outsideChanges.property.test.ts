@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import fc from "fast-check";
 import { ChangeSet, EditorSelection, Transaction } from "@codemirror/state";
 import { editorChanges } from "./editorChanges";
 import { createTestEditor, type TestEditor } from "../testing/testEditor";
+
+// Hundreds of editors per test: 1 to 2 s alone, over the usual 5 s on a busy machine.
+vi.setConfig({ testTimeout: 20_000 });
 
 const editors: TestEditor[] = [];
 
