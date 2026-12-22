@@ -205,8 +205,9 @@ test.describe("Week review (feature review A3 / §432)", () => {
       await expect(title).toHaveText(text);
       await expect(pane.locator(".week-review-footer")).toHaveCount(footer);
       // At most a few letters of the date range fall away, never the week.
-      const seen = await title.evaluate((el) => el.clientWidth / el.scrollWidth);
-      expect(seen, `${width}px`).toBeGreaterThan(0.85);
+      await expect
+        .poll(() => title.evaluate((el) => el.clientWidth / el.scrollWidth), { message: `${width}px` })
+        .toBeGreaterThan(0.85);
     }
   });
 });

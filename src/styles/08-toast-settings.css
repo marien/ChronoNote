@@ -291,6 +291,11 @@ kbd {
 .s-row.stack .s-control {
   width: 100%;
 }
+/* A long label (German "Notizen aus einer Datei importieren") takes a second line rather than leave a phone's row. */
+.s-row.stack .s-control .btn {
+  max-width: 100%;
+  white-space: normal;
+}
 /* A toggle row: the whole row is the label, the switch sits at its right edge. */
 .s-row.toggle-switch {
   display: flex;
