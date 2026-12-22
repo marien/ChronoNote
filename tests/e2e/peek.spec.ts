@@ -372,7 +372,7 @@ test.describe("peek mode: tests with their own seed", () => {
       ["command palette", "ControlOrMeta+K", "commandPalette"],
       ["Settings", "ControlOrMeta+Comma", "settings"],
       ["date picker", "ControlOrMeta+O", "date"],
-      ["Shortcuts & Symbols", "ControlOrMeta+Slash", "shortcuts"],
+      ["Shortcuts & symbols", "ControlOrMeta+Slash", "shortcuts"],
     ];
     for (const [name, combo, kind] of shortcuts) {
       test(`the ${name} shortcut ends Peek and opens the ${name}`, async ({ page }) => {
@@ -442,6 +442,7 @@ test.describe("peek mode: tests with their own seed", () => {
     test("Settings has the Peek settings and no enable switch", async ({ page }) => {
       await editor(page).click();
       await page.keyboard.press("ControlOrMeta+Comma");
+      await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Peek", exact: true }).click();
       const settings = page.locator(".settings-modal-card, .settings-page");
       await expect(settings.getByLabel("Background opacity, out of focus", { exact: true })).toHaveCount(1);
       await expect(settings.getByLabel("Fit the window height to the section", { exact: true })).toHaveCount(1);
@@ -477,7 +478,7 @@ const peekRange = (page: Page, label: string) => page.locator(".settings-modal-c
 async function openPeekSettings(page: Page) {
   await editor(page).click();
   await page.keyboard.press("ControlOrMeta+Comma");
-  await expect(page.locator(".settings-modal-card, .settings-page")).toBeVisible();
+  await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Peek", exact: true }).click();
   await peekRange(page, "Background opacity, out of focus").scrollIntoViewIfNeeded();
 }
 
@@ -532,6 +533,7 @@ test.describe("peek feedback round 3 (#126)", () => {
   test("the in-focus opacity (default 95%) and the fade time are settings", async ({ page }) => {
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Peek", exact: true }).click();
     await expect(peekRange(page, "Background opacity, in focus")).toHaveValue("95");
     await expect(peekRange(page, "Fade to out of focus after (seconds)")).toHaveValue("1");
   });

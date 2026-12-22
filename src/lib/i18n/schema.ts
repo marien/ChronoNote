@@ -218,7 +218,7 @@ export type TranslationParams = {
   "shortcuts.zoomFont.label": undefined;
   "shortcuts.keyTips.label": undefined;
 
-  // Shortcuts & Symbols drawer (`ShortcutsModal.svelte`) chrome and the
+  // Shortcuts & symbols drawer (`ShortcutsModal.svelte`) chrome and the
   // glyph-legend explanations. "Delegated" and the section-headers hint
   // weave `<kbd>` examples into the middle of the sentence — split into
   // `.partN` keys around each literal `<kbd>` (see their call site),

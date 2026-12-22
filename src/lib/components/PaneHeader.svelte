@@ -10,16 +10,18 @@
     icon: IconName;
     title: string;
     onClose: () => void;
+    /** What the cross says to a screen reader; "Close dialog" unless given. */
+    closeLabel?: string;
     children?: Snippet;
   }
-  let { icon, title, onClose, children }: Props = $props();
+  let { icon, title, onClose, closeLabel, children }: Props = $props();
 </script>
 
 <div class="modal-input-wrap modal-title pane-header">
   <Icon name={icon} size={16} />
   <span class="pane-header-title" {title}>{title}</span>
   {@render children?.()}
-  <button type="button" class="icon-btn modal-close-btn" aria-label={$t("common.closeDialog")} onclick={onClose}>
+  <button type="button" class="icon-btn modal-close-btn" aria-label={closeLabel ?? $t("common.closeDialog")} onclick={onClose}>
     <Icon name="close" size={14} />
   </button>
 </div>

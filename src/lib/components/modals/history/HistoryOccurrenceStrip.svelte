@@ -424,7 +424,7 @@
   color: var(--muted);
 }
 
-.history-occ-tab.today .history-occ-date {
+.history-occ-tab.today:not(.active) .history-occ-date {
   opacity: 1;
   color: var(--accent);
 }
@@ -440,6 +440,13 @@
 
 .history-occ-tab.active:global(.future) {
   box-shadow: inset 0 -2px 0 var(--state-ok);
+}
+
+/* C5: after the lines above, which would hide it; inside, because the strip clips. */
+.history-occ-tab.active:focus-visible,
+.history-occ-tab.active:global(.past):focus-visible,
+.history-occ-tab.active:global(.future):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 
 /* Chat feedback: "keep today's tab button and destination section tab

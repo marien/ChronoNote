@@ -22,7 +22,7 @@ The test suite `src/lib/calendarSpecTables.test.ts` reads every table in this fi
 
 ### C1. Opt-in setting, `.agenda.json` source, and platform/date gating
 
-Calendar sync is opt-in (Settings → Notes & Sync → Calendar, hidden until enabled), reads `.agenda.json` from the notes folder root (or from the connected OneDrive folder in the web app, converting any declared `timezone` to local time), and is offered only on a dated tab for today or later (grayed out until `.agenda.json` exists).
+Calendar sync is opt-in (Settings → Notes & sync → Calendar, hidden until enabled), reads `.agenda.json` from the notes folder root (or from the connected OneDrive folder in the web app, converting any declared `timezone` to local time), and is offered only on a dated tab for today or later (grayed out until `.agenda.json` exists).
 
 Not run as a table: setting visibility, filesystem/OneDrive reading, timezone conversion of `.agenda.json`, tab date gating, and toolbar button state live outside the pure section reconciler.
 

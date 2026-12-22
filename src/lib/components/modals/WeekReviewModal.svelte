@@ -50,7 +50,12 @@
   }
   let { docked = false }: Props = $props();
 
-  const isCompactHeader = $derived(!docked && $windowWidth < 600);
+  /** Width of the docked pane. Beside the five buttons the full title needs 415 px, the short one 370 with the pane's
+   * icon and 325 without (the usual width in a window of 1100 px); narrower, the tools go to the bottom. */
+  let paneWidth = $state(1000);
+  const headerWidth = $derived(docked ? paneWidth : $windowWidth < 600 ? 0 : 1000);
+  const isCompactTitle = $derived(headerWidth < 415);
+  const isCompactHeader = $derived(headerWidth < 325);
 
   const ROW_INSET = 18;
   const TREE_INDENT = 24;
@@ -426,7 +431,7 @@
 
 {#snippet modalContent()}
   {@const currentYear = Number($currentDateISO.slice(0, 4))}
-  {@const weekTitle = isCompactHeader
+  {@const weekTitle = isCompactTitle
     ? $t("weekReview.header.weekTitleCompact", {
         week: $weekReviewWeek,
         range: formatCompactWeekRange($locale, reviewModel.mondayISO, reviewModel.sundayISO, currentYear),
@@ -650,7 +655,7 @@
 {/snippet}
 
 {#if docked}
-  <div class="week-review-pane-card" bind:this={rootEl} onfocusin={handleFocusIn}>
+  <div class="week-review-pane-card" class:no-icon={paneWidth < 370} bind:this={rootEl} bind:clientWidth={paneWidth} onfocusin={handleFocusIn}>
     {@render modalContent()}
   </div>
 {:else}
@@ -670,6 +675,9 @@
 {/if}
 
 <style>
+.week-review-pane-card.no-icon :global(.pane-header > .cn-icon) {
+  display: none;
+}
 .week-review-summary-bar {
   display: flex;
   align-items: center;

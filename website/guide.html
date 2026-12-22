@@ -83,6 +83,7 @@
         <li class="sub"><a href="#w-calendar">Calendar sync</a></li>
         <li class="sub"><a href="#w-peek">Notes during a call</a></li>
         <li><a href="#shortcuts">Shortcuts</a></li>
+        <li><a href="#settings">Settings</a></li>
         <li><a href="#recover">Getting text back</a></li>
         <li><a href="#export">Export and print</a></li>
         <li><a href="#import">Bringing notes in</a></li>
@@ -177,7 +178,7 @@ Committee
         <article class="step" id="w-capture">
           <div class="copy">
             <h3>Write it down</h3>
-            <p>ChronoNote opens on today's note the first time you start it each day. (Settings → Notes &amp; Sync → Startup can bring back the tabs you had open instead; on the first start of a day today's note still opens when it has notes or meetings.) Give a meeting a title, underline it, and log what happens.</p>
+            <p>ChronoNote opens on today's note the first time you start it each day. (Settings → General → When the app starts can bring back the tabs you had open instead; on the first start of a day today's note still opens when it has notes or meetings.) Give a meeting a title, underline it, and log what happens.</p>
             <p>Nothing to fill in: a mark at the start of a line is all it takes, and you change it later by typing over it.</p>
             <div class="meta"><button class="try" type="button" data-try="today">Write in today's demo note</button></div>
           </div>
@@ -313,7 +314,7 @@ Youth soccer committee
             <h3>Write your way</h3>
             <p><kbd>Shift+F11</kbd> hides the bars for Zen mode (<kbd>Esc</kbd> brings them back). In Settings, set the editor's font size (or <kbd>Ctrl</kbd>+scroll in the note) and line spacing, choose colour or quiet grey glyphs, and switch on pure black in dark mode for OLED screens.</p>
             <p>The date picker (<kbd>Ctrl+O</kbd>) shows at a glance which days have a note (bold), which have open actions (an amber ring) and, with calendar sync on, which only have meetings so far (a dashed ring), with ISO week numbers down the side; type <code>wk 42</code> to jump to that week.</p>
-            <p>Spell check is off until you switch it on (Settings → Appearance). The desktop app uses the Windows spell checker: pick its languages, and right-click a marked word for suggestions, <strong>Add to dictionary</strong> or <strong>Ignore</strong>. In the web app your browser does the checking (<kbd>Shift</kbd>+right-click for its suggestions).</p>
+            <p>Spell check is off until you switch it on (Settings → Editor). The desktop app uses the Windows spell checker: pick its languages, and right-click a marked word for suggestions, <strong>Add to dictionary</strong> or <strong>Ignore</strong>. In the web app your browser does the checking (<kbd>Shift</kbd>+right-click for its suggestions).</p>
             <div class="meta"><button class="try" type="button" data-try="zen">Try Zen mode</button><button class="try" type="button" data-try="date">Open the date picker</button></div>
           </div>
         </article>
@@ -342,7 +343,7 @@ Budget review
             <h3>Take notes during a call</h3>
             <p><kbd>Ctrl+Shift+P</kbd> turns ChronoNote into <strong>Peek</strong>: a small, see-through, always-on-top window that shows only the section your caret was in, so you keep looking at the people you are talking to. It is the same editor and stays inside its section; press the shortcut again (or <kbd>Esc</kbd>) to get the full window back as it was.</p>
             <p><kbd>Ctrl+Alt+J</kbd> works from any app, even while a call window has the focus, and opens Peek on the meeting that is on now according to your <code>.agenda.json</code>, or on a new <code>'Call 14:05</code> section placed in time order. When <code>.agenda.json</code> includes a join link for a meeting on now, Peek shows a <strong>Join</strong> button on the bar and in the on-now list to open it in your browser. Inside Peek, <kbd>Alt+←</kbd> / <kbd>Alt+→</kbd> step through earlier and later occurrences of the section.</p>
-            <p>Peek is more solid while you type or point at it and fades a few seconds later; the opacities, fade time, header strip and shortcuts are in Settings. The dock button moves Peek into a solid strip along the bottom of the screen it is on; maximised windows, such as a Teams call, use the space above it. Drag its top edge to change the height.</p>
+            <p>Peek is more solid while you type or point at it and fades a few seconds later; the opacities, fade time, header strip and shortcuts are in Settings → Peek. The dock button moves Peek into a solid strip along the bottom of the screen it is on; maximised windows, such as a Teams call, use the space above it. Drag its top edge to change the height.</p>
             <div class="meta"><span class="where">Windows app</span></div>
           </div>
           <div class="win narrow"><div class="win-bar"><span class="win-tab on">Peek · Budget review</span><span class="spacer">‹ 2/5 ›</span></div><pre class="note" data-note="render">
@@ -427,12 +428,33 @@ o numbers for Q1
       <p class="sc-empty" id="scEmpty" hidden>No shortcut matches. The command palette (<kbd>Ctrl+K</kbd>) finds commands by name too.</p>
     </section>
 
+    <section id="settings" aria-labelledby="settings-h">
+      <h2 id="settings-h">Settings</h2>
+      <div class="prose">
+        <p><kbd>Ctrl+,</kbd> opens them. Each setting has one line of explanation there; this is the longer story of the ones that need it.</p>
+        <h3>General</h3>
+        <p><strong>When the app starts:</strong> <em>Today</em> opens today's note on the first start of each day and keeps its tab open. <em>Last note</em> brings back the tabs you left open; on the first start of a day it opens today's note instead when that already has notes or meetings.</p>
+        <p><strong>Dates in tabs and lists</strong> applies to tabs, Section history, Actions, Search and the week review.</p>
+        <h3>Editor</h3>
+        <p><strong>Text width:</strong> <em>Full</em> keeps every line on one row, so tables and aligned columns stay straight. <em>Wrap</em> breaks long lines at the edge of the window. <em>Reading column</em> also limits the text to a comfortable width in the middle, for longer texts.</p>
+        <p><strong>Glyphs:</strong> in colour, red is open, amber is deferred and green is done. In grayscale only their weight tells them apart.</p>
+        <p><strong>Occurrence hint:</strong> shows <code>&lt; (2/5) &gt;</code> after a section's title when other notes have the same section; click the arrows to go there. <kbd>Alt+Left</kbd> and <kbd>Alt+Right</kbd> do the same, with or without the hint.</p>
+        <h3>Peek</h3>
+        <p>In the desktop app, Peek shrinks the window to the section your cursor is in. <kbd>Alt+Left</kbd> and <kbd>Alt+Right</kbd> go to the previous and next time that meeting was held, and what you type is an ordinary edit of that note. Press <kbd>Ctrl+Shift+P</kbd> again to come back. <a href="#w-peek">More about notes during a call</a>.</p>
+        <h3>Notes &amp; sync</h3>
+        <p><strong>Notes location:</strong> another folder is another set of notes. Your open tabs close and everything is read again from the new folder; the files in the old one stay where they are.</p>
+        <p><strong>Calendar:</strong> ChronoNote reads your meetings from a file called <code>.agenda.json</code> in your notes folder. It doesn't fetch your calendar itself: whatever you use to fill that file keeps it up to date. A meeting finds its section by its title, so keep the title as it is in your calendar. Two meetings with the same title on one day can't be told apart. With <strong>Add new meetings automatically</strong> on, new ones appear by themselves; anything that would move or remove your own text still asks first. <a href="#w-calendar">More about calendar sync</a>.</p>
+        <p><strong>Phone companion:</strong> keeps an index of the meetings of the past and coming two weeks in <code>.chrononote-mobile</code> in your notes folder, for a phone app that reads them through OneDrive. Turn it on on one computer only. <a href="#mobile">More about your phone</a>.</p>
+        <p><strong>Data, in the web app:</strong> without OneDrive your notes live in this browser only. Clearing site data, a private window or Safari's storage limits can lose them, so export a backup now and then, connect OneDrive, or use the desktop app.</p>
+      </div>
+    </section>
+
     <section id="recover" aria-labelledby="recover-h">
       <h2 id="recover-h">Getting text back</h2>
       <div class="prose">
         <p>ChronoNote keeps <strong>earlier versions</strong> of each note: one every few minutes while you edit today, then one per day, for 30 days. Right-click a tab and choose <strong>Earlier versions…</strong> to compare any of them side by side with the current text and restore it. The current text is kept as a version first.</p>
         <p>A note you delete with text in it goes to <strong>Recently deleted</strong> (in Settings) for 30 days, where you can restore it. In the desktop app both are hidden folders inside your notes folder, so they travel with it; the web app keeps them in the browser's storage. <a href="files.html">Where everything is kept</a>.</p>
-        <p>The desktop app also makes a <strong>backup</strong> of all notes once a day, outside your notes folder, and reads it back to check it. Settings → Notes &amp; Sync → Backup shows the last one, can keep a second copy in a folder you choose (another drive, for example), and <strong>Restore…</strong> brings back one note or many: it lists only the notes that differ, and the text you have now is kept as an earlier version.</p>
+        <p>The desktop app also makes a <strong>backup</strong> of all notes once a day, outside your notes folder, and reads it back to check it. Settings → Notes &amp; sync → Backup shows the last one, can keep a second copy in a folder you choose (another drive, for example), and <strong>Restore…</strong> brings back one note or many: it lists only the notes that differ, and the text you have now is kept as an earlier version.</p>
         <p>Settings → About → <strong>Health</strong> shows in a few lines whether all is well: notes, saving, backup or sync. When something needs you, the status bar shows it too. If a note was changed in two places and ChronoNote kept the other version, <strong>Conflict copies</strong> there lets you put its lines over into the note, or move the copy to the trash.</p>
         <p>If a new version of the desktop app gives you trouble, Settings → About → <strong>Go back to version …</strong> installs the one you had before. Your notes stay as they are.</p>
       </div>
@@ -442,7 +464,7 @@ o numbers for Q1
       <h2 id="export-h">Export and print</h2>
       <div class="prose">
         <p>Export a note or a date range as Markdown or standalone HTML from the More menu, the tab's menu or the command palette. Actions become <code>- [ ]</code> checkboxes, section titles become <code>##</code> headings, and deferred or won't-do tasks keep their marks. Copy a selection as Markdown from the editor's context menu, or print the note (<kbd>Ctrl+P</kbd>) with the glyphs styled for paper.</p>
-        <p><strong>Copy as minutes</strong> (in the editor's right-click menu inside a section, or in the command palette) turns the meeting at the cursor into formatted minutes on the clipboard—both rich text for Outlook and Teams and plain text—grouped into Decisions, Actions, Done, Still open, and Remember without changing the note. Set your name under Settings → <strong>Your name in minutes</strong> to show an owner on your own open actions.</p>
+        <p><strong>Copy as minutes</strong> (in the editor's right-click menu inside a section, or in the command palette) turns the meeting at the cursor into formatted minutes on the clipboard—both rich text for Outlook and Teams and plain text—grouped into Decisions, Actions, Done, Still open, and Remember without changing the note. Set your name under Settings → Editor → <strong>Your name in minutes</strong> to show an owner on your own open actions.</p>
         <div class="meta" style="margin-top: 12px"><button class="try" type="button" data-try="palette">Find Export in the palette</button></div>
       </div>
     </section>
@@ -450,7 +472,7 @@ o numbers for Q1
     <section id="import" aria-labelledby="import-h">
       <h2 id="import-h">Bringing notes in</h2>
       <div class="prose">
-        <p>Settings → Notes &amp; Sync → Data → <strong>Import notes from a file…</strong> brings notes in once they are in ChronoNote's format: one <code>.txt</code> file per day, with marks like <code>#</code> and <code>=&gt;</code>. The <a href="https://github.com/marien/ChronoNote/blob/main/docs/migration-guide.md" target="_blank" rel="noopener">migration guide</a> on GitHub describes the format precisely enough to hand to a conversion script or an AI assistant.</p>
+        <p>Settings → Notes &amp; sync → Data → <strong>Import notes from a file…</strong> brings notes in once they are in ChronoNote's format: one <code>.txt</code> file per day, with marks like <code>#</code> and <code>=&gt;</code>. The <a href="https://github.com/marien/ChronoNote/blob/main/docs/migration-guide.md" target="_blank" rel="noopener">migration guide</a> on GitHub describes the format precisely enough to hand to a conversion script or an AI assistant.</p>
         <p>In the web app you can also drag a backup or a day's <code>.txt</code> file onto the window. A note for a date that already exists is never overwritten: when the text differs, you see both versions and choose to keep yours, use the dropped file, or keep both.</p>
       </div>
     </section>
@@ -463,7 +485,7 @@ o numbers for Q1
         <p>Open <a href="https://app.chrononote.mariendegelder.nl/" target="_blank" rel="noopener">app.chrononote.mariendegelder.nl</a> in your phone's browser. In Chrome on Android: menu (⋮) → <strong>Add to Home screen</strong>. In Safari on iOS: the Share button → <strong>Add to Home Screen</strong>. From then on the icon opens it full screen, and updates arrive the next time you open it.</p>
         <h3>Connecting OneDrive</h3>
         <ol>
-          <li>Open Settings → <strong>Notes &amp; Sync</strong>, and under OneDrive tap <strong>Connect Microsoft Account</strong>. Sign in on the page that opens; you come back to ChronoNote.</li>
+          <li>Open Settings → <strong>Notes &amp; sync</strong>, and under OneDrive tap <strong>Connect Microsoft account</strong>. Sign in on the page that opens; you come back to ChronoNote.</li>
           <li>Pick the OneDrive folder that holds your notes, the one your PC's OneDrive syncs. The folder picker opens by itself; <strong>Choose folder…</strong> reopens it.</li>
           <li>That's it. A spinner in the status bar shows a sync running, and <strong>Sync now</strong> in Settings starts one.</li>
         </ol>
@@ -473,7 +495,7 @@ o numbers for Q1
         <h3>Deleting notes</h3>
         <p>As on the desktop, closing a daily note you have emptied deletes it, and that deletion syncs. A note deleted in OneDrive moves to the trash on your phone on the next sync. If many notes disappear from OneDrive at once, ChronoNote keeps them and asks you first.</p>
         <h3>A phone app of your own (desktop app)</h3>
-        <p>If your phone can't run the web app, for example a work phone that only allows certain apps, a phone app you build yourself can read your meetings and propose changes through OneDrive instead. Turn on Settings → <strong>Notes &amp; Sync</strong> → <strong>Phone companion</strong> in the desktop app, on one computer only. ChronoNote then keeps a summary of the meetings of the past and coming two weeks in a hidden <code>.chrononote-mobile</code> folder in your notes folder, and applies the lines that app adds or ticks off within about 15 seconds of OneDrive bringing them in, also in the note you have open (your caret and scroll position stay where they are). A toast says how many were applied, and each changed note keeps its earlier text under <strong>Earlier versions…</strong>. When a line changed on the computer in the meantime, the info bar says a change from your phone needs a look: <strong>Review</strong> shows what the phone asked and the lines in the note now, and you choose <strong>Apply to the chosen line</strong>, <strong>Add as a new line</strong> or <strong>Skip</strong>. <strong>Apply phone changes</strong> in the command palette checks right away. The file formats for such an app are in <a href="https://github.com/marien/ChronoNote/blob/main/docs/phone-companion-file-guide.md" target="_blank" rel="noopener">the phone companion file guide</a>.</p>
+        <p>If your phone can't run the web app, for example a work phone that only allows certain apps, a phone app you build yourself can read your meetings and propose changes through OneDrive instead. Turn on Settings → <strong>Notes &amp; sync</strong> → <strong>Phone companion</strong> in the desktop app, on one computer only. ChronoNote then keeps a summary of the meetings of the past and coming two weeks in a hidden <code>.chrononote-mobile</code> folder in your notes folder, and applies the lines that app adds or ticks off within about 15 seconds of OneDrive bringing them in, also in the note you have open (your caret and scroll position stay where they are). A toast says how many were applied, and each changed note keeps its earlier text under <strong>Earlier versions…</strong>. When a line changed on the computer in the meantime, the info bar says a change from your phone needs a look: <strong>Review</strong> shows what the phone asked and the lines in the note now, and you choose <strong>Apply to the chosen line</strong>, <strong>Add as a new line</strong> or <strong>Skip</strong>. <strong>Apply phone changes</strong> in the command palette checks right away. The file formats for such an app are in <a href="https://github.com/marien/ChronoNote/blob/main/docs/phone-companion-file-guide.md" target="_blank" rel="noopener">the phone companion file guide</a>.</p>
       </div>
     </section>
 

@@ -47,7 +47,7 @@ test.describe("mobile tabs drawer", () => {
     expect(shadow).not.toBe("none");
   });
 
-  test("#96: the selected tab's accent stripe follows its own past/today/future color, not a fixed accent", async ({
+  test("C3: the selected tab has the same grey row and blue bar as every selected row, for a past, today's and a future note", async ({
     page,
   }) => {
     const past = "2026-09-05.txt";
@@ -65,7 +65,6 @@ test.describe("mobile tabs drawer", () => {
     const futureItem = drawer(page).locator(".drawer-tab-item.daily.future");
     const stripe = (loc: typeof pastItem) => loc.evaluate((el) => getComputedStyle(el).boxShadow);
 
-    // Past is active first: its own stripe color, not the "today" accent.
     await expect(pastItem).toHaveClass(/active/);
     const pastActiveStripe = await stripe(pastItem);
 
@@ -79,9 +78,9 @@ test.describe("mobile tabs drawer", () => {
     await expect(futureItem).toHaveClass(/active/);
     const futureActiveStripe = await stripe(futureItem);
 
-    expect(pastActiveStripe).not.toBe(todayActiveStripe);
-    expect(todayActiveStripe).not.toBe(futureActiveStripe);
-    expect(pastActiveStripe).not.toBe(futureActiveStripe);
+    expect(todayActiveStripe).toMatch(/3px 0px 0px 0px inset$/);
+    expect(pastActiveStripe).toBe(todayActiveStripe);
+    expect(futureActiveStripe).toBe(todayActiveStripe);
   });
 
   test("shows each tab's open-action count, in the status bar's quiet count style", async ({ page }) => {

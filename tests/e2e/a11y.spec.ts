@@ -63,7 +63,7 @@ async function openRestoreBackup(page: Page) {
   });
   await editor(page).click();
   await page.keyboard.press("ControlOrMeta+Comma");
-  await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Notes & Sync", exact: true }).click();
+  await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Notes & sync", exact: true }).click();
   await page.getByRole("button", { name: "Restore…" }).click();
   await expect(page.getByTestId("restore-row")).toHaveCount(2);
 }
@@ -77,12 +77,22 @@ async function openConflictCopies(page: Page) {
   await expect(page.getByRole("button", { name: "Put over" })).toBeVisible();
 }
 
-async function openSettingsAppearance(page: Page) {
+async function openSettingsGeneral(page: Page) {
   await seedApp(page, { seed: "busy-week" });
   await editor(page).click();
   await page.keyboard.press("ControlOrMeta+Comma");
   const settings = page.locator(".settings-modal-card, .settings-page");
   await expect(settings).toBeVisible();
+}
+
+async function openSettingsEditor(page: Page) {
+  await openSettingsGeneral(page);
+  await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
+}
+
+async function openSettingsPeek(page: Page) {
+  await openSettingsGeneral(page);
+  await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Peek", exact: true }).click();
 }
 
 async function openSettingsNotesAndSync(page: Page) {
@@ -91,7 +101,7 @@ async function openSettingsNotesAndSync(page: Page) {
   await page.keyboard.press("ControlOrMeta+Comma");
   const settings = page.locator(".settings-modal-card, .settings-page");
   await expect(settings).toBeVisible();
-  await settings.getByRole("tab", { name: "Notes & Sync", exact: true }).click();
+  await settings.getByRole("tab", { name: "Notes & sync", exact: true }).click();
   await expect(settings.getByRole("tabpanel")).toBeVisible();
 }
 
@@ -221,8 +231,10 @@ const DESKTOP_SCREENS: Array<{
   { name: "Actions drawer", open: openActionsDrawer },
   { name: "Section history", open: openSectionHistory },
   { name: "Date picker", open: openDatePicker },
-  { name: "Settings - Appearance", open: openSettingsAppearance },
-  { name: "Settings - Notes & Sync", open: openSettingsNotesAndSync },
+  { name: "Settings - General", open: openSettingsGeneral },
+  { name: "Settings - Editor", open: openSettingsEditor },
+  { name: "Settings - Peek", open: openSettingsPeek },
+  { name: "Settings - Notes & sync", open: openSettingsNotesAndSync },
   { name: "Settings - About", open: openSettingsAbout },
   { name: "About", open: openAbout },
   { name: "Restore from a backup", open: openRestoreBackup },
@@ -309,14 +321,14 @@ test.describe("a11y - forced colors", () => {
     await checkScreenA11y(page, "Main window (forced-colors)");
   });
 
-  test("Settings - Appearance (forced-colors)", async ({ page }) => {
-    await openSettingsAppearance(page);
-    await checkScreenA11y(page, "Settings - Appearance (forced-colors)");
+  test("Settings - General (forced-colors)", async ({ page }) => {
+    await openSettingsGeneral(page);
+    await checkScreenA11y(page, "Settings - General (forced-colors)");
   });
 
-  test("Settings - Notes & Sync (forced-colors)", async ({ page }) => {
+  test("Settings - Notes & sync (forced-colors)", async ({ page }) => {
     await openSettingsNotesAndSync(page);
-    await checkScreenA11y(page, "Settings - Notes & Sync (forced-colors)");
+    await checkScreenA11y(page, "Settings - Notes & sync (forced-colors)");
   });
 
   test("Settings - About (forced-colors)", async ({ page }) => {

@@ -66,7 +66,7 @@
   use:closeOnOutsideClick={closeDrawer}
 >
   <div class="modal-card mobile-drawer-card" use:focusTrap use:sheetSwipe>
-    <PaneHeader icon="tabs" title={$t("mobileTabDrawer.title")} onClose={closeDrawer}>
+    <PaneHeader icon="tabs" title={$t("mobileTabDrawer.title")} onClose={closeDrawer} closeLabel={$t("mobileTabDrawer.closeTabList")}>
       <span class="modal-counter drawer-count">{$tabs.length}</span>
     </PaneHeader>
 

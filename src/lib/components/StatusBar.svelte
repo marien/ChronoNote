@@ -676,16 +676,16 @@
   text-underline-offset: 2px;
 }
 
+/* S2: drawn 16 px, 24 px to click. */
 .status-help {
+  position: relative;
+  isolation: isolate;
   background: transparent;
+  border: none;
   color: var(--status-fg);
   border-radius: var(--radius-control);
-  /* S2: drawn 16 px, 24 px to click (the transparent border is part of the target). */
   width: 24px;
   height: 24px;
-  border: 4px solid transparent;
-  background-clip: padding-box;
-  box-shadow: inset 0 0 0 1px var(--border);
   line-height: 1;
   font-size: var(--type-caption);
   cursor: pointer;
@@ -695,9 +695,18 @@
   padding: 0;
 }
 
-.status-help:hover {
+.status-help::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.status-help:hover::before {
   background: var(--surface-raised);
-  background-clip: padding-box;
+  border-color: var(--muted);
 }
 
 /* The zones clip what sticks out, so the focus ring is drawn inside. */

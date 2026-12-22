@@ -55,7 +55,7 @@ async function tooSmall(page: Page): Promise<string[]> {
 
 const NOTES: Partial<MockSeed> = {
   notes: {
-    [todayFilename()]: "Daily Sync\n==========\n# Action by:2026-09-19\n=> @Dana sends the plan\n# Another\n",
+    [todayFilename()]: "Daily Sync\n==========\n# Action by:2026-09-19\n=> @Dana sends the plan\n# Another\n  # Subtask\n",
     "2026-09-14.txt": "Daily Sync\n==========\nv Past action\n# Old one\n",
   },
   session: { openTabs: [todayFilename(), "2026-09-14.txt"], activeTab: todayFilename() },

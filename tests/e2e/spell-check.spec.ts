@@ -129,6 +129,7 @@ test.describe("spell check (proposal D2)", () => {
     await seedApp(page, { seed: { spellCheck: true } });
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
 
     const langBox = page.locator(".spell-languages-box");
     await expect(langBox).toBeVisible();
@@ -144,6 +145,7 @@ test.describe("spell check (proposal D2)", () => {
     await seedApp(page, { seed: { spellCheck: true } });
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
 
     const langBox = page.locator(".spell-languages-box");
     await expect(langBox).toBeVisible();
@@ -165,6 +167,7 @@ test.describe("spell check (proposal D2)", () => {
     await expect(page.locator("#top-bar")).toBeVisible();
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
 
     const reloadedBox = page.locator(".spell-languages-box");
     await expect(reloadedBox).toBeVisible();
@@ -178,6 +181,7 @@ test.describe("spell check (proposal D2)", () => {
     await seedApp(page, { seed: { spellCheck: true, spellLanguages: ["nl-NL"] } });
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
 
     const langBox = page.locator(".spell-languages-box");
     await expect(langBox).toBeVisible();
@@ -191,6 +195,7 @@ test.describe("spell check (proposal D2)", () => {
     await seedApp(page, { seed: { spellCheck: false } });
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
 
     const langBox = page.locator(".spell-languages-box");
     await expect(langBox).toHaveCount(0);
@@ -200,6 +205,7 @@ test.describe("spell check (proposal D2)", () => {
     await seedApp(page, { seed: { backendKind: "web", spellCheck: true } });
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
 
     const langBox = page.locator(".spell-languages-box");
     await expect(langBox).toHaveCount(0);

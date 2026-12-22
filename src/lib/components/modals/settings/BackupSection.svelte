@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** §551: Settings → Notes & Sync → Backup. Desktop only. */
+  /** §551: Settings → Notes & sync → Backup. Desktop only. */
   import { onMount } from "svelte";
   import {
     backUpNow,

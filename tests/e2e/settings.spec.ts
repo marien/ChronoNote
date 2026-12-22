@@ -21,9 +21,9 @@ async function openSettings(page: Page) {
   await expect(settings(page)).toBeVisible();
 }
 
-/** Settings is tabbed (Appearance / Notes & Sync / About) — always reopens on
+/** Settings is tabbed (General / Editor / Peek / Notes & sync / About, S3) — always reopens on
  * the first tab, so anything under the other tabs needs an explicit switch first. */
-async function openSettingsTab(page: Page, label: "Appearance" | "Notes & Sync" | "About") {
+async function openSettingsTab(page: Page, label: "General" | "Editor" | "Peek" | "Notes & sync" | "About") {
   await settings(page).getByRole("tab", { name: label, exact: true }).click();
 }
 
@@ -85,6 +85,7 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
     // mechanism, not about pinning down the default.
     await seedApp(page, { seed: { ...scenario("busy-week"), colorMode: "grayscale" } });
     await openSettings(page);
+    await openSettingsTab(page, "Editor");
 
     await expect(page.locator("html")).toHaveAttribute("data-color-mode", "grayscale");
     await settings(page).getByRole("radio", { name: "Color", exact: true }).click();
@@ -106,6 +107,7 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
       .evaluate((el) => getComputedStyle(el).color);
     expect(open).toBe("rgb(255, 107, 107)");
     await openSettings(page);
+    await openSettingsTab(page, "Editor");
     await expect(settings(page).getByRole("radio", { name: "Color", exact: true })).toBeVisible();
     await expect(settings(page).getByRole("radio", { name: "Grayscale", exact: true })).toBeVisible();
     await expect(settings(page).getByRole("radio", { name: "Legacy", exact: true })).toHaveCount(0);
@@ -114,6 +116,7 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
   test("Editor width: Reading column force-enables wrap + caps + persists (§110/§127)", async ({ page }) => {
     await seedApp(page, { seed: { notes: {} } });
     await openSettings(page);
+    await openSettingsTab(page, "Editor");
 
     // §127 (finding K): the old two-toggle pair (Word wrap / Limit line
     // width, the second disabling the first) is now one 3-way segmented
@@ -140,6 +143,7 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
 
     // Wrap → cap gone, wrap stays on
     await page.keyboard.press("ControlOrMeta+Comma");
+    await openSettingsTab(page, "Editor");
     await widthOption("Wrap").click();
     expect(await contentMaxWidth()).toBe("none");
     expect(await page.evaluate(() => window.__CHRONO_MOCK__!.wordWrap)).toBe(true);
@@ -160,14 +164,14 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
   test("shows the current notes folder path", async ({ page }) => {
     await seedApp(page, { seed: "dir-switch" });
     await openSettings(page);
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
     await expect(settings(page)).toContainText("/work-notes");
   });
 
   test("switching directory via a recent folder resets the workspace", async ({ page }) => {
     await seedApp(page, { seed: "dir-switch" });
     await openSettings(page);
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
 
     // The recent-folders list offers the personal notes dir.
     await settings(page).getByRole("button", { name: "/personal-notes" }).click();
@@ -180,7 +184,7 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
     expect(labels.join(" ")).toMatch(/2026-09-07/); // today always present
     // work-notes is now in the recent list.
     await page.keyboard.press("ControlOrMeta+Comma");
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
     await expect(settings(page)).toContainText("/work-notes");
   });
 
@@ -192,7 +196,7 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
       m.nextDialogResult = "/archive-2025";
     });
     await openSettings(page);
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
     await settings(page).getByRole("button", { name: "Browse…", exact: true }).click();
 
     await expect(toast(page)).toContainText("/archive-2025");
@@ -207,7 +211,7 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
     await page.keyboard.type("unpromoted thoughts");
 
     await page.keyboard.press("ControlOrMeta+Comma");
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
     await settings(page).getByRole("button", { name: "/personal-notes" }).click();
 
     const warn = modalCard(page, MODAL_LABELS.unsavedScratchpads);
@@ -215,14 +219,14 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
     await expect(warn).toContainText("permanently lost");
     // §93 shares this gate with the app-close barrier — in the switch
     // context the confirm button must still say "Switch", not "Quit".
-    await expect(warn).toContainText(/discard & switch/i);
+    await expect(warn).toContainText(/discard and switch/i);
 
     await warn.getByRole("button", { name: "Cancel" }).click();
     expect(await page.evaluate(() => window.__CHRONO_MOCK__!.notesDir)).toBe("/work-notes");
 
     // Try again, this time discard. Cancel went back to Settings (Ctrl+, would now close the page, §344).
     await expect(settings(page)).toBeVisible();
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
     await settings(page).getByRole("button", { name: "/personal-notes" }).click();
     await modalCard(page, MODAL_LABELS.unsavedScratchpads)
       .getByRole("button", { name: /Discard/ })
@@ -236,9 +240,9 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
     await seedApp(page, { seed: "busy-week" });
     await page.setViewportSize({ width: 1024, height: 1300 });
     await openSettings(page);
-    // "Notes & Sync" has the most sections of any one tab
+    // "Notes & sync" has the most sections of any one tab
     // (Calendar/Notes Location/Backup/Data) — the tallest case to prove against.
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
 
     const section = settings(page).locator(".settings-section");
     const [clientHeight, scrollHeight, scrollbarWidth] = await section.evaluate((el) => [
@@ -260,7 +264,7 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
     await seedApp(page, { seed: "busy-week" });
     await page.setViewportSize({ width: 1024, height: 500 });
     await openSettings(page);
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
 
     const cardBox = (await settings(page).boundingBox())!;
     const statusBarBox = (await page.locator("#status-bar").boundingBox())!;
@@ -280,14 +284,14 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
     await seedApp(page);
     await openSettings(page);
     const tabs = settings(page).getByRole("tab");
-    await expect(tabs).toHaveCount(3); // Appearance, Notes & Sync, About (the Updates tab moved into About, §349)
-    await expect(settings(page).getByRole("tab", { name: "Appearance", exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(tabs).toHaveCount(5); // General, Editor, Peek, Notes & sync, About (S3)
+    await expect(settings(page).getByRole("tab", { name: "General", exact: true })).toHaveAttribute("aria-selected", "true");
 
-    await settings(page).getByRole("tab", { name: "Appearance", exact: true }).focus();
+    await settings(page).getByRole("tab", { name: "General", exact: true }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(settings(page).getByRole("tab", { name: "Notes & Sync", exact: true })).toHaveAttribute("aria-selected", "true");
-    await expect(settings(page).getByRole("tab", { name: "Notes & Sync", exact: true })).toBeFocused();
-    await expect(settings(page).getByText("Startup", { exact: true })).toBeVisible();
+    await expect(settings(page).getByRole("tab", { name: "Editor", exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(settings(page).getByRole("tab", { name: "Editor", exact: true })).toBeFocused();
+    await expect(settings(page).getByText("Line spacing", { exact: true })).toBeVisible();
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowLeft"); // wraps round to the last tab
     await expect(settings(page).getByRole("tab", { name: "About", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -296,17 +300,21 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
   test("every setting is laid out the same way: a labelled row with its control", async ({ page }) => {
     await seedApp(page);
     await openSettings(page);
-    // Theme, Language, Glyphs, Text width, Font size and Line spacing are all rows.
-    for (const label of ["Theme", "Language", "Glyphs", "Text width", "Font size", "Line spacing"]) {
-      const row = settings(page).locator(".s-row", { has: page.locator(".s-label", { hasText: label }) });
-      await expect(row, label).toHaveCount(1);
-      await expect(row.locator(".s-control"), label).toBeVisible();
+    const tabs = { General: ["Theme", "Language", "When the app starts"], Editor: ["Glyphs", "Text width", "Font size", "Line spacing"] } as const;
+    for (const [tab, labels] of Object.entries(tabs)) {
+      await openSettingsTab(page, tab as keyof typeof tabs);
+      for (const label of labels) {
+        const row = settings(page).locator(".s-row", { has: page.locator(".s-label", { hasText: label }) });
+        await expect(row, label).toHaveCount(1);
+        await expect(row.locator(".s-control"), label).toBeVisible();
+      }
     }
   });
 
   test("typography sliders adjust font size and line height (Area 10.1)", async ({ page }) => {
     await seedApp(page);
     await openSettings(page);
+    await openSettingsTab(page, "Editor");
 
     const fontSizeSlider = settings(page).getByRole("slider", { name: "Editor font size" });
     await expect(fontSizeSlider).toBeVisible();
@@ -466,7 +474,7 @@ test.describe("settings page mode and mobile sheet (§Z2)", () => {
   test("calendar auto-add toggle and minutes name persist across reload", async ({ page }) => {
     await seedApp(page, { seed: { notes: {}, calendarSyncEnabled: true } });
     await openSettings(page);
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
 
     const autoAddToggle = settings(page).locator(".toggle-switch", {
       hasText: "Add new meetings automatically",
@@ -479,6 +487,7 @@ test.describe("settings page mode and mobile sheet (§Z2)", () => {
     await expect(autoAddInput).not.toBeChecked();
     expect(await page.evaluate(() => window.__CHRONO_MOCK__!.calendarAutoAdd)).toBe(false);
 
+    await openSettingsTab(page, "Editor");
     const nameInput = settings(page).getByRole("textbox", { name: "Your name in minutes" });
     await expect(nameInput).toBeVisible();
     await nameInput.fill("Ada Lovelace");
@@ -488,12 +497,13 @@ test.describe("settings page mode and mobile sheet (§Z2)", () => {
 
     await page.reload();
     await openSettings(page);
-    await openSettingsTab(page, "Notes & Sync");
+    await openSettingsTab(page, "Notes & sync");
 
     const reloadedAutoAddInput = settings(page)
       .locator(".toggle-switch", { hasText: "Add new meetings automatically" })
       .locator("input");
     await expect(reloadedAutoAddInput).not.toBeChecked();
+    await openSettingsTab(page, "Editor");
     await expect(settings(page).getByRole("textbox", { name: "Your name in minutes" })).toHaveValue(
       "Ada Lovelace",
     );
@@ -510,7 +520,7 @@ test.describe("settings page mode and mobile sheet (§Z2)", () => {
       await page.keyboard.press("ControlOrMeta+Comma");
       await expect(page.locator(".modal-card.settings-modal-card")).toBeVisible();
       await expect(page.locator(".settings-page")).toHaveCount(0);
-      await page.getByRole("button", { name: "Close", exact: true }).click();
+      await page.getByRole("button", { name: "Close dialog", exact: true }).click();
       await expect(page.locator(".modal-card.settings-modal-card")).toBeHidden();
 
       // Open about on mobile

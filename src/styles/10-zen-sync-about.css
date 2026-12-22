@@ -51,9 +51,9 @@ body.peek-mode #status-bar {
 #drop-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(14, 116, 144, 0.18);
+  background: color-mix(in srgb, var(--accent-fill) 18%, transparent);
   backdrop-filter: blur(4px);
-  border: 3px dashed var(--glyph-open-color);
+  border: 3px dashed var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -166,12 +166,13 @@ body.peek-mode #status-bar {
 
 .telemetry-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 4px;
 }
 
 .telemetry-actions .btn {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 /* A message too long for the status bar's one-line slot (`LONG_TOAST_CHARS`): wraps, stays up long enough to read. */

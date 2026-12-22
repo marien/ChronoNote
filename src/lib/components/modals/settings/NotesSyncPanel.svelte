@@ -519,7 +519,7 @@
     {/if}
     <SettingRow stack>
       {#snippet description()}
-        {$backendKind === "web" ? $t("settings.data.webHint") : $t("settings.data.desktopHint")}
+        {$backendKind === "web" ? $t("settings.data.webHint") : $t("settings.data.desktopHint")}{#if $backendKind === "web"}<GuideLink />{/if}
       {/snippet}
       <div class="s-actions inline">
         <button class="btn" disabled={exporting} onclick={handleExport}>

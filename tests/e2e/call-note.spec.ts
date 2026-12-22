@@ -155,6 +155,7 @@ test.describe("Peek notes for the meeting that is on now", () => {
     await seed(page);
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Comma");
+    await page.locator(".settings-page").getByRole("tab", { name: "Peek" }).click();
     const field = page.locator(".settings-modal-card, .settings-page").getByLabel("Shortcut: notes for the meeting that is on now (works from any app)");
     await field.scrollIntoViewIfNeeded();
     await field.fill("CommandOrControl+Alt+K");

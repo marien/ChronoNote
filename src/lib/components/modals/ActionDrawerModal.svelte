@@ -1045,6 +1045,14 @@
   cursor: pointer;
   transform: translateY(-50%);
 }
+/* P1: 44 px to touch, square because it turns with the arrow. */
+@media (max-width: 600px) and (pointer: coarse) {
+  .group-chevron::after {
+    content: "";
+    position: absolute;
+    inset: -14px -16px;
+  }
+}
 .group-chevron[aria-expanded="true"] {
   transform: translateY(-50%) rotate(90deg);
 }

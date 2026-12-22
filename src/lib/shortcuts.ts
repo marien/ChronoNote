@@ -281,7 +281,7 @@ export const SHORTCUTS: ShortcutDef[] = [
   },
 ];
 
-/** i18n roadmap: the Shortcuts & Symbols drawer's translation key for
+/** i18n roadmap: the Shortcuts & symbols drawer's translation key for
  * each entry's description — the drawer is this table's only display
  * consumer of a *label* (command palette hints, TopBar/StatusBar
  * tooltips, and About all keep their own separately-authored strings).
@@ -431,7 +431,7 @@ export function matchesShortcut(e: KeyboardEvent, id: string): boolean {
   return combosForPlatform(shortcutById(id)).some((c) => matchesCombo(e, c));
 }
 
-/** The rows of the Shortcuts & Symbols drawer, in reading order: a registry id pulls that entry's label (via
+/** The rows of the Shortcuts & symbols drawer, in reading order: a registry id pulls that entry's label (via
  * `SHORTCUT_LABEL_KEYS`) and platform-correct combo text; a `[keys, pseudoId]` tuple is one of the rows that
  * aren't key combinations in the registry (a mouse action, or a key with no modifier) — `pseudoId` looks up
  * its own entry in `SHORTCUT_LABEL_KEYS` the same way a real registry id does, `keys` stays literal (like a

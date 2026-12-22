@@ -534,6 +534,10 @@ textarea.modal-input.import-textarea {
 .modal-item.selected .modal-item-main {
   font-weight: 600;
 }
+/* The red of a match is 3.7:1 on the selected row in light; the underline and the weight still mark it. */
+.modal-item.selected .palette-match {
+  color: inherit;
+}
 /* D5: keyboard badges read at 4.5:1 or better; on a selected row they take the row's colour. */
 .item-tag kbd {
   color: var(--text);
@@ -1231,12 +1235,16 @@ textarea.modal-input.import-textarea {
   border-top: 1px solid var(--edge-soft);
 }
 
-.dialog-buttons .btn {
+.dialog-buttons .btn,
+.modal-footer > .btn,
+.versions-actions .btn,
+.restore-buttons .btn {
   min-width: 88px;
 }
 /* A long label (German "Festplattenversion behalten") is never wrapped inside its button; the buttons take more rows. */
 @media (max-width: 600px) and (pointer: coarse) {
-  .dialog-buttons .btn {
+  .dialog-buttons .btn,
+  .modal-footer > .btn {
     flex: 1 1 auto;
     min-height: 44px;
   }

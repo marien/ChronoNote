@@ -25,14 +25,14 @@ describe("commandPalette match highlighting", () => {
   });
 
   it("performs case-insensitive sequential character matching and records indices", () => {
-    const res = fuzzyMatchWithIndices("New Scratchpad", "nsc");
+    const res = fuzzyMatchWithIndices("New scratchpad", "nsc");
     expect(res).not.toBeNull();
     expect(res?.matches).toBe(true);
     expect(res?.indices).toEqual([0, 4, 5]); // N, S, c
   });
 
   it("returns null when sequential match is not satisfied", () => {
-    const res = fuzzyMatchWithIndices("New Scratchpad", "xyz");
+    const res = fuzzyMatchWithIndices("New scratchpad", "xyz");
     expect(res).toBeNull();
   });
 

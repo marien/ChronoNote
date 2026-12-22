@@ -133,6 +133,11 @@
     border: 1px solid CanvasText;
   }
 
+  /* Its margin gives back the padding and this border, so the name keeps the width of its text. */
+  .glyph-assignee {
+    margin: 0 -4px;
+  }
+
   .glyph-topic .glyph-topic-paren {
     color: transparent;
     forced-color-adjust: none;

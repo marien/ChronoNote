@@ -329,7 +329,7 @@ test.describe("Rule 3: read-only rows draw what the editor draws", () => {
     await expect(emph1.first()).toBeVisible();
     await expect(row1.locator(".glyph-emphasis-line", { hasText: "urgent" }).first()).toBeVisible();
     const weight1 = await emph1.first().evaluate((el) => Number(getComputedStyle(el).fontWeight) || 0);
-    expect(weight1).toBeGreaterThanOrEqual(700);
+    expect(weight1).toBeGreaterThanOrEqual(600); // T3: semibold, not bold
 
     // Tokens after emphasis are NOT swallowed
     await expect(row1.locator(".glyph-assignee")).toHaveText("@alice");
@@ -345,7 +345,7 @@ test.describe("Rule 3: read-only rows draw what the editor draws", () => {
     const emph2 = row2.locator(".glyph-emphasis-line", { hasText: "task" }).first();
     await expect(emph2).toBeVisible();
     const weight2 = await emph2.evaluate((el) => Number(getComputedStyle(el).fontWeight) || 0);
-    expect(weight2).toBeGreaterThanOrEqual(700);
+    expect(weight2).toBeGreaterThanOrEqual(600);
   }
 
   test("3.1 & 3.2: editor, Actions drawer, Section History, Week review, and Search rows match", async ({
@@ -560,14 +560,14 @@ test.describe("Rule 5: right-click line menu offers the target action's own stat
     const menu = page.locator(".editor-context-menu");
     await expect(menu).toBeVisible();
 
-    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to Done" })).toBeVisible();
-    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to Deferred" })).toBeVisible();
+    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to done" })).toBeVisible();
+    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to deferred" })).toBeVisible();
     await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to Won't-Do" })).toBeVisible();
 
     // The action menu lists all four states (Open too), as on `# call Sam`; a plain line's menu would offer To discuss.
     await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to To Discuss" })).toHaveCount(0);
 
-    await menu.locator(".editor-context-item", { hasText: "Set line/selection to Done" }).click();
+    await menu.locator(".editor-context-item", { hasText: "Set line/selection to done" }).click();
     expect(await activeTabContent(page)).toBe("Notes => v call Sam");
   });
 
@@ -581,16 +581,16 @@ test.describe("Rule 5: right-click line menu offers the target action's own stat
     // Right-click on `next` (open consequence)
     await rightClickSubstring(page, 0, "next");
     await expect(menu).toBeVisible();
-    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to Done" })).toBeVisible();
-    await menu.locator(".editor-context-item", { hasText: "Set line/selection to Done" }).click();
+    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to done" })).toBeVisible();
+    await menu.locator(".editor-context-item", { hasText: "Set line/selection to done" }).click();
     expect(await activeTabContent(page)).toBe("v done => v next");
 
     // Reset and right-click on `done` (done leading action)
     await setEditorText(page, "v done => # next");
     await rightClickSubstring(page, 0, "done");
     await expect(menu).toBeVisible();
-    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to Open" })).toBeVisible();
-    await menu.locator(".editor-context-item", { hasText: "Set line/selection to Open" }).click();
+    await expect(menu.locator(".editor-context-item", { hasText: "Set line/selection to open" })).toBeVisible();
+    await menu.locator(".editor-context-item", { hasText: "Set line/selection to open" }).click();
     expect(await activeTabContent(page)).toBe("# done => # next");
   });
 });

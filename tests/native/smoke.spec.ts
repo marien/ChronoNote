@@ -40,6 +40,33 @@ test("typing is saved to the file on disk", async () => {
   await expect.poll(() => fs.readFileSync(path.join(NOTES, TODAY), "utf8"), { timeout: 15_000 }).toContain("typed-natively");
 });
 
+/** T1 (§556): the note is drawn in the font the style asks for, not in WebView2's own `monospace`. Asked of the browser
+ * itself, since the computed style only says what was requested. */
+test("the note is drawn in the app's own font", async () => {
+  const page = (globalThis as any).__page as Page;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const drawnIn = async (selector: string) => {
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+    return fonts.map((f) => f.familyName);
+  };
+  await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.id = "font-probe";
+    probe.textContent = "seeded action";
+    probe.style.fontFamily = "var(--font)";
+    document.body.append(probe);
+  });
+  const wanted = await drawnIn("#font-probe");
+  await page.evaluate(() => document.getElementById("font-probe")!.remove());
+  const note = await drawnIn(".cm-line:nth-child(3)");
+  console.log(`note font: ${note.join(", ")}`);
+  expect(note).toContain(wanted[0]);
+});
+
 test("About shows the running version, read from the real app", async () => {
   const page = (globalThis as any).__page as Page;
   await page.keyboard.press("Control+Shift+Comma");

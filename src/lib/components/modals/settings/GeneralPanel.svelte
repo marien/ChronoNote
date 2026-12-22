@@ -11,6 +11,7 @@
   } from "../../../controller";
   import Segmented from "../../Segmented.svelte";
   import SettingRow from "../../SettingRow.svelte";
+  import GuideLink from "../../GuideLink.svelte";
   import SettingToggle from "../../SettingToggle.svelte";
   import { t, REVIEWED_LOCALES, type SupportedLocale } from "../../../i18n";
   import type { LanguageMode, StartupTabMode, ThemeMode } from "../../../types";
@@ -100,7 +101,7 @@
   {/if}
   <SettingRow label={$t("settings.startup.label")}>
     {#snippet description()}
-      {$startupTabMode === "smart_last_active" ? $t("settings.startup.smartHint") : $t("settings.startup.todayHint")}
+      {$startupTabMode === "smart_last_active" ? $t("settings.startup.smartHint") : $t("settings.startup.todayHint")}<GuideLink />
     {/snippet}
     <Segmented
       options={[

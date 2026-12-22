@@ -44,6 +44,7 @@ test.describe("visual — state gallery", () => {
 
     const settings = () => modalCard(page, MODAL_LABELS.settings);
     await page.keyboard.press("ControlOrMeta+Comma");
+    await settings().getByRole("tab", { name: "Editor", exact: true }).click();
     await settings().getByRole("radio", { name: "Color", exact: true }).click();
     await page.keyboard.press("Escape");
     await shot(page, "editor-tokens-color");

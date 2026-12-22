@@ -12,9 +12,9 @@ function labelTextFor(idOrPseudoId: string): string {
   return enDict[SHORTCUT_LABEL_KEYS[idOrPseudoId as keyof typeof SHORTCUT_LABEL_KEYS]](undefined as never);
 }
 
-/** The Shortcuts & Symbols drawer is built from `DRAWER_ROWS`; it had quietly lost Zen mode. This keeps the drawer and the
+/** The Shortcuts & symbols drawer is built from `DRAWER_ROWS`; it had quietly lost Zen mode. This keeps the drawer and the
  * registry in step: every registered shortcut has a row, and every row is real. */
-describe("Shortcuts & Symbols drawer rows", () => {
+describe("Shortcuts & symbols drawer rows", () => {
   const ids = DRAWER_ROWS.filter((r): r is string => typeof r === "string");
 
   it("has a row for every shortcut in the registry", () => {

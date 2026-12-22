@@ -6,7 +6,7 @@ test.describe("info drawers", () => {
     await seedApp(page, { seed: "empty" });
   });
 
-  test("Ctrl/Cmd+/ opens the combined Shortcuts & Symbols drawer", async ({ page }) => {
+  test("Ctrl/Cmd+/ opens the combined Shortcuts & symbols drawer", async ({ page }) => {
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Slash");
     const drawer = modalCard(page, MODAL_LABELS.shortcuts);
@@ -137,7 +137,7 @@ test.describe("info drawers", () => {
   });
 });
 
-test.describe("Shortcuts & Symbols drawer is current", () => {
+test.describe("Shortcuts & symbols drawer is current", () => {
   test("lists Zen mode with its chord, the click behaviour, numbered lists and dimmed closed lines", async ({ page }) => {
     await seedApp(page);
     await editor(page).click();

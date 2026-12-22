@@ -194,11 +194,11 @@ test.describe("calendar sync: file-based agenda", () => {
   });
 });
 
-// #78: Sync Review keyboard use, and the calendar's status prefixes.
+// #78: Calendar changes keyboard use, and the calendar's status prefixes.
 test.describe("sync review improvements (#78)", () => {
   const today = REFERENCE_INSTANT.toISOString().slice(0, 10);
   const meeting = (start: string, title: string) => ({ date: today, start, end: "23:59", title });
-  const reviewDialog = (page: import("@playwright/test").Page) => page.getByRole("dialog", { name: "Sync review" });
+  const reviewDialog = (page: import("@playwright/test").Page) => page.getByRole("dialog", { name: "Calendar changes" });
   const openReview = async (page: import("@playwright/test").Page) => {
     await editor(page).click();
     await page.keyboard.press("ControlOrMeta+Shift+C");

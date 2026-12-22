@@ -187,6 +187,7 @@ test.describe("the setting", () => {
     expect(await page.evaluate(() => window.__CHRONO_MOCK__!.occurrenceHint)).toBe(false);
     await goToLine(page, BODY);
     await page.keyboard.press("ControlOrMeta+Comma");
+    await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Editor", exact: true }).click();
     const settings = page.locator(".settings-modal-card, .settings-page");
     await expect(settings).toBeVisible();
     await settings.locator("label.toggle-switch", { hasText: "occurrence hint" }).click();

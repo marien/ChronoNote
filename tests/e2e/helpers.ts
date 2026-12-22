@@ -184,7 +184,9 @@ export function toast(page: Page): Locator {
 
 export async function statusCounts(page: Page): Promise<{ open: number; closed: number; forwarded: number }> {
   // Each count button carries a full label and a compact number; read the number (§B4).
-  const text = async (id: string) => (await page.locator(`#${id} .stat-compact`).textContent()) ?? "";
+  // A count of zero is not shown, except the open actions (S2), so read what is there now instead of waiting for it.
+  await page.locator("#stat-open").waitFor();
+  const text = async (id: string) => (await page.locator(`#${id} .stat-compact`).allTextContents())[0] ?? "";
   const num = (s: string) => Number(s.replace(/\D+/g, ""));
   return {
     open: num(await text("stat-open")),
@@ -222,10 +224,10 @@ export const MODAL_LABELS = {
   settings: "Settings",
   shortcuts: "Keyboard shortcuts",
   about: "About ChronoNote",
-  unsavedScratchpads: "Unsaved scratchpad content",
+  unsavedScratchpads: "Unsaved scratchpads",
   conflict: "Note changed on disk",
   commandPalette: "Command palette",
-  syncReview: "Sync review",
+  syncReview: "Calendar changes",
   syncConflicts: "Sync conflicts",
   droppedNotes: "Dropped notes differ",
   weekReview: "Week review",

@@ -159,7 +159,7 @@ test.describe("Actions & Week Review header redesign (U1)", () => {
 
     // Actions pane help popover
     const actionsPane = await openViaShortcut(page, "ControlOrMeta+Shift+A", "actions");
-    const actionsHelpBtn = actionsPane.locator(".actions-header-row-1 .modal-help-btn");
+    const actionsHelpBtn = actionsPane.locator(".pane-header .modal-help-btn");
     await actionsHelpBtn.click();
 
     const pop = page.locator(".header-help-pop");
@@ -177,7 +177,7 @@ test.describe("Actions & Week Review header redesign (U1)", () => {
     // Week review pane help popover
     const weekReviewPane = await openViaShortcut(page, "ControlOrMeta+Shift+K", "weekReview");
 
-    const weekHelpBtn = weekReviewPane.locator(".week-review-header .modal-help-btn");
+    const weekHelpBtn = weekReviewPane.locator(".pane-header .modal-help-btn");
     await weekHelpBtn.click();
 
     await expect(pop).toBeVisible();

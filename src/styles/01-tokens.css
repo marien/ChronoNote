@@ -339,7 +339,6 @@ textarea::placeholder {
   .win-btn,
   .modal-close-btn,
   .tab-close,
-  .drawer-close-btn,
   .drawer-tab-close,
   .chip-remove-btn,
   .tab,
@@ -355,6 +354,15 @@ textarea::placeholder {
 ):focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+}
+/* Inside, because the segment beside it would cover a ring around it. */
+.segmented-option:focus-visible,
+/* A selected row draws its bar with a box-shadow too; with the focus on it, the ring wins. */
+.modal-item.selected:focus-visible,
+.onedrive-folder-row.selected:focus-visible,
+.drawer-tab-item.active:focus-visible,
+#top-bar .tab.mobile-active-tab.active:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 
 

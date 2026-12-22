@@ -28,15 +28,12 @@ test.describe("multilanguage support", () => {
     await seedApp(page, { seed: { ...scenario("empty"), languageMode: "nl" } });
     await openSettings(page);
 
-    // The tab itself and its section heading are now both translated and
-    // happen to render the identical word ("Weergave"/"Darstellung") — scope
-    // to the section-label element specifically to keep this unambiguous.
-    await expect(settings(page).locator(".settings-section-label").getByText("Weergave", { exact: true })).toBeVisible();
+    await expect(settings(page).getByRole("tab", { name: "Algemeen", exact: true })).toBeVisible();
     await expect(settings(page).getByText("Taal", { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.lang)).toBe("nl");
 
     await settings(page).locator("select.settings-select").selectOption("de");
-    await expect(settings(page).locator(".settings-section-label").getByText("Darstellung", { exact: true })).toBeVisible();
+    await expect(settings(page).getByRole("tab", { name: "Allgemein", exact: true })).toBeVisible();
     await expect(settings(page).getByText("Sprache", { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.lang)).toBe("de");
 
@@ -53,7 +50,7 @@ test.describe("multilanguage support", () => {
     }) => {
       await seedApp(page, { seed: "empty" }); // languageMode defaults to "system"
       await openSettings(page);
-      await expect(settings(page).locator(".settings-section-label").getByText("Weergave", { exact: true })).toBeVisible();
+      await expect(settings(page).getByRole("tab", { name: "Algemeen", exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.lang)).toBe("nl");
     });
   });

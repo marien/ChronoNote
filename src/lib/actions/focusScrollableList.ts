@@ -61,7 +61,7 @@ export function focusScrollableList(node: HTMLElement) {
 }
 
 /** #47: for a second (third, …) independently-scrollable pane in the same
- * drawer (the Shortcuts & Symbols drawer's side-by-side columns) — same
+ * drawer (the Shortcuts & symbols drawer's side-by-side columns) — same
  * arrow-key handling as `focusScrollableList`, but doesn't steal focus on
  * mount (only one pane can be focused at a time; `focusScrollableList`
  * already claims it for the primary one). `tabIndex = -1` still makes

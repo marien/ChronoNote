@@ -117,7 +117,7 @@ test.describe("status bar — notes folder name (§merged-titlebar)", () => {
 
     const settings = modalCard(page, MODAL_LABELS.settings);
     await expect(settings).toBeVisible();
-    await expect(settings.getByRole("tab", { name: "Notes & Sync", exact: true })).toHaveAttribute(
+    await expect(settings.getByRole("tab", { name: "Notes & sync", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -131,7 +131,7 @@ test.describe("status bar — notes folder name (§merged-titlebar)", () => {
 
     const settings = modalCard(page, MODAL_LABELS.settings);
     await expect(settings).toBeVisible();
-    await expect(settings.getByRole("tab", { name: "Appearance", exact: true })).toHaveAttribute(
+    await expect(settings.getByRole("tab", { name: "General", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );

@@ -137,7 +137,7 @@ test.describe("command palette (Ctrl/Cmd+K, §107)", () => {
     // Open palette and run Won't-Do
     await page.keyboard.press("ControlOrMeta+k");
     await palette(page).locator(".modal-input").fill(">won't-do");
-    await palette(page).locator('.modal-item[role="option"]', { hasText: /Won't-Do/ }).click();
+    await palette(page).locator('.modal-item[role="option"]', { hasText: /to won't-do/ }).click();
 
     expect(await currentModal(page)).toBe("none");
     const text = await activeTabContent(page);
