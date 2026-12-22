@@ -23,7 +23,7 @@ vi.mock("./tauriApi", () => apiMock);
 
 import { checkActiveTabForDrift, handleWriteConflict } from "./drift";
 import { sha256Hex } from "./hash";
-import { adoptClosedNote, flushAllPendingSaves, forgetUnsavedNotes, persistClosingTab, putBackUnsavedNotes, saveEverything, setWriteConflictHandler, updateActiveTabContent } from "./persistence";
+import { adoptClosedNote, flushAllPendingSaves, forgetUnsavedNotes, persistClosingTab, putBackUnsavedNotes, saveEverything, setWriteConflictHandler, updateActiveTabContent, updateNoteOnDisk } from "./persistence";
 import { forgetRecoveryFile } from "./recoveryFile";
 import { activeTabId, conflictInfo, markTabClean, modal, tabs } from "./stores";
 import { openOrCreateDatedFile } from "./tabs";
@@ -128,6 +128,25 @@ describe("a closed note that could not be saved", () => {
     expect(copies).toEqual([]);
   });
 
+  it("is not tried again after another folder was opened, also when an attempt was running", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let fail!: () => void;
+    apiMock.writeNote.mockImplementationOnce(() => new Promise((_, reject) => (fail = () => reject(locked()))));
+    tabs.set([]);
+    persistClosingTab(FILE, "start\nfirst\n", undefined, async (_f, c) => void copies.push(c));
+    await vi.waitFor(() => expect(fail).toBeDefined());
+    forgetUnsavedNotes();
+    fail();
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(apiMock.writeNote).toHaveBeenCalledTimes(1);
+  });
+
+  it("is saved after all when opening the other folder failed", async () => {
+    await closeWhileLocked();
+    forgetUnsavedNotes()();
+    await vi.waitFor(async () => expect(await onDisk()).toBe("start\nfirst\n"));
+  });
+
   it("never replaces what another tab wrote since", async () => {
     await closeWhileLocked();
     tabs.update((l) => [...l, { id: "c", filename: FILE, content: "start\n", isScratchpad: false }]);
@@ -135,8 +154,14 @@ describe("a closed note that could not be saved", () => {
     markTabClean("c", await sha256Hex("start\n"));
     updateActiveTabContent("start\nsecond\n");
     await flushAllPendingSaves();
-    expect(await onDisk()).toBe("start\nsecond\n");
-    expect(copies).toEqual(["start\nfirst\n"]);
+    // Whichever of the two lands first: the other is a conflict copy, or waits for the user's choice.
+    if ((await onDisk()) === "start\nsecond\n") {
+      expect(copies).toEqual(["start\nfirst\n"]);
+    } else {
+      expect(await onDisk()).toBe("start\nfirst\n");
+      expect(get(modal)).toBe("conflict");
+      expect(get(tabs).find((x) => x.id === "c")?.content).toBe("start\nsecond\n");
+    }
   });
 });
 
@@ -186,6 +211,14 @@ it("the recovery file keeps the text while a retry is running", async () => {
   expect(kept.at(-1)).toContain("mine too");
   finish();
   await retry;
+});
+
+it("a failed write from elsewhere does not make an unchanged open note count as unsaved", async () => {
+  tabs.set([]);
+  apiMock.writeNote.mockRejectedValueOnce(locked());
+  await expect(updateNoteOnDisk(FILE, (c) => `${c}moved here\n`)).rejects.toThrow("locked");
+  await openOrCreateDatedFile("2026-12-01");
+  expect((await saveEverything()).left).toEqual([]);
 });
 
 describe("the question before leaving", () => {

@@ -193,6 +193,7 @@ export function adoptClosedNote(tabId: string): void {
 /** One attempt to store a closed note; a failure plans the next one. */
 async function saveClosedNote(note: ClosedNote): Promise<void> {
   clearTimeout(note.timer);
+  if (!closedNotes.has(note)) return; // its folder is no longer the open one
   const { filename, content } = note;
   let failed = false;
   const guard: WriteGuard = { kind: "closing", baseline: note.baseline ?? undefined, retry: note.failures > 0 };
@@ -210,7 +211,8 @@ async function saveClosedNote(note: ClosedNote): Promise<void> {
       if (note.failures === 0) showToast(get(t)("toast.persistence.failedToSaveNote", undefined));
     }
   } finally {
-    if (failed) {
+    // Forgotten while this ran (another folder was opened): a retry would write into that folder.
+    if (failed && closedNotes.has(note)) {
       note.failures++;
       note.baseline = guard.baseline ?? null;
       note.timer = setTimeout(() => void saveClosed(note), retryDelay(note.failures));
@@ -275,7 +277,9 @@ export async function saveEverything(): Promise<{ left: UnsavedNote[]; kept: boo
     for (const tab of get(tabs)) {
       // Not merely "no save planned": compare with what the file held, so no path that forgot to save goes unnoticed.
       if (tab.isScratchpad || tab.id === get(conflictInfo)?.tabId) continue;
-      if (getTabCleanHash(tab.id) && !(await matchesDisk(tab))) await persistTab(tab.id);
+      if (!getTabCleanHash(tab.id)) continue;
+      if (await matchesDisk(tab)) failedFilenames.delete(tab.filename); // a failed write from elsewhere, not this text
+      else await persistTab(tab.id);
     }
     await Promise.allSettled([...inFlightWrites]);
     if (!Object.keys(saveTimers).some((id) => !saveFailures.has(id))) break;
@@ -289,8 +293,12 @@ export function hasUnsavedNotes(): boolean {
   return unsavedNotes().length > 0;
 }
 
-/** After a switch to another notes folder: what was left of the old one stays in that folder's own recovery file. */
-export function forgetUnsavedNotes(): void {
+/** At a switch to another notes folder: what is left of the old one stays in that folder's own recovery file, and no
+ * save of it may run any more. Returns how to go on after all, for when the switch fails. */
+export function forgetUnsavedNotes(): () => void {
+  const closed = [...closedNotes];
+  const failed = [...failedFilenames];
+  const planned = Object.keys(saveTimers);
   clearTimeout(recoveryTimer);
   recoveryTimer = undefined;
   for (const note of closedNotes) clearTimeout(note.timer);
@@ -299,6 +307,14 @@ export function forgetUnsavedNotes(): void {
   for (const id of Object.keys(saveTimers)) cancelScheduledSave(id);
   failedFilenames.clear();
   saveFailures.clear();
+  return () => {
+    for (const name of failed) failedFilenames.add(name);
+    for (const note of closed) {
+      closedNotes.add(note);
+      void saveClosed(note);
+    }
+    for (const tab of get(tabs)) if (planned.includes(tab.id)) scheduleSave(tab);
+  };
 }
 
 // --- §100/§102: ambient save-state, derived from the *active* tab -------
