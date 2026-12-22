@@ -1,5 +1,6 @@
 import { get } from "svelte/store";
 import * as api from "./tauriApi";
+import { saveFigures } from "./saveFigures";
 import {
   appVersion,
   backendKind,
@@ -112,6 +113,10 @@ export async function buildDiagnostics(): Promise<string> {
     if (!isScratchpadKey(key)) notesCount++;
   }
   const calSync = get(calendarSyncEnabled) ? "on" : "off";
+  const saves = saveFigures();
+  // Asked fresh, not from the Health page's stores: diagnostics are often copied when that page was never open.
+  const backup = backend === "desktop" ? await api.backupStatus().catch(() => null) : null;
+  const copies = (await api.listConflictCopies().catch(() => null))?.length ?? "unknown";
 
   // §404: write the flight recorder (the last few hundred detailed docked-Peek lines, kept in memory) into the log
   // first, so the copied diagnostics carry the full story of what just happened.
@@ -141,6 +146,13 @@ export async function buildDiagnostics(): Promise<string> {
     `number of open tabs: ${openTabsCount}`,
     `number of notes known: ${notesCount}`,
     `calendar sync: ${calSync}`,
+    `saves in 30 days: ${saves.saves}, failed ${saves.failed}, slowest ${saves.slowestMs} ms`,
+    `conflict copies: ${copies}`,
+    ...(backup
+      ? [
+          `backup: checked ${backup.checkedMs ? new Date(backup.checkedMs).toISOString() : "never"}, ${backup.noteCount} notes, ${backup.unreadable.length} unreadable, error ${backup.error ?? "none"}, second folder ${backup.secondError ?? (backup.secondMs ? "ok" : "none")}`,
+        ]
+      : []),
     `--- last 300 log lines ---`,
     tail,
   ];

@@ -5,6 +5,7 @@
 import { ChangeSet, Text } from "@codemirror/state";
 import { get } from "svelte/store";
 import * as api from "./tauriApi";
+import { recordSave } from "./saveFigures";
 import { editorChanges } from "./editor/editorChanges";
 import {
   backendKind,
@@ -683,7 +684,14 @@ function writeNoteRaw(
         // Closed while this write waited: never unguarded, use what the chain or the tab last knew.
         expected = tab ? getTabCleanHash(tab.id) : (chainHashes.get(filename) ?? baselineNow);
       }
-      return options ? api.writeNote(filename, content, expected, options) : api.writeNote(filename, content, expected);
+      const started = performance.now();
+      const write = options
+        ? api.writeNote(filename, content, expected, options)
+        : api.writeNote(filename, content, expected);
+      return write.then((meta) => {
+        recordSave({ ms: performance.now() - started });
+        return meta;
+      });
     });
   inFlightWrites.add(p);
   inFlightFilenames.add(filename);
@@ -718,6 +726,7 @@ function writeNoteRaw(
           void updateRecovery();
         }
       } else {
+        if (!failedFilenames.has(filename)) recordSave("failed"); // once, not for every retry
         failedFilenames.add(filename);
         recomputeSaveState();
         const failedTab = get(tabs).find((x) => !x.isScratchpad && x.filename === filename);

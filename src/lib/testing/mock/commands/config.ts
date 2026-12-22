@@ -43,6 +43,7 @@ export function updateConfig(backend: MockBackend, { patch }: CommandArgs<"updat
   if (patch.calendarSyncEnabled !== undefined) backend.calendarSyncEnabled = patch.calendarSyncEnabled;
   if (patch.calendarAutoAdd !== undefined) backend.calendarAutoAdd = patch.calendarAutoAdd;
   if (patch.minutesName !== undefined) backend.minutesName = Array.from(patch.minutesName.trim()).slice(0, 60).join("");
+  if (patch.backupSecondDir !== undefined) backend.backupSecondDir = patch.backupSecondDir;
   if (patch.fontSize !== undefined) backend.fontSize = Math.min(18, Math.max(12, patch.fontSize));
   if (patch.lineHeight !== undefined) backend.lineHeight = Math.min(1.8, Math.max(1.3, patch.lineHeight));
   if (patch.occurrenceHint !== undefined) backend.occurrenceHint = patch.occurrenceHint;

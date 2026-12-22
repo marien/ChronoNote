@@ -25,6 +25,7 @@
   import { parseISODateLocal } from "../date";
   import Icon from "../icons/Icon.svelte";
   import CloudStatusButton from "./CloudStatusButton.svelte";
+  import { healthNeeds, openHealth } from "../health";
   import { formatCombo, formatShortcut, shortcutById } from "../shortcuts";
   import { locale, t } from "../i18n";
 
@@ -51,6 +52,13 @@
   const hasCentreMessage = $derived(Boolean(
     $toastMessage && !$isMobile && $toastMessage.length <= LONG_TOAST_CHARS,
   ));
+
+  // §552: one item, only when something needs the user; the most pressing one gives the words, the tooltip lists all.
+  const healthTexts = $derived([
+    ...($healthNeeds.unreadable > 0 ? [$t("statusBar.health.unreadable", { count: $healthNeeds.unreadable })] : []),
+    ...($healthNeeds.backupTooOld ? [$t("statusBar.health.backup")] : []),
+    ...($healthNeeds.copies > 0 ? [$t("statusBar.health.copies", { count: $healthNeeds.copies })] : []),
+  ]);
 
   let barEl = $state<HTMLDivElement>();
   let leftEl = $state<HTMLDivElement>();
@@ -109,6 +117,7 @@
     void $statusWordCount;
     void folderName;
     void $syncConflicts;
+    void healthTexts;
     void $locale;
     measureCentreFit();
   });
@@ -236,6 +245,17 @@
     <span class="status-sep stat-tier1" aria-hidden="true"></span>
     <span id="stat-words" class="stat-tier1">{$t("statusBar.wordCount", { count: $statusWordCount })}</span>
     <span class="status-sep" aria-hidden="true"></span>
+    {#if healthTexts.length > 0}
+      <button
+        id="stat-health"
+        class="status-folder-btn"
+        title={[...healthTexts, $t("statusBar.health.open")].join("\n")}
+        onclick={openHealth}
+      >
+        ⚠ {healthTexts[0]}
+      </button>
+      <span class="status-sep" aria-hidden="true"></span>
+    {/if}
     {#if $backendKind === "web" && $oneDriveAccount}
       <CloudStatusButton />
       {#if $syncConflicts.length > 0}
@@ -437,6 +457,7 @@
 
 #stat-folder,
 #stat-storage,
+#stat-health,
 #stat-conflicts {
   display: inline-flex;
   align-items: center;
@@ -452,6 +473,7 @@
 
 #stat-folder:hover,
 #stat-storage:hover,
+#stat-health:hover,
 #stat-conflicts:hover {
   color: var(--text);
 }
@@ -459,8 +481,10 @@
 /* OneDrive sync: a held conflict needs the user, so it's the one
    status-bar item that draws the eye. */
 
+#stat-health,
 #stat-conflicts {
-  color: var(--state-warn);
+  /* Mixed towards the text colour: the plain amber is 3.4:1 on the light bar. */
+  color: color-mix(in srgb, var(--state-warn) 70%, var(--text));
   white-space: nowrap;
 }
 

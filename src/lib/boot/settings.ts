@@ -13,6 +13,7 @@ import {
   languageMode,
   lineHeight,
   minutesName,
+  backupSecondDir,
   pureBlack,
   readableLineLength,
   showToast,
@@ -168,6 +169,15 @@ export async function setCalendarAutoAdd(enabled: boolean) {
     await api.setCalendarAutoAdd(enabled);
   } catch {
     showToast(get(t)("toast.boot.failedToSave.calendarAutoAdd", undefined));
+  }
+}
+
+export async function setBackupSecondDir(path: string) {
+  backupSecondDir.set(path);
+  try {
+    await api.setBackupSecondDir(path);
+  } catch {
+    showToast(get(t)("toast.boot.failedToSave.backupDir", undefined));
   }
 }
 

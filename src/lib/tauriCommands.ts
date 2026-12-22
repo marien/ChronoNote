@@ -23,7 +23,16 @@ import type {
   StartupTabMode,
   PeekConfig,
 } from "./types";
-import type { TrashItem, NoteVersion } from "./generated/tauri-types";
+import type {
+  BackupComparison,
+  BackupFile,
+  BackupRestoreResult,
+  BackupStatus,
+  ConflictCopy,
+  NotesCheck,
+  NoteVersion,
+  TrashItem,
+} from "./generated/tauri-types";
 import type { Channel } from "@tauri-apps/api/core";
 
 export type { OneDriveAdvancedConfig, OneDriveLoginResult, SyncConflict, NoteVersion };
@@ -64,6 +73,21 @@ export interface TauriCommands {
   read_note_with_metadata: { args: { filename: string }; returns: NoteWithMetadata };
   write_conflict_copy: { args: { name: string; content: string }; returns: string };
   read_all_notes: { args: NoArgs; returns: [string, string][] };
+
+  /** §551: the daily backup (desktop only; the web app's notes are in OneDrive). `run_backup` does nothing when today's
+   * is there, unless `force`. */
+  run_backup: { args: { force: boolean }; returns: BackupStatus };
+  backup_status: { args: NoArgs; returns: BackupStatus };
+  list_backups: { args: NoArgs; returns: BackupFile[] };
+  compare_backup: { args: { path: string }; returns: BackupComparison };
+  read_backup_note: { args: { path: string; filename: string }; returns: string };
+  restore_from_backup: { args: { path: string; filenames: string[] }; returns: BackupRestoreResult };
+  /** §552: reads every note, for the Health page. */
+  check_notes: { args: NoArgs; returns: NotesCheck };
+  /** §552: the copies `write_conflict_copy` made, newest first; trashing one makes it a deleted version of its note. */
+  list_conflict_copies: { args: NoArgs; returns: ConflictCopy[] };
+  read_conflict_copy: { args: { name: string }; returns: string };
+  trash_conflict_copy: { args: { name: string }; returns: void };
 
   /** Phone companion: writes `.chrononote-mobile/meetings.json` atomically (`phoneCompanion.ts`). */
   write_phone_meetings: { args: { content: string }; returns: void };

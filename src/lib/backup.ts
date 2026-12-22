@@ -1,0 +1,123 @@
+/** §551: the daily backup on the desktop, seen from the frontend: when it runs, the second folder, and restoring. The
+ * work itself is in `storage/backup.rs`. */
+import { get } from "svelte/store";
+import { open as openFolderDialog } from "@tauri-apps/plugin-dialog";
+import * as api from "./tauriApi";
+import { logWarn } from "./appLog";
+import { setBackupSecondDir } from "./boot/settings";
+import { applyContent, saveConflictCopy } from "./drift";
+import type { BackupStatus } from "./generated/tauri-types";
+import { t } from "./i18n";
+import { ensureLoaded } from "./notesIndex";
+import { cancelScheduledSave, flushAllPendingSaves, invalidateDiskNotesCache } from "./persistence";
+import {
+  backendKind,
+  backupRunning,
+  backupSecondDir,
+  backupStatus,
+  modal,
+  notesDir,
+  showToast,
+  tabs,
+} from "./stores";
+
+/** The run in progress. A second caller waits for it; Rust would queue it anyway. */
+let running: Promise<BackupStatus | null> | null = null;
+
+/** `force` false: only when today has no backup yet, or the second folder still waits for its copy. */
+export async function runBackup(force: boolean): Promise<BackupStatus | null> {
+  if (get(backendKind) !== "desktop") return null;
+  if (running) {
+    const status = await running;
+    if (!force) return status;
+  }
+  backupRunning.set(true);
+  const dir = get(notesDir);
+  running = (async () => {
+    try {
+      await flushAllPendingSaves().catch(() => {}); // so today's typing is in it
+      const status = await api.runBackup(force);
+      if (get(notesDir) === dir) backupStatus.set(status); // else: about the folder just left
+      return status;
+    } catch (e) {
+      logWarn(`backup failed: ${e}`);
+      return null;
+    } finally {
+      running = null;
+      backupRunning.set(false);
+    }
+  })();
+  return running;
+}
+
+export async function backUpNow(): Promise<void> {
+  const status = await runBackup(true);
+  const ok = status !== null && status.error === null && status.secondError === null;
+  showToast(get(t)(ok ? "toast.backup.done" : "toast.backup.failed", undefined));
+}
+
+export async function refreshBackupStatus(): Promise<void> {
+  if (get(backendKind) !== "desktop") return;
+  try {
+    backupStatus.set(await api.backupStatus());
+  } catch (e) {
+    logWarn(`backup status not read: ${e}`);
+  }
+}
+
+export async function pickBackupSecondDir(): Promise<void> {
+  const picked = await openFolderDialog({ directory: true, defaultPath: get(backupSecondDir) || undefined });
+  if (!picked || Array.isArray(picked)) return;
+  await setBackupSecondDir(picked);
+  await runBackup(true); // the copies go there at once, and a folder that refuses shows it now
+}
+
+export async function removeBackupSecondDir(): Promise<void> {
+  await setBackupSecondDir("");
+  await runBackup(false);
+}
+
+/** Restores the chosen notes and shows them in the tabs that are open. Text that is only in a tab (its save was
+ * refused) becomes a conflict copy first; where that fails too, the note is left alone. */
+export async function restoreNotes(path: string, filenames: string[]): Promise<void> {
+  await flushAllPendingSaves().catch(() => {});
+  const chosen: string[] = [];
+  let failed = 0;
+  for (const filename of filenames) {
+    const tab = get(tabs).find((x) => !x.isScratchpad && x.filename === filename);
+    if (tab) {
+      const onDisk = await api.readNote(filename).catch(() => null);
+      if (tab.content.trim() !== "" && tab.content !== onDisk && !(await saveConflictCopy(filename, tab.content))) {
+        failed++;
+        continue;
+      }
+      cancelScheduledSave(tab.id);
+    }
+    chosen.push(filename);
+  }
+
+  let restored: string[] = [];
+  try {
+    const result = await api.restoreFromBackup(path, chosen);
+    restored = result.restored;
+    failed += result.failed.length;
+  } catch (e) {
+    logWarn(`restore failed: ${e}`);
+    failed += chosen.length;
+  }
+
+  for (const filename of restored) {
+    const tab = get(tabs).find((x) => !x.isScratchpad && x.filename === filename);
+    if (!tab) continue;
+    const { content, metadata } = await api.readNoteWithMetadata(filename);
+    applyContent(tab.id, content ?? "", metadata.contentHash);
+  }
+  invalidateDiskNotesCache();
+  void ensureLoaded();
+  modal.set("none");
+  showToast(
+    failed > 0
+      ? get(t)("toast.backup.restoreFailed", { count: failed })
+      : get(t)("toast.backup.restored", { count: restored.length }),
+  );
+}

@@ -22,6 +22,7 @@ import {
   languageMode,
   lineHeight,
   minutesName,
+  backupSecondDir,
   pureBlack,
   isMobile,
   justUpdatedToVersion,
@@ -48,6 +49,7 @@ import { initCalendarSyncDiffTracking, refreshAgendaFileExists } from "./calenda
 import { checkForUpdatesOnLaunch } from "./updates";
 import { applyPeekConfig } from "./peek";
 import { wireMica } from "./mica";
+import { wireHealth } from "./health";
 import { occurrenceHint } from "./occurrences";
 import { phoneCompanionEnabled, wirePhoneCompanion } from "./phoneCompanion";
 import { wirePhoneInboxUi } from "./phoneInboxUi";
@@ -105,6 +107,7 @@ export {
   setHistoryPaneShare,
   setLanguageMode,
   setLineHeight,
+  setBackupSecondDir,
   setMinutesName,
   setPureBlack,
   setReadableLineLength,
@@ -166,6 +169,7 @@ export async function initApp() {
   calendarSyncEnabled.set(cfg.calendarSyncEnabled);
   calendarAutoAdd.set(cfg.calendarAutoAdd ?? true);
   minutesName.set(cfg.minutesName ?? "");
+  backupSecondDir.set(cfg.backupSecondDir ?? "");
   fontSize.set(cfg.fontSize ?? 13);
   lineHeight.set(cfg.lineHeight ?? 1.6);
   pureBlack.set(cfg.pureBlack ?? false);
@@ -282,6 +286,7 @@ export async function initApp() {
     void checkForUpdatesOnLaunch();
   }
   void initOneDriveSync();
+  wireHealth();
   // B1/B2: collapse earlier days' versions and empty the 30-day trash, in the background (every backend).
   void api.cleanUpVersionsAndTrash().catch((e) => logWarn(`clean up versions and trash failed: ${e}`));
   if (get(backendKind) === "desktop") wireMica();

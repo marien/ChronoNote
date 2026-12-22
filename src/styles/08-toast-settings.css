@@ -276,6 +276,25 @@ kbd {
   color: var(--muted);
   margin-top: 6px;
 }
+/* The bordered button of the Settings page, for windows (the Settings page and About style their own). */
+.modal-card .settings-btn {
+  background: transparent;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.modal-card .settings-btn:hover {
+  background: var(--surface-raised);
+}
+.modal-card .settings-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .s-group > .settings-section-label {
   margin-bottom: 2px;
 }

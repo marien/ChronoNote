@@ -27,6 +27,8 @@
   import OneDriveFolderPickerModal from "../lib/components/modals/OneDriveFolderPickerModal.svelte";
   import ExportModal from "../lib/components/modals/ExportModal.svelte";
   import VersionsModal from "../lib/components/modals/VersionsModal.svelte";
+  import RestoreBackupModal from "../lib/components/modals/RestoreBackupModal.svelte";
+  import ConflictCopiesModal from "../lib/components/modals/ConflictCopiesModal.svelte";
   import EditorContextMenu from "../lib/components/EditorContextMenu.svelte";
   import {
     editorContextMenu,
@@ -102,6 +104,10 @@
   <DroppedNotesModal />
 {:else if $modal === "versions"}
   <VersionsModal />
+{:else if $modal === "restoreBackup"}
+  <RestoreBackupModal />
+{:else if $modal === "conflictCopies"}
+  <ConflictCopiesModal />
 {:else if $modal === "rename"}
   <RenameModal />
 {/if}

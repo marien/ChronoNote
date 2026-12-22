@@ -12,6 +12,7 @@
  * `boot.ts` wires the two triggers. */
 import { get } from "svelte/store";
 import * as api from "./tauriApi";
+import { refreshConflictCopies } from "./conflictCopies";
 import {
   activeTabId,
   conflictInfo,
@@ -40,7 +41,7 @@ export { sha256Hex };
 
 /** Replace a tab's content with what's on disk and re-baseline it. Pushes
  * into the live editor when it's the active tab. */
-function applyContent(tabId: string, content: string, hash: string | null) {
+export function applyContent(tabId: string, content: string, hash: string | null) {
   const list = get(tabs);
   const idx = list.findIndex((t) => t.id === tabId);
   if (idx === -1) return;
@@ -204,6 +205,7 @@ export async function saveConflictCopy(filename: string, content: string): Promi
   const name = conflictCopyName(filename);
   try {
     await api.writeConflictCopy(name, content);
+    void refreshConflictCopies();
     showToast(get(t)("toast.drift.savedAs", { name }));
     return true;
   } catch {
@@ -235,6 +237,7 @@ export async function resolveConflictSaveCopy(): Promise<void> {
   const name = conflictCopyName(c.filename);
   try {
     await api.writeConflictCopy(name, tab.content);
+    void refreshConflictCopies();
     invalidateDiskNotesCache();
     scheduleCloudPush();
     void ensureLoaded();
