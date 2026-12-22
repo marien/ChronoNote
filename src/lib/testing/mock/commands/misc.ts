@@ -333,7 +333,11 @@ export function zenCoverMonitor(): CommandReturn<"zen_cover_monitor"> {}
 
 export function zenPrepareLeave(): CommandReturn<"zen_prepare_leave"> {}
 
-export function installUpdate({ onEvent }: CommandArgs<"install_update">): CommandReturn<"install_update"> {
+export function installUpdate(
+  backend: MockBackend,
+  { onEvent, previous }: CommandArgs<"install_update">,
+): CommandReturn<"install_update"> {
+  backend.installedPrevious = previous;
   const channel = onEvent as { onmessage?: (e: unknown) => void } | undefined;
   channel?.onmessage?.({ event: "started", data: { contentLength: 1000 } });
   channel?.onmessage?.({ event: "progress", data: { chunkLength: 600 } });

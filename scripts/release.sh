@@ -19,6 +19,7 @@
 #                  Say why in the release notes.
 #   --local-gates  On a beta, run the local gates even though GitHub's Test run
 #                  is green on this exact commit (see below).
+#   --urgent "<why>"  A minor release (X.Y.0) without a week on the early channel.
 #   --beta         An early-updates build (F1): version X.Y.Z-N (N numeric, so
 #                  the early channel's version comparison orders it), published as a GitHub
 #                  pre-release, announced only on the early channel
@@ -29,6 +30,11 @@
 # when it is newer than what that manifest serves, so early users always get
 # the newest build of either kind.
 #
+# Rhythm (§555): one stable release a month. A minor release (X.Y.0) first runs a
+# week on the early channel; the script checks that. An urgent fix is a patch
+# release (X.Y.Z) and goes out at once. Dependency updates come monthly, as one
+# batch; security updates at once.
+#
 # Env: RELEASE_CO_AUTHOR="Name <email>" adds a Co-Authored-By trailer to the
 #      bump and bundles commits (omitted when unset).
 #
@@ -38,9 +44,11 @@
 set -euo pipefail
 
 VERSION="${1:-}"; NOTES="${2:-}"
-SKIP_GATES=0; DRY=0; CHECKLIST=0; FORCE_RED=0; BETA=0; LOCAL_GATES=0; CI_GATES=0
+SKIP_GATES=0; DRY=0; CHECKLIST=0; FORCE_RED=0; BETA=0; LOCAL_GATES=0; CI_GATES=0; URGENT=""; NEXT_IS_WHY=0
 for a in "${@:3}"; do
+  if [[ $NEXT_IS_WHY == 1 ]]; then URGENT="$a"; NEXT_IS_WHY=0; continue; fi
   case "$a" in
+    --urgent) NEXT_IS_WHY=1 ;;
     --skip-gates) SKIP_GATES=1 ;;
     --local-gates) LOCAL_GATES=1 ;;
     --dry-run) DRY=1 ;;
@@ -50,6 +58,7 @@ for a in "${@:3}"; do
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
+[[ $NEXT_IS_WHY == 0 && "$URGENT" != --* ]] || { echo '--urgent needs a reason: --urgent "<why>"' >&2; exit 2; }
 if [[ $BETA == 1 ]]; then
   [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]] || { echo "a --beta version is X.Y.Z-N (numeric N)" >&2; exit 2; }
 else
@@ -113,6 +122,16 @@ if [[ $BUMPED == 0 ]]; then
 fi
 gh release view "$TAG" >/dev/null 2>&1 && { say "GitHub release $TAG already exists" >&2; exit 1; }
 ok "on main, clean, up to date; $CUR -> $VERSION"
+
+# §555: a week on the early channel before everyone gets a minor release.
+if [[ $BETA == 0 && "$VERSION" == *.0 ]]; then
+  FIRST_BETA="$(gh release list --limit 100 --json tagName,publishedAt \
+    -q "[.[] | select(.tagName | startswith(\"$TAG-\")) | .publishedAt] | min // \"\"")"
+  DAYS=0; [[ -z "$FIRST_BETA" ]] || DAYS=$(( ($(date +%s) - $(date -d "$FIRST_BETA" +%s)) / 86400 ))
+  if (( DAYS >= 7 )); then ok "on the early channel for $DAYS days"
+  elif [[ -n "$URGENT" ]]; then say "   NOTE: only $DAYS days on the early channel; urgent: $URGENT"
+  else say "$TAG was on the early channel for $DAYS days; a week is the rule (--urgent \"<why>\" skips it)" >&2; exit 1; fi
+fi
 
 # CI must be green on what is being released (it was red from v0.30.0 to
 # v0.30.2 without anyone noticing). Skipped when this run is a resume after
@@ -295,7 +314,8 @@ fi
 ok "pushed main + $TAG"
 cp "$EXE" "$ASSETS/"
 if [[ $BETA == 1 ]]; then
-  gh release create "$TAG" "$ASSETS/$(basename "$EXE")" \
+  # latest.json too: that is how a newer version finds its way back to this one (§555).
+  gh release create "$TAG" "$ASSETS/$(basename "$EXE")" "$ASSETS/latest.json" \
     --title "$TAG (early update)" --notes-file "$NOTES_ABS" --prerelease >/dev/null
   ok "GitHub pre-release $TAG created"
 else
@@ -329,8 +349,7 @@ fi
 step "verify"
 NAMES="$(gh release view "$TAG" --json assets -q '.assets[].name' | sort | tr '\n' ' ')"
 say "   assets: $NAMES"
-EXPECT="ChronoNote_${VERSION}_x64-setup.exe"
-[[ $BETA == 0 ]] && EXPECT="$EXPECT latest.json"
+EXPECT="ChronoNote_${VERSION}_x64-setup.exe latest.json"
 for n in $EXPECT; do
   [[ "$NAMES" == *"$n "* ]] || { say "   MISSING asset: $n" >&2; exit 1; }
 done

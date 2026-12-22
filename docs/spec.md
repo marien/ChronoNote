@@ -1181,6 +1181,14 @@ update check to the early channel manifest (`latest-beta.json` on the
 checks and installs read only that manifest to receive versions a
 few days early.
 
+**Going back (§555).** About offers "Go back to version X" when this
+computer ran an older version before the running one. After one more
+question in the same row it downloads that release's own manifest and
+installer (signature verified, as for an update), first making sure that
+everything is saved. It never installs a version that is not older. Notes,
+settings and backups stay; settings the older version does not know return
+to their default. The update check offers the newer version again.
+
 ---
 
 ## 8. Testing Strategy

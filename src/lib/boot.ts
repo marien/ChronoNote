@@ -46,7 +46,7 @@ import { setWriteConflictHandler } from "./persistence";
 import { ensureLoaded } from "./notesIndex";
 import { handleWriteConflict } from "./drift";
 import { initCalendarSyncDiffTracking, refreshAgendaFileExists } from "./calendarSyncActions";
-import { checkForUpdatesOnLaunch } from "./updates";
+import { checkForUpdatesOnLaunch, rememberVersion } from "./updates";
 import { applyPeekConfig } from "./peek";
 import { wireMica } from "./mica";
 import { wireHealth } from "./health";
@@ -277,6 +277,7 @@ export async function initApp() {
       // Best-effort bookkeeping — worst case the notice repeats next launch.
     });
   }
+  if (get(backendKind) === "desktop") rememberVersion(version, cfg.lastSeenVersion ?? null);
   // §update-check: a silent background check, never blocking app-ready.
   // Quiet by design — "no update" and a failed check both leave no trace
   // beyond the About drawer; only "an update is available" shows anything

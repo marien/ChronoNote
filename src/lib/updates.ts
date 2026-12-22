@@ -18,6 +18,7 @@ import { confirmNothingUnsaved } from "./unsavedGate";
 import { t } from "./i18n";
 import {
   earlyUpdates,
+  previousVersion,
   updateAvailableVersion,
   updateDownloadProgress,
   updateErrorDuring,
@@ -101,7 +102,25 @@ type InstallEvent =
  * simply never resolve because the process ends first. The `"ready"` status
  * only matters where install doesn't self-relaunch. */
 export async function downloadAndInstallUpdate(): Promise<void> {
-  if (!get(updateAvailableVersion)) return;
+  if (get(updateAvailableVersion)) await install(null);
+}
+
+/** §555: installs the version this computer ran before, over this one. Notes and settings stay. */
+export async function goBackToPreviousVersion(): Promise<void> {
+  const previous = get(previousVersion);
+  if (previous) await install(previous);
+}
+
+/** "Try again" after a failed install: the same version once more. */
+export async function retryInstall(): Promise<void> {
+  await (lastInstall === null ? downloadAndInstallUpdate() : install(lastInstall));
+}
+let lastInstall: string | null = null;
+
+/** `previous`: that earlier version instead of the update that was found. */
+async function install(previous: string | null): Promise<void> {
+  if (get(updateStatus) === "downloading") return;
+  lastInstall = previous;
   updateStatus.set("downloading");
   updateInstalling.set(false);
   updateErrorMessage.set(null);
@@ -112,7 +131,7 @@ export async function downloadAndInstallUpdate(): Promise<void> {
     // The process exits without the window-close barrier once the installer
     // starts, so write out anything still waiting on its autosave first.
     if (!(await confirmNothingUnsaved("update"))) {
-      updateStatus.set("available");
+      updateStatus.set(get(updateAvailableVersion) ? "available" : "idle");
       return;
     }
     await new Promise<void>((resolve, reject) => {
@@ -138,7 +157,7 @@ export async function downloadAndInstallUpdate(): Promise<void> {
         }
       };
       const early = get(earlyUpdates);
-      api.installUpdate(early, channel).then(() => resolve(), reject);
+      api.installUpdate(early, previous, channel).then(() => resolve(), reject);
     });
     updateInstalling.set(false);
     updateStatus.set("ready");
@@ -151,6 +170,43 @@ export async function downloadAndInstallUpdate(): Promise<void> {
     updateErrorMessage.set(isBlockedByPolicy(raw) ? `${get(t)("about.error.blockedByPolicy", undefined)} (${raw})` : raw);
   } finally {
     if (launchTimer) clearTimeout(launchTimer);
+  }
+}
+
+const RUN_VERSIONS_KEY = "chrononote:runVersions";
+
+/** 0.41.0-2 < 0.41.0 < 0.41.1; anything unreadable counts as not older. */
+export function isOlderVersion(a: string, b: string): boolean {
+  const parts = (v: string) => {
+    const m = /^(\d+)\.(\d+)\.(\d+)(?:-(\d+))?$/.exec(v);
+    return m && [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? Infinity : Number(m[4])];
+  };
+  const [x, y] = [parts(a), parts(b)];
+  if (!x || !y) return false;
+  const i = x.findIndex((n, k) => n !== y[k]);
+  return i !== -1 && x[i] < y[i];
+}
+
+/** At start (§555): notes which version ran before this one, on this computer only. `lastSeen` stands in for it at the
+ * first start of a version that keeps track. After going back there is nothing older to go back to. */
+export function rememberVersion(running: string, lastSeen: string | null): void {
+  let now: string | null = null;
+  let before: string | null = null;
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(RUN_VERSIONS_KEY) ?? "null");
+    const { now: n, before: b } = (saved ?? {}) as { now?: unknown; before?: unknown };
+    if (typeof n === "string") now = n;
+    if (typeof b === "string") before = b;
+  } catch {
+    // Unreadable: as if this is the first start.
+  }
+  if (now !== running) before = now ?? lastSeen;
+  if (before && !isOlderVersion(before, running)) before = null;
+  previousVersion.set(before);
+  try {
+    localStorage.setItem(RUN_VERSIONS_KEY, JSON.stringify({ now: running, before }));
+  } catch {
+    // Only the way back is missing at the next start.
   }
 }
 

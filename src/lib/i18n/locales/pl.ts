@@ -535,6 +535,12 @@ export const pl = {
   "about.updates.sectionLabel": () => "Aktualizacje",
   "about.earlyUpdates": () => "Otrzymuj wczesne aktualizacje",
   "about.earlyUpdatesHint": () => "Wypróbuj nowe wersje kilka dni przed innymi. Mogą mieć więcej błędów.",
+  "about.goBack": ({ version }) => `Wróć do wersji ${version}`,
+  "about.goBackHint": () => "Gdy ta wersja sprawia kłopoty. Notatki pozostaną bez zmian.",
+  "about.goBackButton": () => "Wróć…",
+  "about.goBackConfirm": () =>
+    "ChronoNote zamknie się i otworzy ponownie w tamtej wersji. Notatki i ustawienia zostaną; ustawienia, których tamta wersja jeszcze nie ma, wrócą do wartości domyślnych.",
+  "about.goBackNow": () => "Wróć teraz",
   "about.version.label": () => "Wersja",
   "about.chip.alwaysCurrent": () => "Zawsze aktualne",
   "about.chip.checking": () => "Sprawdzanie…",

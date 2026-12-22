@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import * as controller from "../controller";
   import {
     appVersion,
     autoCheckUpdates,
     backendKind,
     earlyUpdates,
+    previousVersion,
     updateAvailableVersion,
     updateDownloadProgress,
     updateErrorDuring,
@@ -22,6 +24,16 @@
   import { t } from "../i18n";
   import { buildDiagnostics } from "../appLog";
   import * as api from "../tauriApi";
+
+  // §555: going back asks once more, in the same row.
+  let askGoBack = $state(false);
+  let goBackButton = $state<HTMLButtonElement>();
+  let goBackNowButton = $state<HTMLButtonElement>();
+  async function toggleGoBack(ask: boolean) {
+    askGoBack = ask;
+    await tick();
+    (ask ? goBackNowButton : goBackButton)?.focus();
+  }
 
   let showLicences = $state(false);
   let licencesText = $state<string | null>(null);
@@ -193,7 +205,7 @@
                 class="settings-btn quiet"
                 onclick={() =>
                   $updateErrorDuring === "install"
-                    ? controller.downloadAndInstallUpdate()
+                    ? controller.retryInstall()
                     : controller.checkForUpdates()}
               >
                 {$t("about.error.tryAgain")}
@@ -266,6 +278,33 @@
       >
         {#snippet description()}{$t("about.earlyUpdatesHint")}{/snippet}
       </SettingToggle>
+      {#if $previousVersion && $updateStatus !== "downloading" && $updateStatus !== "ready"}
+        <SettingRow label={$t("about.goBack", { version: $previousVersion })}>
+          {#snippet description()}{askGoBack ? $t("about.goBackConfirm") : $t("about.goBackHint")}{/snippet}
+          {#if askGoBack}
+            <div class="about-action-buttons">
+              <button
+                type="button"
+                class="settings-btn primary"
+                bind:this={goBackNowButton}
+                onclick={() => {
+                  askGoBack = false;
+                  void controller.goBackToPreviousVersion();
+                }}
+              >
+                {$t("about.goBackNow")}
+              </button>
+              <button type="button" class="settings-btn quiet" onclick={() => toggleGoBack(false)}>
+                {$t("common.cancel")}
+              </button>
+            </div>
+          {:else}
+            <button type="button" class="settings-btn quiet" bind:this={goBackButton} onclick={() => toggleGoBack(true)}>
+              {$t("about.goBackButton")}
+            </button>
+          {/if}
+        </SettingRow>
+      {/if}
     {/if}
 
     <SettingRow label={$t("about.releaseNotes")}>

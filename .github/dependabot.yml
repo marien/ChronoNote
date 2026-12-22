@@ -1,10 +1,13 @@
+# §555: updates come in once a month, as one batch, and never within three days of their release: a tampered package is
+# usually found within that time. Security updates ignore both and come at once.
 version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 10
     groups:
       dev-dependencies:
@@ -20,13 +23,15 @@ updates:
   - package-ecosystem: "cargo"
     directory: "/src-tauri"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 10
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 10

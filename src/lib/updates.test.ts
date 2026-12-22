@@ -6,7 +6,7 @@ const updaterMock = { check: vi.fn() };
 vi.mock("@tauri-apps/plugin-updater", () => updaterMock);
 // The check is Rust `check_update` via tauriApi; tests keep `updaterMock.check` as the source of what it finds.
 vi.mock("./tauriApi", () => ({
-  installUpdate: (early: boolean, onEvent: unknown) => coreMock.invoke("install_update", { early, onEvent }),
+  installUpdate: (early: boolean, previous: string | null, onEvent: unknown) => coreMock.invoke("install_update", { early, previous, onEvent }),
   checkUpdate: (early: boolean) => updaterMock.check(early).then((r: { version: string; body?: string | null } | null) => (r ? { version: r.version, body: r.body ?? null } : null)) }));
 
 const processMock = { relaunch: vi.fn() };
@@ -48,6 +48,56 @@ beforeEach(async () => {
   vi.clearAllMocks();
   updates = await import("./updates");
   stores = await import("./stores");
+});
+
+describe("going back to the previous version (§555)", () => {
+  beforeEach(() => localStorage.clear());
+  const before = () => get(stores.previousVersion);
+
+  it("compares versions, a beta before its release", () => {
+    for (const [a, b] of [["0.40.5", "0.41.0-1"], ["0.41.0-1", "0.41.0-2"], ["0.41.0-2", "0.41.0"], ["0.9.9", "0.10.0"]]) {
+      expect(updates.isOlderVersion(a, b), `${a} < ${b}`).toBe(true);
+      expect(updates.isOlderVersion(b, a), `${b} < ${a}`).toBe(false);
+    }
+    expect(updates.isOlderVersion("0.41.0", "0.41.0")).toBe(false);
+    expect(updates.isOlderVersion("odd", "0.41.0")).toBe(false);
+  });
+
+  it("knows the version before this one, from the first start on", () => {
+    updates.rememberVersion("0.41.0-1", "0.40.5");
+    expect(before()).toBe("0.40.5");
+    updates.rememberVersion("0.41.0-1", "0.41.0-1"); // the next start: the notice was seen meanwhile
+    expect(before()).toBe("0.40.5");
+    updates.rememberVersion("0.41.0", "0.41.0-1");
+    expect(before()).toBe("0.41.0-1");
+  });
+
+  it("offers nothing on a fresh install, nor after going back", () => {
+    updates.rememberVersion("0.41.0", null);
+    expect(before()).toBeNull();
+    updates.rememberVersion("0.42.0", null);
+    updates.rememberVersion("0.41.0", null);
+    expect(before()).toBeNull();
+  });
+
+  it("asks for exactly that version, and Try again does so once more", async () => {
+    stores.previousVersion.set("0.40.5");
+    stores.updateAvailableVersion.set("9.9.9");
+    coreMock.invoke.mockRejectedValueOnce(new Error("no connection"));
+    await updates.goBackToPreviousVersion();
+    expect(get(stores.updateErrorDuring)).toBe("install");
+    coreMock.invoke.mockResolvedValueOnce(undefined);
+    await updates.retryInstall();
+    expect(coreMock.invoke.mock.calls.map(([, args]) => args.previous)).toEqual(["0.40.5", "0.40.5"]);
+  });
+
+  it("does nothing while text is unsaved and the user stays", async () => {
+    stores.previousVersion.set("0.40.5");
+    gateMock.confirmNothingUnsaved.mockResolvedValueOnce(false);
+    await updates.goBackToPreviousVersion();
+    expect(coreMock.invoke).not.toHaveBeenCalled();
+    expect(get(stores.updateStatus)).toBe("idle");
+  });
 });
 
 describe("checkForUpdates", () => {

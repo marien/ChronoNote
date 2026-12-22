@@ -503,6 +503,11 @@ export type TranslationParams = {
   "about.updates.sectionLabel": undefined;
   "about.earlyUpdates": undefined;
   "about.earlyUpdatesHint": undefined;
+  "about.goBack": { version: string };
+  "about.goBackHint": undefined;
+  "about.goBackButton": undefined;
+  "about.goBackConfirm": undefined;
+  "about.goBackNow": undefined;
   "about.version.label": undefined;
   "about.chip.alwaysCurrent": undefined;
   "about.chip.checking": undefined;

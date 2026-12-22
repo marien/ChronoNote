@@ -525,6 +525,12 @@ export const nl = {
   "about.updates.sectionLabel": () => "Updates",
   "about.earlyUpdates": () => "Vroege updates ontvangen",
   "about.earlyUpdatesHint": () => "Probeer nieuwe versies een paar dagen eerder dan anderen. Ze kunnen meer fouten hebben.",
+  "about.goBack": ({ version }) => `Terug naar versie ${version}`,
+  "about.goBackHint": () => "Voor als deze versie problemen geeft. Je notities blijven zoals ze zijn.",
+  "about.goBackButton": () => "Terugzetten…",
+  "about.goBackConfirm": () =>
+    "ChronoNote sluit en opent weer als die versie. Je notities en instellingen blijven; instellingen die die versie nog niet kent, krijgen weer hun standaardwaarde.",
+  "about.goBackNow": () => "Nu terugzetten",
   "about.version.label": () => "Versie",
   "about.chip.alwaysCurrent": () => "Altijd actueel",
   "about.chip.checking": () => "Controleren…",

@@ -584,8 +584,9 @@ export function zenPrepareLeave(): Promise<void> {
   return invoke("zen_prepare_leave", {});
 }
 
-export function installUpdate<T = unknown>(early: boolean, onEvent: Channel<T>): Promise<void> {
-  return invoke("install_update", { early, onEvent: onEvent as Channel<unknown> });
+/** `previous`: an earlier version to go back to (§555), instead of the newest one. */
+export function installUpdate<T = unknown>(early: boolean, previous: string | null, onEvent: Channel<T>): Promise<void> {
+  return invoke("install_update", { early, previous, onEvent: onEvent as Channel<unknown> });
 }
 
 

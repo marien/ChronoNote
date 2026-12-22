@@ -8,6 +8,8 @@ then gets a line in its CHANGELOG section) or found broken (it then becomes a fi
 
 | Since | What to check | Where / how | Section |
 |---|---|---|---|
+| 2026-12-22 | About offers "Go back to version …"; Go back… and Go back now close ChronoNote and it reopens as that version, with the notes and settings as they were; then update again | after updating to a build with §555, desktop | §555 |
+| 2026-12-22 | New strings of §555 in German, French, Polish, Spanish and Italian need a native speaker's look | `src/lib/i18n/locales/` | none (only the translations wait) |
 | 2026-12-22 | Put a file `2026-12-01-LAPTOP.txt` (an existing day, some other text) in the notes folder: the status bar shows a conflict copy, the window compares it with the note, Move to trash removes it | a build with §554, desktop | §554 |
 | 2026-12-22 | New string of §554 ("… changed again meanwhile", and the lead of the conflict copies window) in German, French, Polish, Spanish and Italian needs a native speaker's look | `src/lib/i18n/locales/` | none (only the translations wait) |
 | 2026-12-22 | A minute after the start: Settings → Notes & Sync → Backup says today, your number of notes and "checked"; choose a second folder, the `.zip` is in it and opens in Explorer | a build with §551, desktop | §551 |
