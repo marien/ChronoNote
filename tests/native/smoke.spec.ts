@@ -57,10 +57,13 @@ test("the note is drawn in the app's own font", async () => {
     const probe = document.createElement("div");
     probe.id = "font-probe";
     probe.textContent = "seeded action";
-    probe.style.fontFamily = "var(--font)";
+    // In view, or nothing is drawn and the browser reports no font.
+    probe.style.cssText = "position: fixed; top: 0; left: 0; z-index: 9999; font-family: var(--font)";
     document.body.append(probe);
+    return new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
   });
   const wanted = await drawnIn("#font-probe");
+  expect(wanted.length).toBeGreaterThan(0);
   await page.evaluate(() => document.getElementById("font-probe")!.remove());
   const note = await drawnIn(".cm-line:nth-child(3)");
   console.log(`note font: ${note.join(", ")}`);

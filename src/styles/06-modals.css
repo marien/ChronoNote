@@ -538,6 +538,9 @@ textarea.modal-input.import-textarea {
 .modal-item.selected .palette-match {
   color: inherit;
 }
+.modal-item.selected .cm-due-overdue {
+  --due-ink: color-mix(in srgb, var(--glyph-open-color) 70%, var(--text));
+}
 /* D5: keyboard badges read at 4.5:1 or better; on a selected row they take the row's colour. */
 .item-tag kbd {
   color: var(--text);

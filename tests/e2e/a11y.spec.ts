@@ -22,6 +22,9 @@ async function openCommandPalette(page: Page) {
   await parkMouse(page);
   await page.keyboard.press("ControlOrMeta+k");
   await expect(modalCard(page, MODAL_LABELS.commandPalette)).toBeVisible();
+  // A typed query, so the marked letters of a match are measured too (3.7:1 on the selected row before §556).
+  await page.keyboard.type("open");
+  await expect(page.locator(".palette-match").first()).toBeVisible();
 }
 
 async function openSearch(page: Page) {
