@@ -2,7 +2,7 @@
 import type { MockBackend } from "../../mockBackend";
 import type { CommandArgs, CommandReturn } from "../../../tauriCommands";
 import type { BackupDifference, BackupStatus } from "../../../generated/tauri-types";
-import { firstLineOf, freeTrashTime, noteOfConflictCopy, noteOfSyncedCopy } from "../../../conflictCopyName";
+import { firstLineOf, freeTrashTime, isListedSyncedCopy, noteOfConflictCopy, noteOfSyncedCopy } from "../../../conflictCopyName";
 import { formatISO } from "../../../date";
 import { normalizeNoteText } from "../../../noteText";
 
@@ -131,7 +131,7 @@ export function checkNotes(backend: MockBackend): CommandReturn<"check_notes"> {
 }
 
 export function listConflictCopies(backend: MockBackend): CommandReturn<"list_conflict_copies"> {
-  return [...backend.dir().conflictCopies, ...[...backend.dir().notes].filter(([name]) => backend.dir().notes.has(noteOfSyncedCopy(name) ?? ""))]
+  return [...backend.dir().conflictCopies, ...[...backend.dir().notes].filter(([name]) => isListedSyncedCopy(name, (note) => backend.dir().notes.has(note)))]
     .flatMap(([name, text]) => {
       const filename = noteOfConflictCopy(name);
       return filename ? [{ name, filename, savedMs: Date.now(), firstLine: firstLineOf(text) }] : [];

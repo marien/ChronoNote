@@ -27,7 +27,7 @@ import {
   type StoredAuth,
 } from "./webOneDriveAuth";
 import { DeltaResyncRequiredError, OneDriveClient } from "./oneDriveClient";
-import { joinNewNotes, merge3, withSentLines } from "./lineMerge";
+import { joinNewNotes, mergeSent } from "./lineMerge";
 import { describeApiError, toAppError } from "../apiError";
 import { normalizeNoteText } from "../noteText";
 
@@ -794,14 +794,18 @@ export class WebOneDriveSyncEngine {
           if (entry) {
             try {
               const res = await this.client.deleteItem(token, entry.id, entry.etag);
-              if (res === "changed") deletedText.set(name, entry.localHash);
-              if (res === "deleted" || res === "changed") {
+              if (res === "changed") {
+                // The listing below has to show what it is now, so a full one. Until then it stays on the list.
+                deletedText.set(name, entry.localHash);
+                cache.deltaLink = undefined;
+              } else {
                 delete cache.files[name];
                 delete bases[name];
                 settled.push(name);
               }
             } catch {
-              // Retry on next sync
+              // Retry on next sync. The pull below must not bring the note back in the meantime (§554).
+              deletedText.set(name, entry.localHash);
             }
           } else {
             settled.push(name);
@@ -895,7 +899,11 @@ export class WebOneDriveSyncEngine {
 
         // OneDrive can give a file a new tag without its text having changed: the deletion still stands (§554).
         if (!localNote && deletedText.get(filename) === remoteHash && item.etag) {
-          if ((await this.client.deleteItem(token, item.id, item.etag)) === "deleted") continue;
+          if ((await this.client.deleteItem(token, item.id, item.etag)) === "deleted") {
+            delete cache.files[filename];
+            delete bases[filename];
+            continue;
+          }
         }
 
         const rebased: FileCacheEntry = {
@@ -943,7 +951,7 @@ export class WebOneDriveSyncEngine {
           filename === ".chrononote-searches.txt"
             ? { type: "clean" as const, content: unionSavedSearchLines(localText, remoteContent) }
             : cached && baseContent !== undefined
-              ? merge3(withSentLines(baseContent, (sentFromHere ?? []).map((s) => s.text), remoteContent), localText, remoteContent)
+              ? mergeSent(baseContent, (sentFromHere ?? []).map((s) => s.text), localText, remoteContent)
               : !cached && sentFromHere
                 ? joinNewNotes(localText, remoteContent) // written here and elsewhere before either was synced
                 : { type: "conflict" as const };

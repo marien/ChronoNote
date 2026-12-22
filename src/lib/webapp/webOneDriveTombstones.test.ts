@@ -199,13 +199,17 @@ describe("WebOneDriveSync - Deleted-note tombstones", () => {
     const syncRes = (await backend.invoke("onedrive_sync_now")) as { success: boolean };
     expect(syncRes.success).toBe(true);
 
-    // Tombstone is settled
-    expect(mockStores.meta.get(IDB_META_KEYS.ONEDRIVE_TOMBSTONES)).toEqual([]);
-
     // Note is restored locally with newer content
     const restored = mockStores.notes_cloud.get("2026-10-20.txt");
     expect(restored).toBeDefined();
     expect(restored.content).toBe("Newer content written on OneDrive\n");
+
+    // The deletion is off the list at the next sync (§554), without being sent again: the note is back.
+    mockClient.deleteItem.mockClear();
+    await backend.invoke("onedrive_sync_now");
+    expect(mockStores.meta.get(IDB_META_KEYS.ONEDRIVE_TOMBSTONES)).toEqual([]);
+    expect(mockClient.deleteItem).not.toHaveBeenCalled();
+    expect(mockStores.notes_cloud.has("2026-10-20.txt")).toBe(true);
   });
 
   it("a transient failure on DELETE preserves tombstone for the next sync", async () => {

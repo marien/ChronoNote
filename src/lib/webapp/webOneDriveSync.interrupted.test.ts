@@ -120,6 +120,27 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     expect(drive.files.get(A)?.content).toBe(after);
   });
 
+  it("a deletion that fails on the network is sent at the next sync, and does not bring the note back (§554)", async () => {
+    const c = drive.client();
+    c.deleteItem = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    engine = new WebOneDriveSyncEngine(async () => mem.db, c);
+    signIn(engine);
+    drive.put(A, "one\n"); // a new version tag, the same text
+    await engine.recordLocalDelete(A);
+    mem.stores.notes_cloud.delete(A);
+    await engine.syncNow();
+    expect(local(A)).toBeUndefined();
+    c.deleteItem = async (_token, id, etag) => {
+      const [name, f] = [...drive.files].find(([, x]) => x.id === id)!;
+      if (f.etag !== etag) return "changed";
+      drive.files.delete(name);
+      return "deleted";
+    };
+    await engine.syncNow();
+    expect(local(A)).toBeUndefined();
+    expect(drive.files.has(A)).toBe(false);
+  });
+
   it("connection drops after A merged, while B downloads; then sync again", async () => {
     await type(A, "one\nphone\n");
     drive.put(A, "one\nlaptop\n");

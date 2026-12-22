@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { merge3, withSentLines } from './lineMerge';
+import { merge3, mergeSent } from './lineMerge';
 
 describe('lineMerge (3-way merge)', () => {
   it('both_sides_appending_keeps_both', () => {
@@ -56,7 +56,7 @@ describe('lineMerge (3-way merge)', () => {
 });
 
 describe('the common ancestor after an upload without an answer (§554)', () => {
-  const merged = (base: string, sent: string[], local: string, remote: string) => merge3(withSentLines(base, sent, remote), local, remote);
+  const merged = (base: string, sent: string[], local: string, remote: string) => mergeSent(base, sent, local, remote);
 
   it('a line that arrived and got a neighbour from another device is not doubled', () => {
     expect(merged('a\n', ['a\nmine\n'], 'a\nmine\n', 'a\ntheirs\nmine\n')).toEqual({ type: 'clean', content: 'a\ntheirs\nmine\n' });
@@ -77,6 +77,10 @@ describe('the common ancestor after an upload without an answer (§554)', () => 
   it('a line that arrived is not doubled when the line next to it changed there later', () => {
     expect(merged('a\nb\n', ['a\nmine\nb\n'], 'a\nmine\nb\n', 'a\nmine\ntheirs\n')).toEqual({ type: 'clean', content: 'a\nmine\ntheirs\n' });
     expect(merged('a\nb\n', ['a\nmine\nb\n'], 'a\nmine\nb\n', 'theirs\nmine\nb\n')).toEqual({ type: 'clean', content: 'theirs\nmine\nb\n' });
+  });
+
+  it('asks when the line is further inside a rewritten part next to it', () => {
+    expect(merged('b\n', ['mine\nb\n'], 'mine\nb\n', 'theirs\nmine\nmore\n')).toEqual({ type: 'conflict' });
   });
 
   it('nor does the same line somewhere in a part that was rewritten as a whole', () => {

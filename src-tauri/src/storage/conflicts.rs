@@ -47,6 +47,11 @@ fn synced_copy_from(name: &str, this_computer: &str) -> Option<String> {
     (ours || upper).then_some(filename)
 }
 
+/// `LAPTOP-4F2K`, `DESKTOP1`: names Windows gives have a digit and are not short.
+fn has_computer_name(name: &str) -> bool {
+    name.get(11..name.len() - 4).is_some_and(|c| c.len() >= 6 && c.chars().any(|c| c.is_ascii_digit()))
+}
+
 /// Where a copy is: the app's own folder, or the notes folder itself.
 fn path_of(root: &Path, name: &str) -> Result<PathBuf, String> {
     let path_in = |dir: &Path| resolve_workspace_path(dir, Path::new(name)).map_err(String::from);
@@ -61,8 +66,9 @@ fn path_of(root: &Path, name: &str) -> Result<PathBuf, String> {
 pub(super) fn list_conflict_copies_at(root: &Path) -> Result<Vec<ConflictCopy>, String> {
     let mut copies = vec![];
     add_copies(&root.join(CONFLICTS_DIRNAME), note_of, &mut copies)?;
-    // Without the day's own note there is nothing it is a second file of: then it is somebody's own `…-TODO.txt`.
-    add_copies(root, |name| synced_copy_of(name).filter(|note| root.join(note).exists()), &mut copies)?;
+    // Without the day's own note, only what really looks like a computer's name: `…-TODO.txt` is somebody's own file.
+    let shown = |name: &str| synced_copy_of(name).filter(|note| root.join(note).exists() || has_computer_name(name));
+    add_copies(root, shown, &mut copies)?;
     copies.sort_by(|a, b| b.saved_ms.cmp(&a.saved_ms).then_with(|| b.name.cmp(&a.name)));
     Ok(copies)
 }
@@ -172,6 +178,8 @@ mod tests {
         assert_eq!(read_conflict_copy_at(root, "2026-12-03-LAPTOP.txt").unwrap(), "laptop");
         trash_conflict_copy_at(root, "2026-12-03-LAPTOP.txt").unwrap();
         assert!(list_conflict_copies_at(root).unwrap().is_empty());
+        fs::write(root.join("2026-12-04-LAPTOP-4F2K.txt"), "the note itself was deleted").unwrap();
+        assert_eq!(list_conflict_copies_at(root).unwrap().len(), 1);
         assert_eq!(fs::read_to_string(root.join("2026-12-03.txt")).unwrap(), "phone");
         assert_eq!(list_trash_at(root).unwrap().len(), 1);
     }
