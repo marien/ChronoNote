@@ -187,7 +187,7 @@
       </div>
     </div>
     <div class="modal-footer" style="justify-content: flex-end;">
-      <button class="icon-btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+      <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
     </div>
   </div>
 </div>

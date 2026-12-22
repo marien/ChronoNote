@@ -269,7 +269,7 @@
       {:else if error}
         <div class="onedrive-error-box">
           <div>{error}</div>
-          <button class="icon-btn" style="margin-top: 8px;" onclick={() => loadFolders(currentFolderId)}>
+          <button class="btn" style="margin-top: 8px;" onclick={() => loadFolders(currentFolderId)}>
             {$t("oneDrivePicker.retry")}
           </button>
         </div>
@@ -314,7 +314,7 @@
         />
         <button
           type="submit"
-          class="icon-btn btn-primary"
+          class="btn main"
           style="height: 32px; padding: 0 12px;"
           disabled={creatingFolder || !newFolderName.trim()}
         >
@@ -322,7 +322,7 @@
         </button>
         <button
           type="button"
-          class="icon-btn"
+          class="btn"
           style="height: 32px; padding: 0 8px;"
           onclick={() => {
             showNewFolderInput = false;
@@ -336,8 +336,8 @@
       <div style="padding: 4px 0 8px;">
         <button
           type="button"
-          class="icon-btn"
-          style="font-size: 12px; gap: 4px;"
+          class="btn"
+          style="font-size: var(--type-caption); gap: 4px;"
           onclick={() => (showNewFolderInput = true)}
         >
           <span>+ {$t("oneDrivePicker.newSubfolder")}</span>
@@ -351,12 +351,12 @@
         {$t("oneDrivePicker.currentTarget")} <strong>{currentFolderPath}</strong>
       </div>
       <div style="display: flex; gap: 8px;">
-        <button type="button" class="icon-btn" onclick={onClose}>
+        <button type="button" class="btn" onclick={onClose}>
           {$t("common.cancel")}
         </button>
         <button
           type="button"
-          class="icon-btn btn-primary"
+          class="btn main"
           onclick={handleSelectCurrentFolder}
         >
           {$t("oneDrivePicker.useThisFolder")}
@@ -406,7 +406,6 @@
     background: none;
     border: none;
     color: var(--muted);
-    font-family: inherit;
     font-size: var(--type-caption);
     cursor: pointer;
     padding: 2px 4px;
@@ -417,8 +416,8 @@
     background: var(--surface-overlay);
   }
   .onedrive-breadcrumb-item.active {
-    color: var(--primary-accent, #38bdf8);
-    font-weight: bold;
+    color: var(--accent);
+    font-weight: 600;
   }
   .onedrive-breadcrumb-sep {
     color: var(--edge-strong);
@@ -450,8 +449,7 @@
     text-align: left;
     cursor: pointer;
     gap: 10px;
-    font-family: inherit;
-    font-size: 13px;
+    font-size: var(--type-list);
   }
   .onedrive-folder-row:last-child {
     border-bottom: none;
@@ -461,7 +459,7 @@
     background: var(--surface-overlay);
   }
   .onedrive-folder-icon {
-    color: var(--primary-accent, #38bdf8);
+    color: var(--accent);
     display: flex;
     align-items: center;
   }
@@ -475,12 +473,12 @@
     padding: 32px 16px;
     text-align: center;
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--type-caption);
   }
   .onedrive-error-box {
     padding: 16px;
     color: var(--state-error);
-    font-size: 12px;
+    font-size: var(--type-caption);
     text-align: center;
   }
   .onedrive-new-folder-form {
@@ -498,7 +496,7 @@
     margin-top: 4px;
   }
   .onedrive-selection-label {
-    font-size: 12px;
+    font-size: var(--type-caption);
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;

@@ -718,7 +718,7 @@
   border: 1px solid currentColor;
   border-radius: 4px;
   color: #e06400;
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 600;
   line-height: 14px;
   letter-spacing: 0.04em;

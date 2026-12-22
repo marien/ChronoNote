@@ -285,7 +285,7 @@
     border-radius: 8px;
     background: var(--surface-raised);
     border: 1px solid var(--edge-strong);
-    font-size: 10px;
+    font-size: var(--type-caption);
     font-weight: 600;
     display: inline-flex;
     align-items: center;
@@ -318,7 +318,7 @@
   }
 
   .mobile-title-line1 {
-    font-size: 15px;
+    font-size: var(--type-body);
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
@@ -328,7 +328,7 @@
   }
 
   .mobile-title-line2 {
-    font-size: 11px;
+    font-size: var(--type-caption);
     color: var(--muted);
     line-height: 1.2;
     white-space: nowrap;

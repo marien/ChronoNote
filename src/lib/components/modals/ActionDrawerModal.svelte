@@ -1015,7 +1015,7 @@
 <style>
 .modal-item {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 /* The row wraps on purpose (a source that does not fit goes to a hidden second line, 06-modals.css) and packs its
    lines to the top; the text's box fills the row's height so the glyph sits at 50%, where the tree lines meet it. */
@@ -1092,9 +1092,6 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.modal-item.selected .item-progress {
-  color: var(--selected-fg);
 }
 .context-row {
   opacity: 0.6;

@@ -22,7 +22,7 @@
  * a hand-typed short/long underline renders at whatever length it is. */
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
-import { isTitleUnderline } from "../tokens";
+import { isSetextUnderline, isTitleLine, isTitleUnderline } from "../tokens";
 
 /** 1-based line number the mouse is currently over, when that line is a
  * Setext underline; -1 otherwise. */
@@ -36,6 +36,8 @@ const hoveredUnderlineField = StateField.define<number>({
   },
 });
 
+/** S3: a title above `===` is semibold, also while the caret is on it or on its underline. */
+const sectionTitle = Decoration.line({ class: "cm-section-title" });
 const ruleMark = Decoration.mark({ class: "cm-setext-rule" });
 const subsectionRuleMark = Decoration.mark({ class: "cm-subsection-rule" });
 
@@ -52,6 +54,10 @@ function buildDecorations(view: EditorView): DecorationSet {
     let pos = from;
     while (pos <= to) {
       const line = view.state.doc.lineAt(pos);
+      const next = line.number < view.state.doc.lines ? view.state.doc.line(line.number + 1).text : undefined;
+      if (next !== undefined && isSetextUnderline(next) && isTitleLine(line.text, next)) {
+        builder.add(line.from, line.from, sectionTitle);
+      }
       if (line.length > 0 && isRuleLine(line.text)) {
         const active =
           line.number === hovered ||

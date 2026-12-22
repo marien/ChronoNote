@@ -182,7 +182,7 @@
         {@render tabContent()}
       </div>
       <div class="modal-footer s-footer">
-        <button class="settings-btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+        <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
       </div>
     </div>
   </div>
@@ -221,7 +221,7 @@
   margin-bottom: -1px;
   padding: 7px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--muted);
   cursor: pointer;
   white-space: nowrap;
@@ -234,12 +234,12 @@
 .settings-tab[aria-selected="true"] {
   color: var(--text);
   font-weight: 600;
-  border-bottom-color: var(--tab-active-border);
+  border-bottom-color: var(--accent);
 }
 
 .settings-tab:focus-visible {
   color: var(--status-fg);
-  border-bottom-color: var(--tab-active-border);
+  border-bottom-color: var(--accent);
 }
 
 .settings-tab.suppress-focus-ring:focus-visible {
@@ -255,7 +255,7 @@
   .settings-tab {
     flex: 1 1 auto;
     padding: 7px 6px;
-    font-size: 11.5px;
+    font-size: var(--type-caption);
     text-align: center;
   }
 }
@@ -269,62 +269,6 @@
 .settings-section :global(.s-group) {
   display: flex;
   flex-direction: column;
-}
-
-/* Buttons in Settings read as buttons: bordered, the primary one filled. */
-
-.settings-btn,
-.settings-section :global(.settings-btn) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: 1px solid var(--edge-strong);
-  border-radius: var(--radius-control);
-  color: var(--text);
-  padding: 5px 12px;
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.settings-btn:hover,
-.settings-section :global(.settings-btn:hover) {
-  background: var(--surface-raised);
-}
-
-.settings-section :global(.settings-btn.primary) {
-  background: var(--text);
-  color: var(--bg);
-  border-color: transparent;
-}
-
-.settings-section :global(.settings-btn.primary:hover) {
-  background: var(--text);
-  opacity: 0.85;
-}
-
-.settings-section :global(.settings-btn.quiet) {
-  border-color: var(--edge-soft);
-}
-
-.settings-section :global(.settings-btn.quiet:hover) {
-  background: var(--surface-raised);
-  border-color: var(--edge-strong);
-}
-
-.settings-section :global(.settings-btn:disabled) {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.settings-section :global(.settings-btn:disabled:hover) {
-  background: transparent;
-}
-
-.settings-section :global(.settings-btn.primary:disabled:hover) {
-  background: var(--text);
-  opacity: 0.4;
 }
 
 .settings-section :global(.s-note) {

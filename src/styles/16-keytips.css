@@ -3,7 +3,7 @@
   position: fixed;
   background: var(--text);
   color: var(--surface-canvas);
-  font: 700 10px/1 var(--font-ui);
+  font: 600 var(--type-caption)/1 var(--font-ui);
   padding: 3px 4px;
   border-radius: 3px;
   box-shadow: var(--shadow-flyout);

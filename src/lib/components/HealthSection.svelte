@@ -96,7 +96,7 @@
       )}
     {/snippet}
     {#if $conflictCopies.length > 0}
-      <button type="button" class="settings-btn" onclick={() => void openConflictCopies()}>{$t("health.copies.show")}</button>
+      <button type="button" class="btn" onclick={() => void openConflictCopies()}>{$t("health.copies.show")}</button>
     {/if}
   </SettingRow>
 
@@ -116,7 +116,7 @@
           {@render line(!problem && !isBackupTooOld($backupStatus), problem ?? $t("backup.none"))}
         {/if}
       {/snippet}
-      <button type="button" class="settings-btn" disabled={$backupRunning} onclick={() => void backUpNow()}>
+      <button type="button" class="btn" disabled={$backupRunning} onclick={() => void backUpNow()}>
         {$backupRunning ? $t("backup.busy") : $t("backup.now")}
       </button>
     </SettingRow>

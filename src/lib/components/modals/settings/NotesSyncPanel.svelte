@@ -328,7 +328,7 @@
         <div class="s-note warn signin-expired" role="alert">
           <strong>{$t("settings.oneDrive.signInExpired.title")}</strong> {$t("settings.oneDrive.signInExpired.body")}
           <div class="s-actions">
-            <button class="settings-btn primary" onclick={handleOneDriveLogin} disabled={loggingIn || $oneDriveConnecting}>
+            <button class="btn main" onclick={handleOneDriveLogin} disabled={loggingIn || $oneDriveConnecting}>
               <Icon name="cloud" size={14} />
               <span>{loggingIn || $oneDriveConnecting ? $t("settings.oneDrive.connecting") : $t("statusBar.oneDrive.signInAgain")}</span>
             </button>
@@ -337,14 +337,14 @@
       {/if}
       <SettingRow label={$oneDriveFolder ? $oneDriveFolder.folderPath : $t("settings.oneDrive.noFolderSelected")}>
         {#if $oneDriveFolder}
-          <button class="settings-btn" onclick={onOpenFolderPicker}>{$t("common.browse")}</button>
+          <button class="btn" onclick={onOpenFolderPicker}>{$t("common.browse")}</button>
         {:else}
-          <button class="settings-btn primary" onclick={onOpenFolderPicker}>{$t("settings.oneDrive.chooseFolder")}</button>
+          <button class="btn main" onclick={onOpenFolderPicker}>{$t("settings.oneDrive.chooseFolder")}</button>
         {/if}
       </SettingRow>
       <div class="s-actions">
         <button
-          class="settings-btn"
+          class="btn"
           onclick={handleOneDriveSyncNow}
           disabled={$oneDriveSyncing || !$oneDriveFolder}
           title={$oneDriveFolder ? "" : $t("settings.oneDrive.chooseFolderFirstTitle")}
@@ -355,7 +355,7 @@
             {$t("settings.oneDrive.syncNow")}
           {/if}
         </button>
-        <button class="settings-btn" onclick={handleOneDriveLogout} disabled={$oneDriveSyncing}>{$t("settings.oneDrive.signOut")}</button>
+        <button class="btn" onclick={handleOneDriveLogout} disabled={$oneDriveSyncing}>{$t("settings.oneDrive.signOut")}</button>
       </div>
       <SettingToggle
         label={$t("settings.oneDrive.removeLocalOnSignOut")}
@@ -372,7 +372,7 @@
         {$t("settings.oneDrive.connectHint")}{$t("settings.oneDrive.connectHintWebSuffix")}
       </div>
       <div class="s-actions">
-        <button class="settings-btn primary" onclick={handleOneDriveLogin} disabled={loggingIn || $oneDriveConnecting}>
+        <button class="btn main" onclick={handleOneDriveLogin} disabled={loggingIn || $oneDriveConnecting}>
           <Icon name="cloud" size={14} />
           <span>{loggingIn || $oneDriveConnecting ? $t("settings.oneDrive.connecting") : $t("settings.oneDrive.connectMicrosoftAccount")}</span>
         </button>
@@ -394,10 +394,10 @@
             <div class="s-note error">{authError}</div>
           {/if}
           <div class="s-actions">
-            <button type="submit" class="settings-btn primary" disabled={exchangingCode || !manualAuthCode.trim()}>
+            <button type="submit" class="btn main" disabled={exchangingCode || !manualAuthCode.trim()}>
               {exchangingCode ? $t("settings.oneDrive.exchangingCode") : $t("settings.oneDrive.submitCode")}
             </button>
-            <button type="button" class="settings-btn" onclick={() => (showManualAuthInput = false)}>
+            <button type="button" class="btn" onclick={() => (showManualAuthInput = false)}>
               {$t("common.cancel")}
             </button>
           </div>
@@ -430,7 +430,7 @@
             bind:value={tenantIdOverride}
           />
           <div class="s-actions">
-            <button class="settings-btn" onclick={handleSaveAdvanced} disabled={savingAdvanced}>
+            <button class="btn" onclick={handleSaveAdvanced} disabled={savingAdvanced}>
               {savingAdvanced ? $t("settings.oneDrive.saving") : $t("settings.oneDrive.save")}
             </button>
             {#if advancedSaved}
@@ -446,7 +446,7 @@
     <div class="settings-section-label">{$t("settings.notesLocation.sectionLabel")}</div>
     <SettingRow label={$notesDir}>
       {#snippet description()}{$t("settings.notesLocation.hint")}{/snippet}
-      <button class="settings-btn" bind:this={browseButtonEl} onclick={controller.pickAndSwitchNotesDirectory}>
+      <button class="btn" bind:this={browseButtonEl} onclick={controller.pickAndSwitchNotesDirectory}>
         {$t("common.browse")}
       </button>
     </SettingRow>
@@ -563,7 +563,7 @@
       {#snippet description()}{$t("settings.trash.hint")}{/snippet}
       <button
         type="button"
-        class="settings-btn quiet"
+        class="btn quiet"
         onclick={toggleTrash}
       >
         {showTrash ? $t("about.licencesHide") : $t("about.licencesShow")}
@@ -588,7 +588,7 @@
                 </div>
                 <button
                   type="button"
-                  class="settings-btn quiet"
+                  class="btn quiet"
                   onclick={() => controller.restoreTrashItem(item.name)}
                 >
                   {$t("settings.trash.restore")}
@@ -604,10 +604,10 @@
         {$backendKind === "web" ? $t("settings.data.webHint") : $t("settings.data.desktopHint")}
       {/snippet}
       <div class="s-actions inline">
-        <button class="settings-btn" disabled={exporting} onclick={handleExport}>
+        <button class="btn" disabled={exporting} onclick={handleExport}>
           {exporting ? $t("settings.data.exporting") : $t("settings.data.export")}
         </button>
-        <button class="settings-btn" disabled={importing} onclick={pickImportFile}>
+        <button class="btn" disabled={importing} onclick={pickImportFile}>
           {$t("settings.data.import")}
         </button>
       </div>
@@ -630,10 +630,10 @@
           <div class="s-note error">{$t("settings.data.replaceWarning")}</div>
         {/if}
         <div class="s-actions">
-          <button class="settings-btn primary" disabled={importing} onclick={confirmImport}>
+          <button class="btn main" disabled={importing} onclick={confirmImport}>
             {importing ? $t("settings.data.importing") : $t("settings.data.importAction")}
           </button>
-          <button class="settings-btn" disabled={importing} onclick={cancelImport}>{$t("common.cancel")}</button>
+          <button class="btn" disabled={importing} onclick={cancelImport}>{$t("common.cancel")}</button>
         </div>
       </div>
     {/if}
@@ -650,7 +650,7 @@
 
 .settings-recent-dir {
   text-align: left;
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
@@ -658,7 +658,6 @@
   padding: 4px 8px;
   cursor: pointer;
   overflow-wrap: anywhere;
-  font-family: inherit;
 }
 
 .settings-recent-dir:hover {
@@ -730,7 +729,7 @@
 }
 
 .trash-container {
-  background: var(--surface-sunken, var(--surface-canvas));
+  background: var(--surface-canvas);
   border: 1px solid var(--edge-soft);
   border-radius: var(--radius-control);
   padding: 8px 12px;
@@ -780,8 +779,8 @@
 }
 
 .trash-row-date {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--type-list);
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -792,7 +791,7 @@
 
 .trash-row-preview {
   font-size: var(--type-caption);
-  color: var(--text-secondary, var(--muted));
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -811,6 +810,6 @@
 
 .minutes-name-input:focus,
 .minutes-name-input:focus-visible {
-  border-color: var(--tab-active-border);
+  border-color: var(--accent);
 }
 </style>

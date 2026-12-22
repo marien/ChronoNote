@@ -120,11 +120,11 @@
     </div>
 
     <div class="drawer-actions">
-      <button type="button" class="drawer-action-btn" onclick={handleNewScratchpad}>
+      <button type="button" class="btn" onclick={handleNewScratchpad}>
         <Icon name="new-scratchpad" size={15} />
         <span>{$t("mobileTabDrawer.newScratchpad")}</span>
       </button>
-      <button type="button" class="drawer-action-btn" onclick={handleOpenDate}>
+      <button type="button" class="btn" onclick={handleOpenDate}>
         <Icon name="date-note" size={15} />
         <span>{$t("mobileTabDrawer.openDateNote")}</span>
       </button>

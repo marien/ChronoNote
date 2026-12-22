@@ -165,14 +165,14 @@
       </div>
 
       <div class="export-section export-copy-row">
-        <button type="button" class="dialog-btn export-copy-btn" onclick={handleCopy}>{$t("export.copyMarkdown")}</button>
+        <button type="button" class="btn export-copy-btn" onclick={handleCopy}>{$t("export.copyMarkdown")}</button>
       </div>
     </div>
 
     <div class="dialog-buttons">
       <button
         type="button"
-        class="dialog-btn accent"
+        class="btn main"
         bind:this={saveBtn}
         onclick={handleSave}
       >
@@ -180,7 +180,7 @@
       </button>
       <button
         type="button"
-        class="dialog-btn"
+        class="btn"
         onclick={closeExportModal}
       >
         {$t("common.cancel")}
@@ -222,9 +222,9 @@
   }
 
   .export-label {
-    font-size: 12px;
+    font-size: var(--type-caption);
     color: var(--muted);
-    font-weight: 500;
+    font-weight: 400;
   }
 
   .export-copy-row {
@@ -256,7 +256,7 @@
     background: var(--surface-canvas);
     color: var(--text);
     font-family: inherit;
-    font-size: 13px;
+    font-size: var(--type-list);
     color-scheme: light dark;
   }
   :global(:root[data-theme="dark"]) .modal-input {

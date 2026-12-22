@@ -377,7 +377,7 @@
   border-radius: var(--radius-overlay);
   box-shadow: var(--shadow-flyout);
   padding: 10px;
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--text);
   user-select: none;
   box-sizing: border-box;
@@ -390,14 +390,14 @@
   border: 1px solid var(--edge-soft);
   border-radius: var(--radius-control);
   padding: 6px 8px;
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--text);
   outline: none;
   margin-bottom: 8px;
 }
 
 .datepicker-jump:focus-visible {
-  border-color: var(--tab-active-border);
+  border-color: var(--accent);
 }
 
 .cal-head {
@@ -417,12 +417,12 @@
 }
 
 .cal-title {
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 
 .cal-title-wrap .modal-spinner {
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 
 .cal-nav {
@@ -430,12 +430,11 @@
   border: none;
   color: var(--muted);
   cursor: pointer;
-  font-size: 15px;
+  font-size: 15px; /* a drawn symbol, not text */
   line-height: 1;
   width: 22px;
   height: 22px;
   border-radius: var(--radius-control);
-  font-family: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -470,7 +469,7 @@
 
 .cal-weekdays span.cal-week-col-head {
   color: var(--text-tertiary);
-  font-size: 10.5px;
+  font-size: var(--type-caption);
   font-weight: 600;
 }
 
@@ -481,14 +480,14 @@
   cursor: pointer;
   border-radius: 4px;
   color: var(--text-tertiary);
-  font-size: 10.5px;
+  font-size: var(--type-caption);
   display: flex;
   align-items: center;
   justify-content: center;
   font-variant-numeric: tabular-nums;
 }
 .cal-week-num:hover {
-  color: var(--text-primary);
+  color: var(--text);
   background: var(--surface-hover);
   user-select: none;
 }
@@ -502,7 +501,7 @@
   border-radius: 50%;
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: var(--type-caption);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -518,7 +517,7 @@
 }
 
 .cal-day:focus-visible {
-  outline: 2px solid var(--tab-active-border);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -531,7 +530,7 @@
 .cal-day.has-agenda {
   color: var(--muted);
   border: 1px dashed var(--edge-strong);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .cal-day.has-agenda:hover {
@@ -541,7 +540,7 @@
 /* State A (Notes Recorded / Settled): Bold text on a faint fill */
 .cal-day.hasnote {
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
   background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
@@ -557,26 +556,26 @@
 /* Grayscale mode: State B distinguished by solid 1.5px text-colored ring */
 :global([data-color-mode="grayscale"]) .cal-day.has-pending {
   box-shadow: inset 0 0 0 1.5px var(--text);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* Today: filled --selected-bg circle with --selected-fg text */
 .cal-day.today {
-  background: var(--selected-bg);
-  color: var(--selected-fg);
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
 /* Target/selected: 2px --selected-bg ring */
 .cal-day.target {
-  box-shadow: inset 0 0 0 2px var(--selected-bg);
+  box-shadow: inset 0 0 0 2px var(--accent-fill);
 }
 
 /* Both today and selected: fill plus an inner --selected-fg 1px ring */
 .cal-day.today.target {
-  background: var(--selected-bg);
-  color: var(--selected-fg);
-  box-shadow: inset 0 0 0 1px var(--selected-fg);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  box-shadow: inset 0 0 0 1px var(--on-accent);
 }
 
 .cal-foot {
@@ -591,9 +590,8 @@
 .cal-today-btn {
   background: transparent;
   border: none;
-  color: var(--tab-active-border);
+  color: var(--accent);
   cursor: pointer;
-  font-family: inherit;
   font-size: var(--type-caption);
   font-weight: 600;
   padding: 2px 4px;

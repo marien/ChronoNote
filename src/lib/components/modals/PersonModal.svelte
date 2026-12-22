@@ -307,7 +307,7 @@
 
       {#if snapshot.hasOlder}
         <div class="person-older-wrap">
-          <button type="button" class="person-show-older-btn" onclick={handleShowOlder}>
+          <button type="button" class="btn quiet person-show-older-btn" onclick={handleShowOlder}>
             {$t("personView.showOlder")}
           </button>
         </div>
@@ -359,7 +359,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
   font-family: var(--font-ui);
 }
@@ -486,24 +486,11 @@
 }
 .person-empty {
   padding: 5px 16px 8px;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--muted);
   font-family: var(--font-ui);
 }
 .person-older-wrap {
   padding: 8px 14px 12px;
-}
-.person-show-older-btn {
-  padding: 4px 10px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  color: var(--text);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-.person-show-older-btn:hover {
-  background: var(--surface-hover);
 }
 </style>

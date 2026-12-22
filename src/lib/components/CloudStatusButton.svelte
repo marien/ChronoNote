@@ -133,11 +133,11 @@
   /* The spinner replaces the 12px icon while syncing; same size, so nothing
      after it shifts when a sync finishes. */
   #stat-cloud .modal-spinner {
-    font-size: 12px;
+    font-size: var(--type-caption);
   }
 
   #stat-cloud.compact .modal-spinner {
-    font-size: 20px;
+    font-size: var(--type-subtitle);
   }
 
   /* Same rule as the status bar's own (scoped there): the folder name never

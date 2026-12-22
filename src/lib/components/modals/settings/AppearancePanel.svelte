@@ -389,7 +389,7 @@
 
 .spell-languages-box {
   width: 100%;
-  background: var(--surface-sunken, var(--surface-canvas));
+  background: var(--surface-canvas);
   border: 1px solid var(--edge-soft);
   border-radius: var(--radius-control);
   max-height: 180px;
@@ -406,7 +406,7 @@
   gap: 8px;
   padding: 6px 4px;
   border-bottom: 1px solid var(--edge-soft);
-  font-size: 13px;
+  font-size: var(--type-list);
   cursor: pointer;
   user-select: none;
 }
@@ -437,6 +437,6 @@
 .spell-language-tag {
   color: var(--muted);
   font-size: var(--type-caption);
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-mono);
 }
 </style>

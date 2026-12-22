@@ -39,6 +39,7 @@ jobs:
       - run: npm ci
       - run: node scripts/type-escapes.mjs
       - run: node scripts/css-literals.mjs
+      - run: node scripts/css-vars.mjs
       - run: node scripts/tokens-page.mjs --check
       - run: npm run check
       - run: npm test

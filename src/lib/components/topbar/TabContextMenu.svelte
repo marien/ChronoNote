@@ -251,7 +251,7 @@
   border-radius: var(--radius-overlay);
   box-shadow: var(--shadow-flyout);
   padding: 4px;
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--text);
 }
 
@@ -261,7 +261,7 @@
   border: none;
   border-radius: var(--radius-control);
   color: inherit;
-  font-size: 13px;
+  font-size: var(--type-list);
   text-align: left;
   cursor: pointer;
   padding: 6px 8px;

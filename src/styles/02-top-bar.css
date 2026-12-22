@@ -20,8 +20,7 @@
   color: var(--text);
   padding: 4px 8px;
   cursor: pointer;
-  font-family: inherit;
-  font-size: 13px;
+  font-size: var(--type-list);
   border-radius: var(--radius-control);
   display: flex;
   align-items: center;
@@ -92,7 +91,7 @@
   border-radius: var(--radius-overlay);
   box-shadow: var(--shadow-flyout);
   padding: 4px;
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--text);
 }
 .more-actions-item {
@@ -101,7 +100,7 @@
   border: none;
   border-radius: var(--radius-control);
   color: inherit;
-  font-size: 13px;
+  font-size: var(--type-list);
   text-align: left;
   cursor: pointer;
   padding: 7px 8px;

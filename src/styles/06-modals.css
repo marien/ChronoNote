@@ -5,7 +5,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--scrim);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -126,8 +126,8 @@
 }
 
 .modal-close-btn {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -148,8 +148,8 @@
 .modal-help-btn,
 .modal-copy-btn,
 .modal-star-btn {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -231,7 +231,7 @@
    marks the heading case explicitly instead of leaning on an inline
    `font-weight: bold` or an input nobody types into. */
 .modal-title {
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 .modal-input {
@@ -239,7 +239,7 @@
   background: transparent;
   border: none;
   outline: none;
-  font-size: 13px;
+  font-size: var(--type-list);
   color: var(--text);
 }
 textarea.modal-input.import-textarea {
@@ -285,7 +285,7 @@ textarea.modal-input.import-textarea {
   background: var(--surface-raised);
   border-color: var(--edge-strong);
   color: var(--text);
-  font-weight: 500;
+  font-weight: 600;
 }
 .palette-chip kbd {
   margin-right: 0;
@@ -310,7 +310,7 @@ textarea.modal-input.import-textarea {
   min-width: 0;
 }
 .actions-header-row-1.is-narrow .modal-input {
-  font-size: 12px;
+  font-size: var(--type-caption);
   padding: 0;
 }
 .actions-header-row-1.is-narrow .modal-copy-btn,
@@ -337,19 +337,21 @@ textarea.modal-input.import-textarea {
 }
 .actions-header-row-2 .segmented-option {
   padding: 3px 8px;
-  font-size: 12.5px;
+  font-size: var(--type-caption);
 }
+/* C4: a filter is an outlined pill; one that is on has the accent outline and a check in front. */
 .filter-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid var(--edge-soft);
+  border: 1px solid var(--edge-strong);
   border-radius: 999px;
-  padding: 3px 9px;
+  min-height: 24px;
+  padding: 2px 9px;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--type-list);
   line-height: 1.3;
   white-space: nowrap;
   flex: none;
@@ -358,27 +360,28 @@ textarea.modal-input.import-textarea {
   transition: background var(--motion-normal) ease, color var(--motion-normal) ease, border-color var(--motion-normal) ease;
 }
 .filter-chip:hover:not(:disabled) {
-  background: var(--surface-raised);
+  background: var(--surface-hover);
   color: var(--text);
 }
 .filter-chip[aria-pressed="true"],
 .filter-chip.active {
-  background: var(--selected-bg);
-  color: var(--selected-fg);
-  border-color: var(--selected-bg);
+  color: var(--text);
+  border-color: var(--accent);
 }
-.filter-chip[aria-pressed="true"]:hover:not(:disabled),
-.filter-chip.active:hover:not(:disabled) {
-  background: var(--selected-bg);
-  color: var(--selected-fg);
+.filter-chip[aria-pressed="true"]::before,
+.filter-chip.active::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--check-icon) center / contain no-repeat;
+  mask: var(--check-icon) center / contain no-repeat;
+  --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l2.75 2.75L10 3.5'/%3E%3C/svg%3E");
 }
 .filter-chip:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-.filter-chip:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--text), inset 0 0 0 4px var(--bg);
 }
 .actions-header-row-2.is-mobile .filter-chip {
   min-height: 32px;
@@ -391,7 +394,7 @@ textarea.modal-input.import-textarea {
   }
 }
 .scope-caret {
-  font-size: 10px;
+  font-size: 10px; /* a drawn symbol, not text */
   line-height: 1;
 }
 .actions-header-counter {
@@ -406,7 +409,7 @@ textarea.modal-input.import-textarea {
 }
 .actions-scope-pop .more-actions-item.is-selected {
   font-weight: 600;
-  color: var(--accent, var(--text));
+  color: var(--accent);
 }
 .header-help-pop {
   position: fixed;
@@ -420,7 +423,7 @@ textarea.modal-input.import-textarea {
   box-shadow: var(--shadow-flyout);
   padding: 8px 10px;
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--text);
 }
 .help-pop-section {
@@ -437,7 +440,7 @@ textarea.modal-input.import-textarea {
 .help-pop-row kbd,
 .help-pop-row code {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--text);
   background: var(--surface-raised);
   border: 1px solid var(--edge-soft);
@@ -462,7 +465,7 @@ textarea.modal-input.import-textarea {
   box-sizing: border-box;
   width: 1em;
   height: 1em;
-  font-size: 14px;
+  font-size: var(--type-body);
   border: 0.14em solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
@@ -487,7 +490,7 @@ textarea.modal-input.import-textarea {
 }
 .modal-item {
   padding: 8px 14px;
-  font-size: 13px;
+  font-size: var(--type-list);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -501,7 +504,7 @@ textarea.modal-input.import-textarea {
 }
 .modal-item.muted-row.selected {
   background: transparent;
-  color: var(--muted) !important;
+  box-shadow: none;
 }
 /* Deliberately driven only by the JS-tracked `.selected` state, not
  * `:hover` — mouseenter already updates the same selection index keyboard
@@ -510,20 +513,18 @@ textarea.modal-input.import-textarea {
  * under a stationary cursor, moves selection elsewhere) show two
  * different rows highlighted at once. With one shared state, whichever
  * input — mouse or keyboard — touched it more recently simply wins. */
-.modal-item.selected {
-  background: var(--selected-bg);
-  color: var(--selected-fg) !important;
+.modal-item.selected,
+.onedrive-folder-row.selected {
+  /* C3: one selected row everywhere. The colours in it stay what they are. */
+  background: var(--row-selected);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
-.modal-item.selected .item-tag,
-.modal-item.selected .item-breadcrumb {
-  color: var(--selected-fg);
+.modal-item.selected .modal-item-main {
+  font-weight: 600;
 }
 /* D5: keyboard badges read at 4.5:1 or better; on a selected row they take the row's colour. */
 .item-tag kbd {
   color: var(--text);
-}
-.modal-item.selected .item-tag kbd {
-  color: inherit;
 }
 .modal-item-main {
   display: flex;
@@ -548,46 +549,10 @@ textarea.modal-input.import-textarea {
 }
 .palette-match {
   color: var(--glyph-open-color);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.modal-item.selected .palette-match {
-  color: var(--selected-fg);
-}
-.modal-item.selected:not(.action-row) :is(.glyph-open, .glyph-done, .glyph-cancelled, .glyph-progress) {
-  --glyph-box-color: var(--selected-fg);
-}
-.modal-item.selected:not(.action-row) :is(.glyph-topic-open, .glyph-topic-done, .glyph-topic-skipped) {
-  border-color: var(--selected-fg);
-}
-.modal-item.selected:not(.action-row) .glyph-topic-done {
-  --glyph-dot-color: var(--selected-fg);
-}
-.modal-item.selected:not(.action-row) :is(.glyph-followup, .glyph-bullet, .glyph-emphasis-line, .glyph-escape) {
-  color: var(--selected-fg);
-}
-.modal-item.selected:not(.action-row) .glyph-assignee {
-  color: var(--selected-fg);
-  background: color-mix(in srgb, var(--selected-fg) 14%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--selected-fg) 38%, transparent);
-}
-.modal-item.selected:not(.action-row) .glyph-topic {
-  color: var(--selected-fg);
-  background: color-mix(in srgb, var(--selected-fg) 14%, transparent);
-  border-color: color-mix(in srgb, var(--selected-fg) 38%, transparent);
-}
-.modal-item.selected:not(.action-row) .cm-due {
-  --due-ink: var(--selected-fg);
-  --due-border: color-mix(in srgb, var(--selected-fg) 38%, transparent);
-  background: color-mix(in srgb, var(--selected-fg) 14%, transparent);
-}
-.modal-item.selected:not(.action-row) .cm-fwd-link {
-  color: var(--selected-fg);
-  background: color-mix(in srgb, var(--selected-fg) 14%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--selected-fg) 38%, transparent);
-}
-
 /* Area 8: Search filter chips */
 .search-chips-row {
   display: flex;
@@ -603,10 +568,10 @@ textarea.modal-input.import-textarea {
   border: 1px solid var(--edge-strong);
   border-radius: var(--radius-control);
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-family: var(--font-mono);
   color: var(--glyph-open-color);
-  font-weight: 500;
+  font-weight: 400;
 }
 .chip-remove-btn {
   background: transparent;
@@ -614,7 +579,7 @@ textarea.modal-input.import-textarea {
   color: var(--muted);
   cursor: pointer;
   padding: 0;
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -638,10 +603,6 @@ textarea.modal-input.import-textarea {
   cursor: pointer;
   border-radius: var(--radius-control);
 }
-.saved-search-run-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
-}
 .saved-search-chip.selected .saved-search-run-btn,
 .saved-search-chip:hover .saved-search-run-btn,
 .saved-search-chip:focus-within .saved-search-run-btn {
@@ -660,20 +621,8 @@ textarea.modal-input.import-textarea {
   background: var(--surface-hover);
 }
 .saved-search-chip.selected {
-  background: var(--selected-bg);
-  color: var(--selected-fg);
-  border-color: var(--selected-bg);
-}
-.saved-search-chip.selected:hover {
-  background: var(--selected-bg);
-  color: var(--selected-fg);
-}
-.saved-search-chip.selected .chip-remove-btn {
-  color: var(--selected-fg);
-  opacity: 0.85;
-}
-.saved-search-chip.selected .chip-remove-btn:hover {
-  opacity: 1;
+  color: var(--text);
+  border-color: var(--accent);
 }
 .saved-search-label {
   max-width: 24ch;
@@ -686,7 +635,7 @@ textarea.modal-input.import-textarea {
 .modal-item.search-result-item {
   padding: 7px 14px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .search-item-main {
   min-width: 0;
@@ -697,7 +646,7 @@ textarea.modal-input.import-textarea {
   flex-direction: column;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   line-height: 18px;
   width: 100%;
   overflow: hidden;
@@ -706,18 +655,19 @@ textarea.modal-input.import-textarea {
 }
 .search-context-line.dimmed {
   opacity: 0.55;
-  font-size: 11px;
+  font-size: var(--type-caption);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: pre;
 }
 .search-match-line {
-  font-weight: 500;
+  font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: pre;
 }
 .modal-item.selected .search-context-line.dimmed {
+  font-weight: 400;
   opacity: 0.8;
 }
 /* §54: capped so a long section title can't crowd out the action text it
@@ -785,18 +735,17 @@ textarea.modal-input.import-textarea {
     margin-right: 0;
   }
 }
+/* C6: one group heading, for the lists of a dialog and of a pane (`.band`) alike. */
 .modal-group-header {
-  padding: 6px 14px;
-  font-size: var(--type-caption);
-  font-weight: bold;
-  text-transform: uppercase;
-  background: rgba(128, 128, 128, 0.06);
-  color: var(--muted);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.modal-group-header:first-child {
-  border-top: none;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 5px 12px;
+  font-size: var(--type-list);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text);
+  background-image: linear-gradient(var(--band-tint), var(--band-tint));
+  --band-tint: rgba(128, 128, 128, 0.10);
 }
 /* #77: the Action Drawer's pinned date heading. Opaque (the normal header is
    a translucent tint over the card) so rows scrolling underneath don't show
@@ -806,10 +755,7 @@ textarea.modal-input.import-textarea {
   top: 0;
   z-index: 2;
   box-sizing: border-box;
-  border-top: none;
-  background:
-    linear-gradient(rgba(128, 128, 128, 0.06), rgba(128, 128, 128, 0.06)),
-    var(--surface-overlay);
+  background-color: var(--surface-overlay);
 }
 /* §433: Day band replaces .modal-group-header in Action Drawer and Week Review */
 .band {
@@ -817,15 +763,13 @@ textarea.modal-input.import-textarea {
   align-items: baseline;
   gap: 8px;
   padding: 5px 12px;
-  background: var(--surface-overlay, var(--surface-raised, #252526));
+  background: var(--surface-overlay);
   background-image: linear-gradient(rgba(128, 128, 128, 0.10), rgba(128, 128, 128, 0.10));
-  font-family: var(--font-ui, system-ui);
-  font-size: 12.5px;
+  font-family: var(--font-ui);
+  font-size: var(--type-list);
   font-weight: 600;
   line-height: 1.3;
   color: var(--text);
-  border: none !important;
-  text-transform: none !important;
   box-sizing: border-box;
 }
 .band.modal-group-header-sticky {
@@ -836,23 +780,23 @@ textarea.modal-input.import-textarea {
 }
 .band small {
   margin-left: auto;
-  font-family: var(--font-ui, system-ui);
-  font-size: 12px;
-  color: var(--text-tertiary, var(--muted));
+  font-family: var(--font-ui);
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
   font-weight: 400;
 }
 .band small .over {
-  color: var(--warn, #d8a24a);
+  color: var(--state-warn);
   font-weight: 600;
 }
 .band.overdue {
-  color: var(--glyph-open-color, #ff6b6b);
+  color: var(--glyph-open-color);
 }
 
 /* §433: Shared row style for Action Drawer and Week Review */
 .modal-item.action-row {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--type-list);
   line-height: 1.6;
   border-bottom: none;
   border-radius: 4px;
@@ -866,12 +810,10 @@ textarea.modal-input.import-textarea {
     padding-bottom: 0;
   }
 }
-.modal-item.action-row:hover {
-  background: rgba(128, 128, 128, 0.10);
+.modal-item.action-row:hover:not(.selected) {
+  background: var(--surface-hover);
 }
 .modal-item.action-row.selected {
-  background: rgba(128, 128, 128, 0.20) !important;
-  color: inherit !important;
   /* Section History's selection: the line in semibold; its count and source stay regular. */
   font-weight: 600;
 }
@@ -886,7 +828,7 @@ textarea.modal-input.import-textarea {
 .modal-item.action-row.selected .item-breadcrumb,
 .modal-item.action-row.selected .item-progress,
 .modal-item.action-row.selected .item-tag {
-  color: var(--muted) !important;
+  color: var(--muted);
   font-weight: 400;
 }
 .modal-item.action-row:hover .item-breadcrumb,
@@ -912,7 +854,7 @@ textarea.modal-input.import-textarea {
 .sec .t {
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--type-list);
   line-height: 1.35;
   color: var(--text);
   padding-bottom: 4px;
@@ -922,24 +864,24 @@ textarea.modal-input.import-textarea {
   overflow: hidden;
   text-overflow: ellipsis;
   background-image:
-    linear-gradient(var(--text-tertiary, #949494), var(--text-tertiary, #949494)),
-    linear-gradient(var(--text-tertiary, #949494), var(--text-tertiary, #949494));
+    linear-gradient(var(--text-tertiary), var(--text-tertiary)),
+    linear-gradient(var(--text-tertiary), var(--text-tertiary));
   background-size: 100% 1px;
   background-repeat: no-repeat;
   background-position: 0 calc(100% - 3px), 0 100%;
 }
 .sec.quiet .t {
-  color: var(--text-tertiary, #949494);
+  color: var(--text-tertiary);
   font-weight: 400;
   background-image:
-    linear-gradient(var(--edge-strong, rgba(255, 255, 255, 0.13)), var(--edge-strong, rgba(255, 255, 255, 0.13))),
-    linear-gradient(var(--edge-strong, rgba(255, 255, 255, 0.13)), var(--edge-strong, rgba(255, 255, 255, 0.13)));
+    linear-gradient(var(--edge-strong), var(--edge-strong)),
+    linear-gradient(var(--edge-strong), var(--edge-strong));
 }
 .sec .alldone {
-  font-family: var(--font-ui, system-ui);
+  font-family: var(--font-ui);
   font-style: italic;
-  font-size: 12px;
-  color: var(--text-tertiary, #949494);
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
   margin-left: auto;
   white-space: nowrap;
   flex-shrink: 0;
@@ -947,14 +889,14 @@ textarea.modal-input.import-textarea {
 .sec .alldone::before {
   content: "\2713  ";
   font-style: normal;
-  color: var(--glyph-done-color, #51cf66);
+  color: var(--glyph-done-color);
 }
 
 /* §433: Earlier-weeks line in Week Review */
 .earlier {
   margin: 0 12px 8px;
-  font-family: var(--font-ui, system-ui);
-  font-size: 12px;
+  font-family: var(--font-ui);
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .earlier-link {
@@ -971,7 +913,7 @@ textarea.modal-input.import-textarea {
   text-underline-offset: 3px;
 }
 .earlier-link .overtxt {
-  color: var(--warn, #d8a24a);
+  color: var(--state-warn);
   font-weight: 600;
 }
 /* §150: an occurrence with nothing to show in the action list — visually
@@ -1032,7 +974,7 @@ textarea.modal-input.import-textarea {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--type-caption);
   font-family: var(--font-mono);
   cursor: pointer;
 }
@@ -1062,7 +1004,7 @@ textarea.modal-input.import-textarea {
 }
 .sync-review-date {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--type-caption);
   background: var(--surface-raised);
   color: var(--text);
   border: 1px solid var(--border);
@@ -1096,7 +1038,7 @@ textarea.modal-input.import-textarea {
 }
 
 .empty-state-title {
-  font-size: 13px;
+  font-size: var(--type-list);
   font-weight: 600;
   color: var(--text);
   line-height: 1.4;
@@ -1154,7 +1096,6 @@ textarea.modal-input.import-textarea {
 }
 .shortcuts-tab-btn {
   flex: 1;
-  font-family: inherit;
   font-size: var(--type-caption);
   padding: 6px 12px;
   border-radius: var(--radius-control);
@@ -1168,7 +1109,7 @@ textarea.modal-input.import-textarea {
   background: var(--surface-raised);
   border-color: var(--edge-soft);
   color: var(--text);
-  font-weight: 500;
+  font-weight: 600;
 }
 .shortcuts-body {
   display: flex;
@@ -1208,28 +1149,54 @@ textarea.modal-input.import-textarea {
   }
 }
 
-/* §127 (finding F): a handful of dialog footer actions need to read as
-   *the* primary action (Close Anyway, Discard & Quit, Keep my version) —
-   previously each carried its own `style="background: var(--text); …"`.
-   `.btn`/`.btn-primary` name that pattern once. `.icon-btn` stays the
-   toolbar/segmented look; a modal's plain "Cancel"/"Close" footer button
-   also keeps using it (it already reads as secondary — no border fill). */
-.btn-primary {
-  background: var(--text);
-  color: var(--bg);
-  border-color: transparent;
+/* C1: three kinds of button. Standard; `.main` for the one thing a dialog or pane is for (at most one); `.quiet` for
+   what should not ask for attention. Icons alone use `.icon-btn`. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid var(--edge-strong);
   border-radius: var(--radius-control);
-  font-size: 13px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-body);
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.btn-primary:hover {
-  background: var(--text);
-  opacity: 0.85;
+.btn:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--surface-raised) 88%, var(--text));
 }
-/* The button is filled with the text colour, so the browser's light focus outline disappeared against it: a gap in
-   the background colour, then a ring in the text colour. */
-.btn-primary:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+.btn.main {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border-color: transparent;
+  font-weight: 600;
+}
+.btn.main:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--accent-fill) 88%, black);
+}
+.btn.quiet {
+  background: transparent;
+  border-color: transparent;
+}
+.btn.quiet:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--surface-hover);
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.icon-btn.icon-only {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
 }
 
 /* §C2: Windows 11 ContentDialog layout for confirmation dialogs */
@@ -1260,57 +1227,21 @@ textarea.modal-input.import-textarea {
 
 .dialog-buttons {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   padding: 20px 24px 24px;
   background: var(--surface-chrome);
   border-top: 1px solid var(--edge-soft);
 }
 
-.dialog-btn {
-  flex: 1 1 0;
-  min-height: 32px;
-  padding: 4px 11px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--edge-strong);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--type-body);
-  cursor: pointer;
+.dialog-buttons .btn {
+  min-width: 88px;
 }
-
-/* Three long labels (the conflict dialog, German "Festplattenversion behalten"): each button as wide as its label,
-   never wrapped inside; on a narrow screen the buttons flow onto more rows instead. */
-.dialog-buttons.fit-labels {
-  flex-wrap: wrap;
+/* A long label (German "Festplattenversion behalten") is never wrapped inside its button; the buttons take more rows. */
+@media (max-width: 600px) and (pointer: coarse) {
+  .dialog-buttons .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
 }
-.dialog-buttons.fit-labels .dialog-btn {
-  flex: 1 1 auto;
-  white-space: nowrap;
-}
-
-.dialog-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--surface-raised) 85%, var(--text));
-}
-
-.dialog-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.dialog-btn.accent {
-  background: var(--selected-bg);
-  color: var(--selected-fg);
-  border-color: transparent;
-  font-weight: 600;
-}
-
-.dialog-btn.accent:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-
-.dialog-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
-}
-

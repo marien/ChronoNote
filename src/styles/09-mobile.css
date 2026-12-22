@@ -60,7 +60,7 @@ body {
   background: var(--surface-hover);
 }
 .mobile-tab-count {
-  font-size: 10px;
+  font-size: var(--type-caption);
   opacity: 0.85;
 }
 /* §401: count badges show their number through CSS; the button's name carries it ("Open tabs list (4 open)",
@@ -111,8 +111,7 @@ body {
   border: 1px solid var(--edge-strong);
   border-radius: 6px;
   color: var(--text);
-  font-family: inherit;
-  font-size: 13px;
+  font-size: var(--type-list);
   cursor: pointer;
   flex-shrink: 0;
   user-select: none;
@@ -124,8 +123,8 @@ body {
   transform: translateY(1px);
 }
 .accessory-btn.token-btn {
-  font-family: var(--font-mono, monospace);
-  font-size: 15px;
+  font-family: var(--font-mono);
+  font-size: 15px; /* a drawn symbol, not text */
   font-weight: 600;
   line-height: 1;
 }
@@ -191,13 +190,13 @@ body {
 .token-glyph.glyph-arrow,
 .token-glyph.glyph-followup {
   color: var(--text);
-  font-size: 15px;
+  font-size: 15px; /* a drawn symbol, not text */
   line-height: 1;
 }
 .token-glyph.glyph-emphasis {
   color: var(--text);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 15px; /* a drawn symbol, not text */
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -305,12 +304,12 @@ body {
   gap: 8px;
 }
 .drawer-title {
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 600;
   color: var(--text);
 }
 .drawer-count {
-  font-size: 12px;
+  font-size: var(--type-caption);
   font-weight: 600;
   background: var(--surface-raised);
   padding: 2px 6px;
@@ -352,7 +351,7 @@ body {
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--type-list);
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -363,21 +362,21 @@ body {
   background: var(--surface-canvas);
   color: var(--text);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--tab-active-border);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .drawer-tab-item.scratch .drawer-tab-name {
   font-style: italic;
 }
 .drawer-tab-item.active .drawer-tab-icon {
   opacity: 1;
-  color: var(--tab-active-border);
+  color: var(--accent);
 }
 .drawer-tab-item.past .drawer-tab-icon {
   opacity: 0.45;
 }
 .drawer-tab-item.today .drawer-tab-icon {
   opacity: 1;
-  color: var(--tab-active-border);
+  color: var(--accent);
 }
 .drawer-tab-item.future .drawer-tab-icon {
   opacity: 1;
@@ -410,8 +409,8 @@ body {
   opacity: 0.8;
 }
 .drawer-tab-name {
-  font-family: var(--font-mono, monospace);
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: var(--type-list);
 }
 /* Open-action count, right behind the date — same "☐ N" shape as the
    status bar's own compact open count (#stat-open et al.), so it reads
@@ -434,7 +433,7 @@ body {
   flex: 1;
 }
 .drawer-today-tag {
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 600;
   padding: 2px 6px;
   border-radius: var(--radius-control);
@@ -463,28 +462,9 @@ body {
   display: flex;
   gap: 8px;
 }
-.drawer-action-btn {
+.drawer-actions .btn {
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px;
   min-height: 44px;
-  background: var(--surface-raised);
-  border: 1px solid var(--edge-strong);
-  border-radius: var(--radius-control);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.drawer-action-btn:active {
-  background: var(--surface-hover);
-}
-.drawer-action-btn span {
-  text-align: center;
-  line-height: 1.2;
 }
 
 @keyframes fadeIn {

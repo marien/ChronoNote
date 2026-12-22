@@ -399,7 +399,7 @@
 
 .tab.active .tab-icon {
   opacity: 1;
-  color: var(--tab-active-border);
+  color: var(--accent);
 }
 
 .tab.scratch .tab-label {
@@ -459,12 +459,11 @@
 }
 
 .tab-rename-input {
-  background: var(--surface-input, rgba(0, 0, 0, 0.2));
+  background: var(--surface-canvas);
   border: 1px solid var(--accent);
   border-radius: var(--radius-control);
   color: var(--text);
-  font-family: inherit;
-  font-size: 12px;
+  font-size: var(--type-caption);
   padding: 1px 4px;
   margin: 0 -4px;
   outline: none;
@@ -501,7 +500,7 @@
 
 .tab:global(.today) .tab-icon {
   opacity: 1;
-  color: var(--tab-active-border);
+  color: var(--accent);
 }
 
 .tab:global(.future) .tab-icon {
@@ -512,7 +511,7 @@
 /* The desktop strip's active tab has no top accent line (§B3); the phone's chip keeps it. */
 
 .tab.mobile-active-tab.active {
-  box-shadow: inset 0 2px 0 var(--tab-active-border);
+  box-shadow: inset 0 2px 0 var(--accent);
 }
 
 /* #96: `.tab.mobile-active-tab.active`'s top border (above) defaults to `--tab-active-border`,
@@ -546,12 +545,6 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* ISO dates stay monospace; friendly names use the UI font. */
-
-.tab.daily .tab-label.friendly {
-  font-family: inherit;
 }
 
 /* The active tab is outlined on top and both sides (Windows 11 style): the canvas colour it shares with the
@@ -588,7 +581,7 @@
 }
 
 .tab:global(.today) .tab-dot {
-  background: var(--tab-active-border);
+  background: var(--accent);
 }
 
 .tab:global(.future) .tab-dot {

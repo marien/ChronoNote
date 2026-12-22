@@ -36,14 +36,14 @@
         </ul>
       </div>
     </div>
-    <div class="dialog-buttons fit-labels">
-      <button class="dialog-btn accent" bind:this={keepBtn} aria-disabled={busy} onclick={() => choose(false)}>
+    <div class="dialog-buttons">
+      <button class="btn main" bind:this={keepBtn} aria-disabled={busy} onclick={() => choose(false)}>
         {$t("heldRemovals.keep")}
       </button>
-      <button class="dialog-btn" aria-disabled={busy} onclick={() => choose(true)}>
+      <button class="btn" aria-disabled={busy} onclick={() => choose(true)}>
         {$t("heldRemovals.remove")}
       </button>
-      <button class="dialog-btn" onclick={() => modal.set("none")}>
+      <button class="btn" onclick={() => modal.set("none")}>
         {$t("common.cancel")}
       </button>
     </div>

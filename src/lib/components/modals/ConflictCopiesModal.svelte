@@ -99,7 +99,7 @@
                 <div class="conflict-line copies-line" class:changed={row.changed}>
                   <span>{row.text}</span>
                   {#if row.changed && !diff.left[i - 1]?.changed}
-                    <button type="button" class="settings-btn copies-put" aria-disabled={busy} onclick={() => void put(i)}>
+                    <button type="button" class="btn copies-put" aria-disabled={busy} onclick={() => void put(i)}>
                       {$t("conflictCopies.putOver")}
                     </button>
                   {/if}
@@ -122,8 +122,8 @@
       <div class="conflict-actions">
         <button
           type="button"
-          class="icon-btn"
-          class:btn-primary={diff !== null && !missing}
+          class="btn"
+          class:main={diff !== null && !missing}
           aria-disabled={busy}
           onclick={(e) => {
             // Not the second click of a double-click: that would be the next copy, unseen.
@@ -132,7 +132,7 @@
         >
           {$t("conflictCopies.toTrash")}
         </button>
-        <button type="button" class="icon-btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+        <button type="button" class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
       </div>
     {:else}
       <div class="settings-hint copies-empty">{$t("conflictCopies.empty")}</div>
@@ -201,6 +201,6 @@
     flex: none;
     padding: 1px 8px;
     font-family: var(--font-ui);
-    background: var(--surface-base, transparent);
+    background: transparent;
   }
 </style>

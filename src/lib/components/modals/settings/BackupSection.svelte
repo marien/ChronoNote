@@ -35,10 +35,10 @@
       <div>{$t("backup.hint")}</div>
     {/snippet}
     <div class="s-actions inline">
-      <button type="button" class="settings-btn" disabled={$backupRunning} onclick={() => void backUpNow()}>
+      <button type="button" class="btn" disabled={$backupRunning} onclick={() => void backUpNow()}>
         {$backupRunning ? $t("backup.busy") : $t("backup.now")}
       </button>
-      <button type="button" class="settings-btn" onclick={() => modal.set("restoreBackup")}>{$t("backup.restore")}</button>
+      <button type="button" class="btn" onclick={() => modal.set("restoreBackup")}>{$t("backup.restore")}</button>
     </div>
   </SettingRow>
   {#if problem}
@@ -51,7 +51,7 @@
     <div class="s-actions inline">
       <button
         type="button"
-        class="settings-btn"
+        class="btn"
         aria-label={`${$t("common.browse")} ${$t("backup.second.label")}`}
         disabled={$backupRunning}
         onclick={() => void pickBackupSecondDir()}
@@ -59,7 +59,7 @@
         {$t("common.browse")}
       </button>
       {#if $backupSecondDir}
-        <button type="button" class="settings-btn quiet" disabled={$backupRunning} onclick={() => void removeBackupSecondDir()}>
+        <button type="button" class="btn quiet" disabled={$backupRunning} onclick={() => void removeBackupSecondDir()}>
           {$t("backup.second.remove")}
         </button>
       {/if}

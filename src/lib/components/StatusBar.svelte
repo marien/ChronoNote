@@ -388,7 +388,7 @@
 
 :global([data-color-mode="grayscale"]) .stat-due-overdue {
   color: var(--text);
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .stat-due-upcoming.has-today {
@@ -401,7 +401,7 @@
 
 .stat-glyph {
   font-family: var(--font-mono);
-  font-weight: bold;
+  font-weight: 600;
   /* Inside `.stat-line`, plain text: the box stands on the baseline next to its label. */
   margin-right: 5px;
 }
@@ -627,7 +627,7 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--status-fg);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 #stat-message::before {
@@ -647,7 +647,6 @@
   padding: 0;
   margin: 0;
   color: var(--status-fg);
-  font-family: inherit;
   font-size: inherit;
   font-weight: 600;
   text-decoration: underline;
@@ -676,8 +675,7 @@
   width: 16px;
   height: 16px;
   line-height: 1;
-  font-family: inherit;
-  font-size: 10px;
+  font-size: var(--type-caption);
   cursor: pointer;
   display: inline-flex;
   align-items: center;

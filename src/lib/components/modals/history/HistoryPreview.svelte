@@ -131,7 +131,7 @@
                 onChange={(v) => onTakeOverModeChange(v as "whole" | "action-only" | "agenda")}
               />
               {#each usableDestinations as dest}
-                <button type="button" class="icon-btn btn-primary" onclick={() => onTakeOver(dest)}>{dest.label}</button>
+                <button type="button" class="btn main" onclick={() => onTakeOver(dest)}>{dest.label}</button>
               {/each}
               <span class="history-takeover-hint">
                 {takeOverMode === "agenda" ? $t("history.takeover.agendaHint") : $t("history.takeover.hint")}
@@ -171,7 +171,7 @@
 .hp-context {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.5;
   color: var(--muted);
   background: var(--surface-raised);
@@ -216,7 +216,7 @@
 }
 
 .history-select-line:hover {
-  background: var(--surface-hover, rgba(128, 128, 128, 0.1));
+  background: var(--surface-hover);
 }
 
 .history-select-line.history-line-selected {
@@ -233,7 +233,7 @@
 
 .hp-empty {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
   margin: auto;
   text-align: center;
 }

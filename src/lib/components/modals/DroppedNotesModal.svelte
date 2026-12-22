@@ -58,7 +58,7 @@
         <div class="settings-toggle-row" style="padding: 0 12px 8px; gap: 6px; flex-wrap: wrap;">
           {#each $droppedConflicts as c (c.name)}
             <button
-              class="icon-btn"
+              class="btn"
               class:active={c.name === current.name}
               onclick={() => (selectedName = c.name)}>{label(c.name)}</button
             >
@@ -66,14 +66,14 @@
         </div>
       {/if}
 
-      <div class="conflict-view-tabs">
-        <button type="button" class="conflict-view-btn" class:active={viewMode === "both"} onclick={() => (viewMode = "both")}>
+      <div class="segmented conflict-view-tabs">
+        <button type="button" class="segmented-option conflict-view-btn" class:active={viewMode === "both"} onclick={() => (viewMode = "both")}>
           {$t("droppedNotes.tab.sideBySide")}
         </button>
-        <button type="button" class="conflict-view-btn" class:active={viewMode === "mine"} onclick={() => (viewMode = "mine")}>
+        <button type="button" class="segmented-option conflict-view-btn" class:active={viewMode === "mine"} onclick={() => (viewMode = "mine")}>
           {$t("droppedNotes.tab.yourNote")}
         </button>
-        <button type="button" class="conflict-view-btn" class:active={viewMode === "theirs"} onclick={() => (viewMode = "theirs")}>
+        <button type="button" class="segmented-option conflict-view-btn" class:active={viewMode === "theirs"} onclick={() => (viewMode = "theirs")}>
           {$t("droppedNotes.tab.droppedFile")}
         </button>
       </div>
@@ -93,9 +93,9 @@
       {/if}
 
       <div class="conflict-actions">
-        <button class="icon-btn btn-primary" disabled={busy} onclick={() => choose("keep")}>{$t("droppedNotes.keepMyNote")}</button>
-        <button class="icon-btn" disabled={busy} onclick={() => choose("replace")}>{$t("droppedNotes.useDroppedFile")}</button>
-        <button class="icon-btn" disabled={busy} onclick={() => choose("both")}>{$t("droppedNotes.keepBoth")}</button>
+        <button class="btn main" disabled={busy} onclick={() => choose("keep")}>{$t("droppedNotes.keepMyNote")}</button>
+        <button class="btn" disabled={busy} onclick={() => choose("replace")}>{$t("droppedNotes.useDroppedFile")}</button>
+        <button class="btn" disabled={busy} onclick={() => choose("both")}>{$t("droppedNotes.keepBoth")}</button>
       </div>
       <div class="settings-hint" style="padding: 0 12px 12px; margin: 0;">
         {$t("droppedNotes.keepBothHint", { keepBothLabel: $t("droppedNotes.keepBoth") })}
@@ -105,7 +105,7 @@
     {/if}
 
     <div class="modal-footer" style="padding: 8px 12px; display: flex; justify-content: flex-end;">
-      <button class="icon-btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+      <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
     </div>
   </div>
 </div>

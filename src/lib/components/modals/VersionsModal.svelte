@@ -126,7 +126,7 @@
     </div>
 
     {#if list.length === 0}
-      <div class="settings-hint" style="padding: 24px 16px; text-align: center; font-size: 13px;" data-testid="versions-empty">
+      <div class="settings-hint" style="padding: 24px 16px; text-align: center; font-size: var(--type-list);" data-testid="versions-empty">
         {$t("versions.empty")}
       </div>
     {:else}
@@ -205,13 +205,13 @@
         {$t("versions.hint")}
       </div>
       <div class="versions-actions">
-        <button type="button" class="icon-btn" onclick={controller.closeAllModals}>
+        <button type="button" class="btn" onclick={controller.closeAllModals}>
           {$t("common.close")}
         </button>
         {#if list.length > 0}
           <button
             type="button"
-            class="icon-btn btn-primary"
+            class="btn main"
             disabled={!selectedName || selectedName === "current" || restoring}
             onclick={handleRestore}
           >
@@ -267,28 +267,28 @@
     gap: 2px;
     text-align: left;
     padding: 6px 8px;
-    border-radius: var(--radius-control, 4px);
+    border-radius: var(--radius-control);
     background: transparent;
     border: 1px solid transparent;
     color: var(--text);
     cursor: pointer;
-    font-size: var(--type-ui, 13px);
+    font-size: var(--type-list);
   }
   .version-item:hover {
-    background: var(--surface-hover, rgba(255, 255, 255, 0.05));
+    background: var(--surface-hover);
   }
   .version-item.active {
-    background: var(--surface-active, rgba(255, 255, 255, 0.1));
-    border-color: var(--edge-strong, var(--accent));
+    background: var(--surface-raised);
+    border-color: var(--edge-strong);
   }
   .version-item-title {
-    font-weight: 500;
+    font-weight: 600;
   }
   .version-item-meta {
     display: flex;
     justify-content: space-between;
-    font-size: var(--type-caption, 11px);
-    color: var(--text-muted);
+    font-size: var(--type-caption);
+    color: var(--muted);
   }
   .versions-diff-pane {
     flex: 1;

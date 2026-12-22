@@ -147,7 +147,7 @@
             <div class="settings-hint">{$t("restoreBackup.empty")}</div>
           {/if}
         </div>
-        <button type="button" class="settings-btn" onclick={() => void openFile()}>{$t("restoreBackup.openFile")}</button>
+        <button type="button" class="btn" onclick={() => void openFile()}>{$t("restoreBackup.openFile")}</button>
       </div>
 
       <div class="restore-notes" bind:this={list} aria-busy={path !== null && !comparison && !cantRead}>
@@ -155,7 +155,7 @@
           <div class="s-note error" role="alert">{$t("restoreBackup.cantRead")}</div>
         {:else if compared && diff}
           <div class="restore-compare-head">
-            <button type="button" class="settings-btn" bind:this={backButton} onclick={() => void backToList()}>{$t("restoreBackup.backToList")}</button>
+            <button type="button" class="btn" bind:this={backButton} onclick={() => void backToList()}>{$t("restoreBackup.backToList")}</button>
             <strong>{label(compared.filename)}</strong>
           </div>
           <div class="conflict-versions restore-compare">
@@ -211,7 +211,7 @@
                     <td class="restore-action">
                       <button
                         type="button"
-                        class="settings-btn"
+                        class="btn"
                         data-compare={d.filename}
                         aria-label={`${$t("restoreBackup.compare")} ${label(d.filename)}`}
                         onclick={() => void compare(d)}
@@ -236,10 +236,10 @@
     <div class="restore-footer">
       <div class="settings-hint">{$t("restoreBackup.hint")}</div>
       <div class="restore-buttons">
-        <button type="button" class="icon-btn btn-primary" disabled={selected.length === 0} aria-disabled={restoring} onclick={() => void restore()}>
+        <button type="button" class="btn main" disabled={selected.length === 0} aria-disabled={restoring} onclick={() => void restore()}>
           {$t("restoreBackup.restore", { count: selected.length })}
         </button>
-        <button type="button" class="icon-btn" aria-disabled={restoring} onclick={close}>{$t("common.cancel")}</button>
+        <button type="button" class="btn" aria-disabled={restoring} onclick={close}>{$t("common.cancel")}</button>
       </div>
     </div>
   </div>

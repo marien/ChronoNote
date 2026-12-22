@@ -142,8 +142,7 @@
     border: none;
     border-radius: var(--radius-control);
     color: var(--text);
-    font-family: inherit;
-    font-size: 12px;
+    font-size: var(--type-caption);
     cursor: pointer;
     white-space: nowrap;
   }

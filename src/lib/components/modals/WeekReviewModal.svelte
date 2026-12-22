@@ -711,7 +711,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
   font-family: var(--font-ui);
 }
@@ -730,9 +730,9 @@
   justify-content: center;
   padding: 3px 6px;
   border-radius: var(--radius-control);
-  background: var(--surface-secondary, rgba(255, 255, 255, 0.05));
+  background: var(--surface-raised);
   border: 1px solid var(--border);
-  color: var(--text-primary);
+  color: var(--text);
   cursor: pointer;
 }
 .week-nav-btn:hover {
@@ -744,8 +744,8 @@
   justify-content: space-between;
   padding: 4px 12px 8px;
   font-family: var(--font-ui);
-  font-size: 12px;
-  color: var(--text-tertiary, var(--muted));
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
   border-bottom: 1px solid var(--border);
 }
 .week-review-counts {
@@ -754,10 +754,10 @@
   gap: 6px;
 }
 .count-pill {
-  color: var(--text-primary);
+  color: var(--text);
 }
 .count-overdue {
-  color: var(--warn, #d8a24a);
+  color: var(--state-warn);
   font-weight: 600;
 }
 .count-sep {
@@ -812,7 +812,7 @@
   bottom: -1px;
 }
 .step-number {
-  color: var(--text-tertiary, var(--muted));
+  color: var(--text-tertiary);
   font-weight: 600;
 }
 .week-review-footer {

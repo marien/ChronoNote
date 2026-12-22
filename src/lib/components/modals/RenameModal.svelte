@@ -222,10 +222,10 @@
       </div>
 
       <div class="modal-footer rename-footer">
-        <button type="button" class="icon-btn" onclick={close}>{$t("common.cancel")}</button>
+        <button type="button" class="btn" onclick={close}>{$t("common.cancel")}</button>
         <button
           type="button"
-          class="icon-btn btn-primary"
+          class="btn main"
           disabled={busy || invalidKey !== null || tickedCount === 0}
           onclick={() => void confirm()}
         >
@@ -260,7 +260,7 @@
   .rename-field-label {
     font-size: var(--type-caption);
     color: var(--muted);
-    font-weight: 500;
+    font-weight: 400;
   }
 
   .rename-input {
@@ -272,7 +272,7 @@
     border-radius: var(--radius-control);
     color: var(--text);
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--type-list);
     outline: none;
   }
 
@@ -311,7 +311,7 @@
     gap: 12px;
     padding: 7px 14px;
     border-bottom: 1px solid rgba(128, 128, 128, 0.08);
-    font-size: 13px;
+    font-size: var(--type-list);
   }
 
   .rename-row-check {

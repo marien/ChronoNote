@@ -31,10 +31,10 @@
       </div>
     </div>
     <div class="dialog-buttons">
-      <button class="dialog-btn accent" bind:this={cancelBtn} onclick={cancel}>
+      <button class="btn main" bind:this={cancelBtn} onclick={cancel}>
         {$t("common.cancel")}
       </button>
-      <button class="dialog-btn" onclick={confirm}>
+      <button class="btn" onclick={confirm}>
         {confirmLabel}
       </button>
     </div>

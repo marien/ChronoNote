@@ -154,8 +154,8 @@
         {/if}
       </div>
       <div class="modal-footer" style="justify-content: flex-end; gap: 8px;">
-        <button class="icon-btn" onclick={cancel}>{$t("common.cancel")}</button>
-        <button class="icon-btn btn-primary" bind:this={syncBtn} onclick={confirm}>{$t("calendarSyncReview.syncButton")}</button>
+        <button class="btn" onclick={cancel}>{$t("common.cancel")}</button>
+        <button class="btn main" bind:this={syncBtn} onclick={confirm}>{$t("calendarSyncReview.syncButton")}</button>
       </div>
     </div>
 
