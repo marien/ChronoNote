@@ -30,7 +30,12 @@ import {
   flushSave,
   flushScratchpadDrafts,
   noteClosingWithContent,
+  adoptClosedNote,
+  hasClosedNote,
+  invalidateDiskNotesCache,
+  isKeptAsCopy,
   persistClosingTab,
+  settleClosedNote,
   updateNoteOnDisk,
   writeNoteAndInvalidateCache,
 } from "./persistence";
@@ -118,10 +123,17 @@ export async function openOrCreateDatedFile(dateStr: string) {
     void maybeSilentSyncEmptyNote(existing);
     return;
   }
+  if (hasClosedNote(filename)) await settleClosedNote(filename);
   const { content, metadata } = await api.readNoteWithMetadata(filename);
+  const openedMeanwhile = get(tabs).find((t) => t.filename === filename);
+  if (openedMeanwhile) {
+    switchTab(openedMeanwhile.id);
+    return;
+  }
   const newTab: NoteTab = { id: generateTabId(), filename, isScratchpad: false, content: content ?? "" };
-  tabs.set([...list, newTab]);
+  tabs.update((now) => [...now, newTab]);
   markTabClean(newTab.id, loadBaseline(metadata)); // §94 baseline
+  adoptClosedNote(newTab.id); // §549: text from its last close that is still not in the file
   leaveSettingsPage();
   activeTabId.set(newTab.id);
   void maybeSilentSyncEmptyNote(newTab);
@@ -206,6 +218,8 @@ export function closeTab(tabId: string) {
   // again) isn't useful. `cancelScheduledSave` drops any pending
   // debounced autosave first, so it can't resurrect the file moments
   // after this deletes it.
+  // §549: the file has a newer version and this text is a conflict copy already.
+  const keptAsCopy = !!closingTab && !closingTab.isScratchpad && isKeptAsCopy(closingTab);
   const closesEmpty = !!closingTab && !closingTab.isScratchpad && closingTab.content.trim() === "";
   if (closesEmpty) {
     cancelScheduledSave(tabId);
@@ -217,7 +231,7 @@ export function closeTab(tabId: string) {
     // Capture baseline and content before the tab and its clean hash are cleared below;
     // otherwise a guarded write finds no tab and overwrites without an expected hash.
     cancelScheduledSave(tabId);
-    persistClosingTab(closingTab.filename, closingTab.content, getTabCleanHash(tabId), saveConflictCopy);
+    if (!keptAsCopy) persistClosingTab(closingTab.filename, closingTab.content, getTabCleanHash(tabId), saveConflictCopy);
   } else {
     flushSave(tabId);
   }
@@ -230,7 +244,8 @@ export function closeTab(tabId: string) {
   // was standing in for it disappears the moment it's actually closed —
   // see `noteClosingWithContent`'s own comment for the full story.
   // (the delete callback owns the cache for an empty close)
-  if (!list[idx].isScratchpad && !closesEmpty) noteClosingWithContent(list[idx].filename, list[idx].content);
+  if (keptAsCopy) invalidateDiskNotesCache();
+  else if (!list[idx].isScratchpad && !closesEmpty) noteClosingWithContent(list[idx].filename, list[idx].content);
 
   clearEditorViewState(tabId);
   clearTabCleanHash(tabId); // §94: drop the drift baseline for a gone tab

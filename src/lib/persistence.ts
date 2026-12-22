@@ -42,8 +42,9 @@ export type WriteGuard =
   | { kind: "tabBaseline" } // the open tab's clean hash, read right before the write
   | { kind: "hash"; hash: string } // a hash the caller read itself
   // A tab being closed: its clean hash is gone by the time the write runs, so the baseline travels with the write.
-  // A save of the same file still running at close lands after that baseline was taken; its hash wins.
-  | { kind: "closing"; baseline: string | undefined }
+  // A save of the same file still running at close lands after that baseline was taken; its hash wins, and is filled in
+  // here. Not on a `retry`: by then the chain can hold the save of a tab that was opened on the file since.
+  | { kind: "closing"; baseline: string | undefined; retry?: boolean }
   | { kind: "none" };
 
 /** Writes to one filename run in order, so each reads its expected hash after the previous one landed. */
@@ -106,14 +107,43 @@ interface ClosedNote extends UnsavedNote {
   recovered: boolean;
   failures: number;
   timer?: ReturnType<typeof setTimeout>;
+  running?: Promise<void>;
 }
 const closedNotes = new Set<ClosedNote>();
 
-/** Text the disk refused, or that waits for the user's choice in the conflict dialog. */
+/** Open tabs whose save was refused because the file has a newer version, with the baseline it was refused on: once the
+ * tab gets another baseline (reloaded, or the user chose), the refusal is settled. `copy`: that text is safe in a
+ * conflict copy. */
+const refused = new Map<string, { baseline: string | undefined; copy?: string }>();
+
+function refusal(tab: NoteTab): "none" | "open" | "copied" {
+  const r = refused.get(tab.id);
+  if (!r || r.baseline !== getTabCleanHash(tab.id)) return "none";
+  return r.copy === tab.content ? "copied" : "open";
+}
+
+/** The refused text of this tab is stored as a conflict copy. */
+export function markKeptAsCopy(tabId: string, content: string): void {
+  const r = refused.get(tabId);
+  if (r) r.copy = content;
+}
+
+/** True when saving this tab again would only make another conflict copy of the same text. */
+export function isKeptAsCopy(tab: NoteTab): boolean {
+  return refusal(tab) === "copied";
+}
+
+/** True when the note on screen can only be saved after the user chose between two versions. */
+export function activeTabNeedsChoice(): boolean {
+  const tab = get(tabs).find((x) => x.id === get(activeTabId));
+  return !!tab && refusal(tab) === "open";
+}
+
+/** Text the disk refused, or that waits for the user's choice between two versions. */
 function unsavedNotes(): UnsavedNote[] {
   const waiting = get(conflictInfo)?.tabId;
   const open = get(tabs)
-    .filter((x) => !x.isScratchpad && (failedFilenames.has(x.filename) || x.id === waiting))
+    .filter((x) => !x.isScratchpad && (failedFilenames.has(x.filename) || x.id === waiting || refusal(x) === "open"))
     .map((x) => ({ filename: x.filename, content: x.content, baseline: getTabCleanHash(x.id) ?? null }));
   const closed = [...closedNotes]
     .filter((c) => c.failures > 0 || c.recovered)
@@ -132,14 +162,42 @@ function updateRecoverySoon(): void {
   if (hasRecoveryText() && recoveryTimer === undefined) recoveryTimer = setTimeout(() => void updateRecovery(), 500);
 }
 
-/** One attempt to store a closed note; a failure plans the next one. Never rejects. */
+/** One attempt to store a closed note, or the one already running. Never rejects. */
+function saveClosed(note: ClosedNote): Promise<void> {
+  note.running ??= trackWrite(saveClosedNote(note)).finally(() => (note.running = undefined));
+  return note.running;
+}
+
+/** Before a note is opened: a save from an earlier close of it gets its chance first, so the file is read after it. */
+export async function settleClosedNote(filename: string): Promise<void> {
+  for (const note of [...closedNotes]) if (note.filename === filename) await saveClosed(note);
+}
+
+export function hasClosedNote(filename: string): boolean {
+  return [...closedNotes].some((n) => n.filename === filename);
+}
+
+/** A note is open again while its text from before still isn't in the file: the tab shows that text and saves it. */
+export function adoptClosedNote(tabId: string): void {
+  const tab = get(tabs).find((x) => x.id === tabId && !x.isScratchpad);
+  const note = tab && [...closedNotes].filter((n) => n.filename === tab.filename && !n.running).at(-1);
+  if (!note) return;
+  clearTimeout(note.timer);
+  closedNotes.delete(note);
+  if (note.baseline) markTabClean(tabId, note.baseline);
+  setTabText(tabId, note.content);
+  const now = get(tabs).find((x) => x.id === tabId);
+  if (now) scheduleSave(now);
+}
+
+/** One attempt to store a closed note; a failure plans the next one. */
 async function saveClosedNote(note: ClosedNote): Promise<void> {
   clearTimeout(note.timer);
   const { filename, content } = note;
   let failed = false;
+  const guard: WriteGuard = { kind: "closing", baseline: note.baseline ?? undefined, retry: note.failures > 0 };
   try {
     if (note.baseline && !writeChains.has(filename) && (await sha256Hex(content)) === note.baseline) return;
-    const guard: WriteGuard = { kind: "closing", baseline: note.baseline ?? undefined };
     await (note.recovered
       ? writeNoteAndInvalidateCache(filename, content, guard, { keepVersion: true })
       : writeNoteAndInvalidateCache(filename, content, guard));
@@ -154,7 +212,8 @@ async function saveClosedNote(note: ClosedNote): Promise<void> {
   } finally {
     if (failed) {
       note.failures++;
-      note.timer = setTimeout(() => void trackWrite(saveClosedNote(note)), retryDelay(note.failures));
+      note.baseline = guard.baseline ?? null;
+      note.timer = setTimeout(() => void saveClosed(note), retryDelay(note.failures));
       void updateRecovery();
     } else {
       closedNotes.delete(note);
@@ -199,7 +258,7 @@ export async function putBackUnsavedNotes(onConflict: ConflictKeeper): Promise<s
       copied = true;
       return onConflict(filename, content);
     };
-    await saveClosedNote(note);
+    await saveClosed(note);
     if (!copied && !closedNotes.has(note)) putBack.push(note.filename);
   }
   if (left.length > 0) await updateRecovery();
@@ -210,14 +269,17 @@ export async function putBackUnsavedNotes(onConflict: ConflictKeeper): Promise<s
  * refuses it, or the file changed and the user has not chosen a version yet. They are in the recovery file when
  * `kept` is true. */
 export async function saveEverything(): Promise<{ left: UnsavedNote[]; kept: boolean }> {
-  await flushAllPendingSaves();
-  const waiting = get(conflictInfo)?.tabId;
-  for (const tab of get(tabs)) {
-    // Not merely "no save planned": compare with what the file held, so no path that forgot to save goes unnoticed.
-    if (tab.isScratchpad || tab.id === waiting) continue;
-    if (getTabCleanHash(tab.id) && !(await matchesDisk(tab))) await persistTab(tab.id);
+  // Again when a new save was planned meanwhile: typing, or a note whose file turned out to be deleted.
+  for (let round = 0; round < 5; round++) {
+    await flushAllPendingSaves();
+    for (const tab of get(tabs)) {
+      // Not merely "no save planned": compare with what the file held, so no path that forgot to save goes unnoticed.
+      if (tab.isScratchpad || tab.id === get(conflictInfo)?.tabId) continue;
+      if (getTabCleanHash(tab.id) && !(await matchesDisk(tab))) await persistTab(tab.id);
+    }
+    await Promise.allSettled([...inFlightWrites]);
+    if (!Object.keys(saveTimers).some((id) => !saveFailures.has(id))) break;
   }
-  await Promise.allSettled([...inFlightWrites]);
   const kept = await updateRecovery();
   return { left: unsavedNotes(), kept };
 }
@@ -233,6 +295,8 @@ export function forgetUnsavedNotes(): void {
   recoveryTimer = undefined;
   for (const note of closedNotes) clearTimeout(note.timer);
   closedNotes.clear();
+  refused.clear();
+  for (const id of Object.keys(saveTimers)) cancelScheduledSave(id);
   failedFilenames.clear();
   saveFailures.clear();
 }
@@ -347,7 +411,8 @@ function persistTab(tabId: string): Promise<void> {
     // there's no "saved" flicker in between.
     pendingSaveTabIds.delete(tabId);
     // Closed meanwhile: the close saved it (`persistClosingTab`), with the right guard.
-    if (unchanged || !get(tabs).some((x) => x.id === tabId)) {
+    // The same text is in a conflict copy already: saving again would only make another one.
+    if (unchanged || isKeptAsCopy(tab) || !get(tabs).some((x) => x.id === tabId)) {
       if (unchanged) failedFilenames.delete(tab.filename); // the text is what the file holds: nothing left to save
       saveFailures.delete(tabId);
       updateRecoverySoon();
@@ -404,7 +469,7 @@ export function cancelScheduledSave(tabId: string) {
 export async function flushAllPendingSaves(): Promise<void> {
   flushScratchpadDrafts();
   for (const tabId of Object.keys(saveTimers)) flushSave(tabId);
-  for (const note of closedNotes) if (note.failures > 0) void trackWrite(saveClosedNote(note));
+  for (const note of closedNotes) if (note.failures > 0) void saveClosed(note);
   await Promise.allSettled([...inFlightWrites]);
 }
 
@@ -593,7 +658,10 @@ function writeNoteRaw(
     .then(() => {
       let expected: string | undefined;
       if (guard.kind === "hash") expected = guard.hash;
-      else if (guard.kind === "closing") expected = chainHashes.get(filename) ?? guard.baseline;
+      else if (guard.kind === "closing") {
+        if (!guard.retry) guard.baseline = chainHashes.get(filename) ?? guard.baseline;
+        expected = guard.baseline;
+      }
       else if (guard.kind === "tabBaseline") {
         const tab = get(tabs).find((t) => !t.isScratchpad && t.filename === filename);
         // Closed while this write waited: never unguarded, use what the chain or the tab last knew.
@@ -603,12 +671,12 @@ function writeNoteRaw(
     });
   inFlightWrites.add(p);
   inFlightFilenames.add(filename);
-  failedFilenames.delete(filename); // a retry clears the prior failure mark
   recomputeSaveState();
   const done = p.then(
     (meta) => {
       inFlightWrites.delete(p);
       inFlightFilenames.delete(filename);
+      failedFilenames.delete(filename); // only now: during a retry the text is still not in the file
       recomputeSaveState();
       if (meta?.contentHash) chainHashes.set(filename, meta.contentHash);
       // §94: the disk now matches this content; re-baseline the tab. Not for a closed tab's save: a tab open on the
@@ -625,8 +693,14 @@ function writeNoteRaw(
       if (isWriteConflictError(err)) {
         // Not a disk failure: the file changed under us. The handler opens the conflict dialog
         // (active tab) or keeps the text as a conflict copy (background tab).
+        failedFilenames.delete(filename);
         recomputeSaveState();
-        if (guard.kind === "tabBaseline" && onWriteConflict) await onWriteConflict(filename);
+        if (guard.kind === "tabBaseline") {
+          const tab = get(tabs).find((x) => !x.isScratchpad && x.filename === filename);
+          if (tab && refusal(tab) === "none") refused.set(tab.id, { baseline: getTabCleanHash(tab.id) });
+          if (onWriteConflict) await onWriteConflict(filename);
+          void updateRecovery();
+        }
       } else {
         failedFilenames.add(filename);
         recomputeSaveState();
@@ -662,7 +736,7 @@ export function persistClosingTab(
 ): void {
   const note: ClosedNote = { filename, content, baseline: baseline ?? null, onConflict, recovered: false, failures: 0 };
   closedNotes.add(note);
-  void trackWrite(saveClosedNote(note));
+  void saveClosed(note);
 }
 
 // --- Editing ---

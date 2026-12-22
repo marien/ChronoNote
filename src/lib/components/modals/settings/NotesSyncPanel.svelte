@@ -19,6 +19,9 @@
     trashItems,
   } from "../../../controller";
   import * as api from "../../../tauriApi";
+  import { forgetUnsavedNotes } from "../../../persistence";
+  import { forgetRecoveryFile } from "../../../recoveryFile";
+  import { confirmNothingUnsaved } from "../../../unsavedGate";
   import Icon from "../../../icons/Icon.svelte";
   import Segmented from "../../Segmented.svelte";
   import SettingRow from "../../SettingRow.svelte";
@@ -242,13 +245,19 @@
   }
 
   async function handleOneDriveLogout() {
+    // §549: signing out makes browser storage the active one, so first save (or ask) while OneDrive's notes still are.
+    if ($backendKind === "web") {
+      if (!(await confirmNothingUnsaved("switch"))) return;
+      forgetUnsavedNotes();
+      forgetRecoveryFile();
+    }
     await api.oneDriveLogout($backendKind === "web" && removeLocalOnSignOut);
     removeLocalOnSignOut = false;
     oneDriveAccount.set(null);
     oneDriveSignInExpired.set(false);
     oneDriveFolder.set(null);
     if ($backendKind === "web") {
-      await controller.performDirectorySwitch("Browser storage");
+      await controller.performDirectorySwitch("Browser storage", true);
     }
   }
 

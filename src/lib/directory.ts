@@ -124,10 +124,11 @@ export async function finishFolderSwitch(path: string, pad: FolderSwitchPad) {
   await performDirectorySwitch(path);
 }
 
-export async function performDirectorySwitch(path: string) {
+/** `asked`: the caller made sure of unsaved text already, while the old notes were still the active ones. */
+export async function performDirectorySwitch(path: string, asked = false) {
   // Wait for every pending save: Rust resolves the notes folder per command, so a save landing
   // after set_notes_dir would be written into the new folder.
-  if (!(await confirmNothingUnsaved("switch"))) return;
+  if (!asked && !(await confirmNothingUnsaved("switch"))) return;
   const cfg = await api.setNotesDir(path);
   forgetUnsavedNotes();
   forgetRecoveryFile();

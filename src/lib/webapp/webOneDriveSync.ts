@@ -274,9 +274,11 @@ export class WebOneDriveSyncEngine {
     let syncFailureDetail: AppError | undefined;
     let heldCount = 0;
     try {
-      const res = await this.syncNow();
+      let res = await this.syncNow();
+      // A note that changed on either side during the sync waits for the next one (§550).
+      for (let i = 0; i < 2 && res.success && (await this.hasNotesOnlyHere()); i++) res = await this.syncNow();
       const held = await this.listConflicts();
-      synced = res.success && held.length === 0;
+      synced = res.success && held.length === 0 && !(await this.hasNotesOnlyHere());
       syncFailed = !res.success;
       syncFailureDetail = res.message;
       heldCount = held.length;
@@ -290,10 +292,12 @@ export class WebOneDriveSyncEngine {
         // Structured, not a pre-composed English sentence — mirrors
         // `sync.rs::prepare_folder_switch` (i18n Phase 2), so the picker
         // modal translates both platforms' block reason the same way.
-        const blocked: FolderSwitchBlocked = syncFailed
+        const blocked: FolderSwitchBlocked | undefined = syncFailed
           ? { reason: "syncFailed", folderPath: current.folderPath, detail: syncFailureDetail }
-          : { reason: "heldConflicts", folderPath: current.folderPath, count: heldCount };
-        return { ready: false, switched: true, archivedCount: 0, blocked };
+          : heldCount > 0
+            ? { reason: "heldConflicts", folderPath: current.folderPath, count: heldCount }
+            : undefined; // held removals (the info bar asks about them) or a note that keeps changing
+        return { ready: false, switched: true, archivedCount: 0, ...(blocked ? { blocked } : {}) };
       }
       // Signed out earlier and the old folder can't be synced now: keep a copy.
       const stamp = Date.now();
@@ -494,7 +498,12 @@ export class WebOneDriveSyncEngine {
    * round. Returns the notes whose text changed while the sync was working; their steps are dropped. */
   private async commit(steps: SyncStep[], cache: SyncCache, bases: Record<string, string>): Promise<string[]> {
     const { NOTES_CLOUD, META } = IDB_STORES;
-    return idbTransaction(await this.getDb(), [NOTES_CLOUD, META], async (w) => {
+    // The records go into copies first: `cache` and `bases` may only say what was really stored. Otherwise a full disk
+    // here would make the next sync take the old text for a new edit.
+    const nextCache: SyncCache = { ...cache, files: { ...cache.files }, conflicts: { ...cache.conflicts }, uploads: { ...cache.uploads } };
+    const nextBases = { ...bases };
+    const stored: SyncStep[] = [];
+    const moved = await idbTransaction(await this.getDb(), [NOTES_CLOUD, META], async (w) => {
       const moved: string[] = [];
       const removed: { filename: string; content: string; deletedMs: number }[] = [];
       for (const step of steps) {
@@ -513,14 +522,27 @@ export class WebOneDriveSyncEngine {
             await w.delete(NOTES_CLOUD, step.name);
           }
         }
-        step.record(cache, bases);
+        step.record(nextCache, nextBases);
+        stored.push(step);
       }
       if (removed.length > 0) {
         await w.put(META, IDB_META_KEYS.TRASH, [...((await w.get<unknown[]>(META, IDB_META_KEYS.TRASH)) ?? []), ...removed]);
       }
-      await w.put(META, IDB_META_KEYS.ONEDRIVE_CACHE, cache);
-      await w.put(META, IDB_META_KEYS.ONEDRIVE_BASES, bases);
+      await w.put(META, IDB_META_KEYS.ONEDRIVE_CACHE, nextCache);
+      await w.put(META, IDB_META_KEYS.ONEDRIVE_BASES, nextBases);
       return moved;
+    });
+    for (const step of stored) step.record(cache, bases);
+    return moved;
+  }
+
+  /** True while a note here is not, or not in this version, in OneDrive: clearing the local notes would lose it. */
+  private async hasNotesOnlyHere(): Promise<boolean> {
+    const cache = await this.loadCache();
+    if ((cache.heldRemovals ?? []).length > 0) return true;
+    return (await idbGetAllEntries<StoredNote>(await this.getDb(), IDB_STORES.NOTES_CLOUD)).some(([key, note]) => {
+      const entry = cache.files[String(key)];
+      return isSyncableFile(String(key)) && !(note.content === "" && !entry) && entry?.localHash !== note.contentHash;
     });
   }
 

@@ -2,7 +2,8 @@
  * something isn't and can't be, `UnsavedNotesModal` asks what to do. */
 import { get, writable } from "svelte/store";
 import { conflictInfo, modal, type ModalKind } from "./stores";
-import { saveEverything } from "./persistence";
+import { checkActiveTabForDrift } from "./drift";
+import { activeTabNeedsChoice, saveEverything } from "./persistence";
 import { saveTextFile } from "./exportNotes";
 import type { UnsavedNote } from "./recoveryFile";
 
@@ -23,7 +24,10 @@ let modalBefore: ModalKind = "none";
 
 /** True when it is safe to go on, or when the user says to go on anyway. */
 export async function confirmNothingUnsaved(reason: LeaveReason): Promise<boolean> {
-  if (get(unsavedGate)) return false; // the question is on screen already
+  if (get(unsavedGate)) {
+    if (get(modal) === "unsavedNotes") return false; // the question is on screen already
+    settle(false); // another dialog took its place: ask anew
+  }
   const { left, kept } = await saveEverything();
   if (left.length === 0) return true;
   if (get(unsavedGate)) return false;
@@ -34,9 +38,13 @@ export async function confirmNothingUnsaved(reason: LeaveReason): Promise<boolea
 }
 
 function finish(go: boolean): void {
-  unsavedGate.set(null);
   // The conflict dialog, if it was open, still needs its answer.
   modal.set(modalBefore === "conflict" && !get(conflictInfo) ? "none" : modalBefore);
+  settle(go);
+}
+
+function settle(go: boolean): void {
+  unsavedGate.set(null);
   const resolve = answer;
   answer = null;
   resolve?.(go);
@@ -46,7 +54,11 @@ export async function retryUnsaved(): Promise<void> {
   const { left, kept } = await saveEverything();
   if (!get(unsavedGate)) return; // answered meanwhile
   if (left.length === 0) finish(true);
-  else unsavedGate.update((g) => g && { ...g, notes: left, kept, retries: g.retries + 1 });
+  else if (activeTabNeedsChoice()) {
+    // Trying again cannot help: the file has another version now. Stay, and let the user choose.
+    finish(false);
+    await checkActiveTabForDrift();
+  } else unsavedGate.update((g) => g && { ...g, notes: left, kept, retries: g.retries + 1 });
 }
 
 /** Saves the text as one file where the user chooses. The question stays open: the notes themselves are still not saved. */

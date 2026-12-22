@@ -15,7 +15,7 @@ import {
 import { maybeSilentSyncEmptyNote } from "../calendarSyncActions";
 import { t } from "../i18n";
 import { saveConflictCopy } from "../drift";
-import { putBackUnsavedNotes } from "../persistence";
+import { adoptClosedNote, putBackUnsavedNotes } from "../persistence";
 import { normalizeAutoAddedMeetings } from "../sessionMeetings";
 import type { NoteTab } from "../types";
 
@@ -174,6 +174,8 @@ export async function restoreOrBootstrapTabs() {
 
     activeTabId.set(finalActive.id);
     if (dropTodayTab) tabs.update((list) => list.filter((x) => x.id !== todayTab.id));
+    // §549: text of an earlier session that still could not be put in its file shows in its tab, not the older file.
+    for (const tab of get(tabs)) adoptClosedNote(tab.id);
     void maybeSilentSyncEmptyNote(finalActive);
   } finally {
     restoringTabs = false;

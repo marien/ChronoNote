@@ -209,7 +209,20 @@ export class WebBackend {
 
   async getActiveNotesStore(): Promise<string> {
     const ws = await this.getActiveWorkspace();
-    return ws === "onedrive" ? STORE_NOTES_CLOUD : STORE_NOTES_BROWSER;
+    this.lastNotesStore = ws === "onedrive" ? STORE_NOTES_CLOUD : STORE_NOTES_BROWSER;
+    return this.lastNotesStore;
+  }
+
+  private lastNotesStore: string | null = null;
+  /** §549: where unsaved text is kept. Works without the database too, which may be the very thing that fails. */
+  private async unsavedKey(): Promise<string> {
+    let store = this.lastNotesStore;
+    try {
+      store = await this.getActiveNotesStore();
+    } catch (e) {
+      if (!store) throw e;
+    }
+    return `chrononote.unsaved.${store}`;
   }
 
   async getActiveSessionKey(): Promise<string> {
@@ -458,11 +471,11 @@ export class WebBackend {
       }
     }
 
-    const trash = (await idbGet<{ filename: string; content: string; deletedMs: number }[]>(db, STORE_META, "trash")) ?? [];
-    const keptTrash = trash.filter((item) => now - item.deletedMs <= KEEP_MS);
-    if (keptTrash.length !== trash.length) {
-      await idbPut(db, STORE_META, "trash", keptTrash);
-    }
+    await idbTransaction(db, [STORE_META], async (w) => {
+      const trash = (await w.get<{ filename: string; content: string; deletedMs: number }[]>(STORE_META, "trash")) ?? [];
+      const keptTrash = trash.filter((item) => now - item.deletedMs <= KEEP_MS);
+      if (keptTrash.length !== trash.length) await w.put(STORE_META, "trash", keptTrash);
+    });
   }
 
   private readonly core: CommandHandlers = {
@@ -656,12 +669,17 @@ export class WebBackend {
       if (idx === -1) {
         throw new Error(`Trash item not found: ${name}`);
       }
-      const [item] = trash.splice(idx, 1);
+      const item = trash[idx];
       const text = normalizeNoteText(item.content);
       const note: StoredNote = { content: text, contentHash: await sha256Hex(text), modifiedMs: Date.now() };
       await idbTransaction(db, [STORE_META, store], async (w) => {
+        const there = await w.get<StoredNote>(store, orig);
+        if (there && there.content.trim().length > 0) throw new Error("note-exists");
+        // Read again: a sync can have added notes to the trash meanwhile (§550).
+        const now = (await w.get<{ filename: string; content: string; deletedMs: number }[]>(STORE_META, "trash")) ?? [];
+        const at = now.findIndex((x) => x.filename === item.filename && x.deletedMs === item.deletedMs && x.content === item.content);
         await w.put(store, orig, note);
-        await w.put(STORE_META, "trash", trash);
+        await w.put(STORE_META, "trash", now.filter((_, i) => i !== at));
       });
       return orig;
     },
@@ -899,7 +917,10 @@ export class WebBackend {
     },
 
     onedrive_login: () => this.syncEngine.login(),
-    onedrive_logout: ({ removeLocalData }) => this.syncEngine.logout(removeLocalData === true),
+    onedrive_logout: async ({ removeLocalData }) => {
+      await this.syncEngine.logout(removeLocalData === true);
+      if (removeLocalData === true) globalThis.localStorage?.removeItem(`chrononote.unsaved.${STORE_NOTES_CLOUD}`);
+    },
     onedrive_get_account: () => this.syncEngine.getAccount(),
     onedrive_list_folders: ({ parentId }) => this.syncEngine.listFolders(parentId),
     onedrive_create_folder: ({ parentId, name }) => this.syncEngine.createFolder(parentId, name),
@@ -919,9 +940,9 @@ export class WebBackend {
       await idbPut(db, STORE_META, "scratchpad_drafts", drafts);
     },
     // Not in IndexedDB: that is what just refused the save.
-    read_unsaved_notes: async () => localStorage.getItem(`chrononote.unsaved.${await this.getActiveNotesStore()}`),
+    read_unsaved_notes: async () => localStorage.getItem(await this.unsavedKey()),
     write_unsaved_notes: async ({ content }) => {
-      localStorage.setItem(`chrononote.unsaved.${await this.getActiveNotesStore()}`, content);
+      localStorage.setItem(await this.unsavedKey(), content);
     },
     load_scratchpad_drafts: async () => {
       const db = await this.db();

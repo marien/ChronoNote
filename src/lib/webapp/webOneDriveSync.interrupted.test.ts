@@ -93,6 +93,38 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     expect(local(A)).toBe("one\nlaptop\nphone\n");
   });
 
+  it("a note that could not be stored is not remembered as synced", async () => {
+    await type(A, "one\nphone\n");
+    drive.put(A, "one\nlaptop\n");
+    // The disk is full for the first group of notes, and has room again right after.
+    const real = mem.db.transaction.bind(mem.db);
+    let full = true;
+    mem.db.transaction = ((names: string[], mode?: IDBTransactionMode) => {
+      const t = real(names, mode);
+      if (mode !== "readwrite" || ![names].flat().includes("notes_cloud") || !full) return t;
+      const open = t.objectStore.bind(t);
+      t.objectStore = (name) => {
+        const store = open(name);
+        const put = store.put.bind(store);
+        store.put = (value, key) => {
+          if (key === IDB_META_KEYS.ONEDRIVE_BASES && full) {
+            full = false;
+            throw new Error("QuotaExceededError");
+          }
+          return put(value, key);
+        };
+        return store;
+      };
+      return t;
+    }) as typeof mem.db.transaction;
+    expect((await engine.syncNow()).success).toBe(false);
+    expect(full).toBe(false);
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(drive.files.get(A)!.content).toBe("one\nlaptop\nphone\n");
+    expect(local(A)).toBe("one\nlaptop\nphone\n");
+  });
+
   it("the upload arrives but its answer is lost; user types one more line; sync again", async () => {
     await type(A, "one\ntwo\n");
     drive.loseUploadAnswer.add(A);
@@ -148,6 +180,20 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     await engine.syncNow();
     expect(await engine.listConflicts()).toEqual([]);
     expect(drive.files.get(A)!.content).toBe("one b c\n");
+  });
+
+  it("another folder is only opened once every note of this one is in OneDrive", async () => {
+    await type(A, "one\nphone\n");
+    const c = drive.client();
+    const upload = c.uploadFileContent;
+    c.uploadFileContent = async (...a: Parameters<typeof upload>) => {
+      if (drive.files.get(A)!.content === "one\n") drive.put(A, "one\nlaptop\n"); // changed there just before
+      return upload(...a);
+    };
+    engine = new WebOneDriveSyncEngine(async () => mem.db, c);
+    signIn(engine);
+    expect((await engine.prepareFolderSwitch("other")).ready).toBe(true);
+    expect(drive.files.get(A)!.content).toBe("one\nlaptop\nphone\n");
   });
 
   it("text typed while the sync is busy is never replaced, and the other change still arrives", async () => {
@@ -213,6 +259,12 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
       await engine.syncNow();
       expect(drive.files.has(names[0])).toBe(false);
       expect(await engine.listHeldRemovals()).toEqual(names);
+    });
+
+    it("blocks choosing another folder until it is decided", async () => {
+      const before = mem.stores.notes_cloud.size;
+      expect((await engine.prepareFolderSwitch("other")).ready).toBe(false);
+      expect(mem.stores.notes_cloud.size).toBe(before);
     });
 
     it("moves them to the trash on request, except one that was edited since", async () => {

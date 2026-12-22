@@ -102,11 +102,9 @@ self.addEventListener("fetch", (event) => {
             setTimeout(() => reject(new Error("Network timeout")), 1500),
           );
           const response = await Promise.race([networkPromise, timeoutPromise]);
-          if (response.ok) {
-            // Never cache a URL carrying query params (the OAuth redirect has ?code=&state=).
-            if (!url.search) cache.put(event.request, response.clone());
-            return response;
-          }
+          // Not stored: right after a deploy this is the next version's page, whose scripts this cache lacks (§547).
+          // The page stored at install belongs to the scripts stored with it.
+          if (response.ok) return response;
         } catch {
           // Offline or slow network — immediately fall back to cached shell
         }

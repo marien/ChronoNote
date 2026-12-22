@@ -1025,7 +1025,9 @@ in its file (or a disk conflict waits for a choice) it asks: try again, save
 a copy as a file, go on anyway, or cancel. At the next start the text goes
 into its note when the file has not changed since; otherwise the file stays
 and the text is kept as a conflict copy (§6.4). The web app cannot hold its
-window open; the browser asks before leaving.
+window open; the browser asks before leaving. A note opened again before its
+earlier text was saved shows that text. When a note's file was deleted
+elsewhere, it is written again only if the note had unsaved changes.
 
 ### 6.4 External-Change / Conflict Detection
 Switching to a tab, or the app regaining OS focus, checks whether that
