@@ -9,6 +9,8 @@ interface PerfBudgets {
   actionsDrawerAllFilesMs: number;
   sectionHistoryMs: number;
   typingPerCharMs: number;
+  /** §553: from a key press to the text on screen, on a computer four times as slow (9 of 10 presses). */
+  slowKeyPressMs: number;
   measured?: Record<string, number>;
 }
 
@@ -26,6 +28,7 @@ function loadBudgets(): PerfBudgets {
     actionsDrawerAllFilesMs: b.actionsDrawerAllFilesMs * CI_FACTOR,
     sectionHistoryMs: b.sectionHistoryMs * CI_FACTOR,
     typingPerCharMs: b.typingPerCharMs * CI_FACTOR,
+    slowKeyPressMs: b.slowKeyPressMs * CI_FACTOR,
   };
 }
 
@@ -174,5 +177,38 @@ test.describe("performance budgets at real sizes (2,000 notes, ~5,000-line note)
     console.log(`[PERF] Typing in big note (50 chars, median): ${typingPerCharMs.toFixed(2)}ms (samples: ${charLatencies.length}) (budget: ${budgets.typingPerCharMs}ms)`);
     expect(charLatencies.length, "Recorded 50 character typing samples").toBeGreaterThanOrEqual(40);
     expect(typingPerCharMs, "Typing latency per character exceeded budget").toBeLessThanOrEqual(budgets.typingPerCharMs);
+
+    // -----------------------------------------------------------------------
+    // 6. The same on a computer four times as slow (a tired laptop, a phone):
+    // from the key press until the text is painted, as the browser reports it
+    // (Event Timing, in steps of 8 ms; presses under 16 ms are not reported).
+    // -----------------------------------------------------------------------
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await page.evaluate(() => {
+      const w = window as unknown as { __presses: Map<number, number> };
+      w.__presses = new Map();
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { interactionId?: number })[]) {
+          if (e.name === "keydown") w.__presses.set(e.startTime, e.duration);
+        }
+      }).observe({ type: "event", durationThreshold: 16 } as PerformanceObserverInit);
+    });
+    let slowKeyPressMs = Infinity;
+    // Something else on the computer can take the processor for a moment: only too slow twice is too slow.
+    for (let round = 0; round < 2 && slowKeyPressMs > budgets.slowKeyPressMs; round++) {
+      await page.evaluate(() => (window as unknown as { __presses: Map<number, number> }).__presses.clear());
+      for (const char of chars50) {
+        await page.keyboard.type(char);
+        await page.waitForTimeout(80); // a fast typist
+      }
+      await page.waitForTimeout(300);
+      const slow = await page.evaluate(() => [...(window as unknown as { __presses: Map<number, number> }).__presses.values()]);
+      const presses = [...slow, ...Array<number>(Math.max(0, chars50.length - slow.length)).fill(8)].sort((a, b) => a - b);
+      slowKeyPressMs = presses[Math.ceil(presses.length * 0.9) - 1];
+      console.log(`[PERF] Key press at a quarter of the speed (9 of 10): ${slowKeyPressMs}ms (reported: ${slow.length}, median ${median(presses)}, slowest ${presses.at(-1)}) (budget: ${budgets.slowKeyPressMs}ms)`);
+    }
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    expect(slowKeyPressMs, "A key press on a slow computer exceeded budget").toBeLessThanOrEqual(budgets.slowKeyPressMs);
   });
 });

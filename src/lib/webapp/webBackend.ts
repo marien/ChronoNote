@@ -611,6 +611,7 @@ export class WebBackend {
       } else {
         trashed = text;
       }
+      const recordDelete = store === STORE_NOTES_CLOUD ? await this.syncEngine.localDeleteRecorder(filename) : null;
       // In one step (§550): never in the trash and still there, or gone without having reached the trash.
       await idbTransaction(db, [STORE_META, store], async (w) => {
         const now = await w.get<StoredNote>(store, filename);
@@ -620,10 +621,9 @@ export class WebBackend {
           await w.put(STORE_META, "trash", [...trash, { filename, content: trashed, deletedMs: Date.now() }]);
         }
         if (current) await w.delete(store, filename);
+        // Also in this step (§554): a note that is gone here without OneDrive ever hearing of it would never come back.
+        await recordDelete?.(w);
       });
-      if (store === STORE_NOTES_CLOUD) {
-        await this.syncEngine.recordLocalDelete(filename);
-      }
     },
 
     list_trash: async () => {
@@ -989,7 +989,7 @@ export class WebBackend {
     onedrive_exchange_code: ({ code, state }) => this.syncEngine.exchangeCodeDirect(code, state),
     onedrive_sync_now: () => this.syncEngine.syncNow(),
     onedrive_get_conflicts: () => this.syncEngine.listConflicts(),
-    onedrive_resolve_conflict: ({ name, resolution }) => this.syncEngine.resolveConflict(name, resolution),
+    onedrive_resolve_conflict: ({ name, resolution, shown }) => this.syncEngine.resolveConflict(name, resolution, shown),
     onedrive_get_sync_status: () => this.syncEngine.getStatus(),
     onedrive_get_advanced_config: () => this.syncEngine.getAdvancedConfig(),
     onedrive_set_advanced_config: ({ config }) => this.syncEngine.setAdvancedConfig(config),
@@ -1002,7 +1002,13 @@ export class WebBackend {
     // Not in IndexedDB: that is what just refused the save.
     read_unsaved_notes: async () => localStorage.getItem(await this.unsavedKey()),
     write_unsaved_notes: async ({ content }) => {
-      localStorage.setItem(await this.unsavedKey(), content);
+      // At once when the place is known: this may be the last thing a page does before it closes (§554).
+      const now = this.lastNotesStore && `chrononote.unsaved.${this.lastNotesStore}`;
+      if (now) localStorage.setItem(now, content);
+      const key = await this.unsavedKey();
+      if (key === now) return;
+      if (now) localStorage.removeItem(now);
+      localStorage.setItem(key, content);
     },
     load_scratchpad_drafts: async () => {
       const db = await this.db();

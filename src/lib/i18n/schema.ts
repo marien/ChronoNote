@@ -906,6 +906,7 @@ export type TranslationParams = {
   "toast.tabs.scratchpadRenamed": { name: string };
   "toast.tabs.duplicatedAsScratchpad": undefined;
   "toast.tabs.copiedToClipboard": { text: string };
+  "toast.syncConflicts.changedAgain": { name: string };
   "toast.syncConflicts.couldntResolvePrefix": { name: string; message: string };
   "toast.syncConflicts.keptOneDriveVersion": { name: string };
   "toast.syncConflicts.keptBothVersions": { name: string };

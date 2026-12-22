@@ -22,7 +22,7 @@ describe("OneDriveClient", () => {
     const profile = await client.getUserProfile("test-token");
     expect(fetchMock).toHaveBeenCalledWith(
       "https://graph.microsoft.com/v1.0/me?$select=displayName,mail,userPrincipalName",
-      { headers: { Authorization: "Bearer test-token" } },
+      expect.objectContaining({ headers: { Authorization: "Bearer test-token" } }),
     );
     expect(profile).toEqual({
       displayName: "John Doe",
@@ -45,7 +45,7 @@ describe("OneDriveClient", () => {
     const rootFolders = await client.listFolders("test-token");
     expect(fetchMock).toHaveBeenCalledWith(
       "https://graph.microsoft.com/v1.0/me/drive/root/children?$filter=folder%20ne%20null&$select=id,name,folder",
-      { headers: { Authorization: "Bearer test-token" } },
+      expect.objectContaining({ headers: { Authorization: "Bearer test-token" } }),
     );
     expect(rootFolders).toEqual([
       { id: "f1", name: "Folder 1" },
@@ -55,7 +55,7 @@ describe("OneDriveClient", () => {
     const childFolders = await client.listFolders("test-token", "parent-123");
     expect(fetchMock).toHaveBeenCalledWith(
       "https://graph.microsoft.com/v1.0/me/drive/items/parent-123/children?$filter=folder%20ne%20null&$select=id,name,folder",
-      { headers: { Authorization: "Bearer test-token" } },
+      expect.objectContaining({ headers: { Authorization: "Bearer test-token" } }),
     );
     expect(childFolders).toHaveLength(2);
   });
@@ -73,7 +73,7 @@ describe("OneDriveClient", () => {
     const res = await client.createFolder("test-token", null, "New Folder");
     expect(fetchMock).toHaveBeenCalledWith(
       "https://graph.microsoft.com/v1.0/me/drive/root/children",
-      {
+      expect.objectContaining({
         method: "POST",
         headers: {
           Authorization: "Bearer test-token",
@@ -84,7 +84,7 @@ describe("OneDriveClient", () => {
           folder: {},
           "@microsoft.graph.conflictBehavior": "rename",
         }),
-      },
+      }),
     );
     expect(res).toEqual({ id: "created-folder-id", name: "New Folder" });
   });
@@ -151,7 +151,7 @@ describe("OneDriveClient", () => {
     const content = await client.downloadFileContent("test-token", "file-123");
     expect(fetchMock).toHaveBeenCalledWith(
       "https://graph.microsoft.com/v1.0/me/drive/items/file-123/content",
-      { headers: { Authorization: "Bearer test-token" } },
+      expect.objectContaining({ headers: { Authorization: "Bearer test-token" } }),
     );
     expect(content).toBe("# Hello from OneDrive");
   });
@@ -206,7 +206,7 @@ describe("OneDriveClient", () => {
     );
     expect(fetchMock).toHaveBeenCalledWith(
       "https://graph.microsoft.com/v1.0/me/drive/items/folder-123:/2026-09-19.md:/content",
-      {
+      expect.objectContaining({
         method: "PUT",
         headers: {
           Authorization: "Bearer test-token",
@@ -214,7 +214,7 @@ describe("OneDriveClient", () => {
           "If-Match": "prev-etag",
         },
         body: "note text",
-      },
+      }),
     );
     expect(res).toEqual({
       type: "success",

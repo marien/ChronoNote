@@ -23,6 +23,7 @@ const { apiMock } = vi.hoisted(() => ({
           ...(options?.keepVersion !== undefined ? { keepVersion: options.keepVersion } : {}),
         }) as Promise<FileMetadata>,
     ),
+    getFileMetadata: vi.fn((filename: string) => backend.invoke("get_file_metadata", { filename }) as Promise<FileMetadata>),
     readNoteWithMetadata: vi.fn(),
     readNote: vi.fn(),
     readAllNotes: vi.fn(),

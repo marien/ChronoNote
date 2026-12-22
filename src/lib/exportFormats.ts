@@ -17,7 +17,7 @@ export function escapeHtml(str: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function leadingParts(tokens: Token[]): {
+function leadingParts(tokens: readonly Token[]): {
   indentFrom: number;
   action?: Token;
   topic?: Token;
@@ -36,7 +36,7 @@ function leadingParts(tokens: Token[]): {
   return { indentFrom: firstStructural ? firstStructural.from : 0, action, topic, emphasis, bullet, restFrom };
 }
 
-function renderMarkdownInline(line: string, from: number, tokens: Token[]): string {
+function renderMarkdownInline(line: string, from: number, tokens: readonly Token[]): string {
   const parts: string[] = [];
   let pos = from;
   let pendingDeferred = false;
@@ -88,7 +88,7 @@ function formatMarkdownEmphasized(body: string): string {
   return `**${body}**`;
 }
 
-function renderHtmlInline(line: string, from: number, tokens: Token[]): string {
+function renderHtmlInline(line: string, from: number, tokens: readonly Token[]): string {
   const parts: string[] = [];
   let pos = from;
   let chunk = "";

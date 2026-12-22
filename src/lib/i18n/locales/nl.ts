@@ -878,7 +878,7 @@ export const nl = {
     `Terwijl ik ${folderName} synchroniseer, kun je dit kladblok gebruiken.\n\n` +
     `Als je het met rust laat, sluit het zodra de synchronisatie klaar is en opent de notitie van vandaag. ` +
     `Als je hier iets typt, blijft het open naast de notitie van vandaag.\n`,
-  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} is op schijf verwijderd — sla op om het opnieuw aan te maken`,
+  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} is op schijf verwijderd — typ erin om het opnieuw aan te maken`,
   "toast.drift.reloadedChanged": ({ filename }) => `${filename} herladen — het is gewijzigd op schijf`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `${filename} herladen vanaf schijf`,
   "toast.drift.keptYourVersion": ({ filename }) => `Jouw versie van ${filename} behouden`,
@@ -910,6 +910,7 @@ export const nl = {
   "toast.tabs.scratchpadRenamed": ({ name }) => `Kladblok hernoemd naar ${name}`,
   "toast.tabs.duplicatedAsScratchpad": () => "Gedupliceerd naar nieuw kladblok",
   "toast.tabs.copiedToClipboard": ({ text }) => `"${text}" gekopieerd naar klembord`,
+  "toast.syncConflicts.changedAgain": ({ name }) => `${name} is intussen opnieuw gewijzigd. Kijk het na en kies nog een keer.`,
   "toast.syncConflicts.couldntResolvePrefix": ({ name, message }) => `Kon ${name} niet oplossen: ${message}`,
   "toast.syncConflicts.keptOneDriveVersion": ({ name }) => `OneDrive-versie van ${name} bewaard`,
   "toast.syncConflicts.keptBothVersions": ({ name }) => `Beide versies van ${name} bewaard`,
@@ -1218,7 +1219,7 @@ export const nl = {
   "health.storage.kept": () => "De browser bewaart de notities op dit apparaat",
   "health.storage.notKept": () => "De browser kan de notities op dit apparaat wissen als de ruimte op is",
   "conflictCopies.title": () => "Conflictkopieën",
-  "conflictCopies.lead": () => "Deze notities zijn op twee plekken gewijzigd. ChronoNote heeft de andere versie hier bewaard.",
+  "conflictCopies.lead": () => "Deze notities zijn op twee plekken gewijzigd. De andere versie is hier bewaard.",
   "conflictCopies.empty": () => "Geen conflictkopieën.",
   "conflictCopies.cantRead": () => "Deze kopie is niet te lezen.",
   "conflictCopies.copy": () => "Kopie",

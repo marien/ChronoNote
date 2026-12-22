@@ -1,0 +1,29 @@
+name: Failure simulator
+
+# §553: every night new random days (lost answers, a locked disk, killed apps, wrong clocks) on several devices and
+# OneDrive, run against the real app code. A red run names the day: `npm run simulate -- --day <number>` on that commit
+# shows everything that happened. The Test workflow runs 500 fixed days for every change.
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    name: New random days
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # §453: no GitHub token left in .git/config for later steps
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Other days than the night before: the date is the start of the numbers.
+      - run: npm run simulate -- --minutes 30 --from "$(date -u +%y%m%d)00000"

@@ -2,11 +2,12 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
-import { flushAllPendingSaves, forgetUnsavedNotes, persistClosingTab, putBackUnsavedNotes, saveEverything, updateActiveTabContent } from "./persistence";
-import { forgetRecoveryFile } from "./recoveryFile";
+import { deleteNoteAndInvalidateCache, flushAllPendingSaves, forgetUnsavedNotes, hasUnsavedNotes, keepPendingForRecovery, updateNoteOnDisk, persistClosingTab, putBackUnsavedNotes, saveEverything, updateActiveTabContent } from "./persistence";
+import { forgetRecoveryFile, keepForRecovery } from "./recoveryFile";
 import { confirmNothingUnsaved, leaveUnsaved, retryUnsaved, stayWithUnsaved, unsavedGate } from "./unsavedGate";
+import { resolveConflictKeepDisk } from "./drift";
 import { sha256Hex } from "./hash";
-import { activeTabId, conflictInfo, markTabClean, modal, saveState, tabs, toastMessage } from "./stores";
+import { activeTabId, conflictInfo, getTabCleanHash, markTabClean, modal, saveState, tabs, toastMessage } from "./stores";
 import { MockBackend } from "./testing/mockBackend";
 import type { FileMetadata } from "./types";
 
@@ -15,12 +16,14 @@ const { apiMock } = vi.hoisted(() => ({
   apiMock: {
     writeNote: vi.fn((filename: string, content: string, expectedHash?: string | null) =>
       backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null }) as Promise<FileMetadata>),
-    readNoteWithMetadata: vi.fn(),
+    getFileMetadata: vi.fn((filename: string) => backend.invoke("get_file_metadata", { filename })),
+    readNoteWithMetadata: vi.fn((filename: string) => backend.invoke("read_note_with_metadata", { filename })),
     readNote: vi.fn((filename: string) => backend.invoke("read_note", { filename }) as Promise<string | null>),
     readUnsavedNotes: vi.fn(() => backend.invoke("read_unsaved_notes", {}) as Promise<string | null>),
     writeUnsavedNotes: vi.fn((content: string) => backend.invoke("write_unsaved_notes", { content }) as Promise<void>),
     appendLog: vi.fn().mockResolvedValue(undefined),
     readAllNotes: vi.fn(),
+    deleteNote: vi.fn(),
     saveScratchpadDrafts: vi.fn().mockResolvedValue(undefined),
   },
 }));
@@ -177,6 +180,140 @@ describe("saves that fail or keep being postponed (§548)", () => {
     await vi.advanceTimersByTimeAsync(8000);
     expect(await onDisk()).toBe("start\nclosed\n");
     expect(await kept()).toEqual([]);
+  });
+
+  it("choosing the file's version settles a save that failed before (§554)", async () => {
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    updateActiveTabContent("start\nmine\n");
+    await vi.waitFor(() => expect(get(saveState)).toBe("error"), { timeout: 3000 });
+    expect(hasUnsavedNotes()).toBe(true);
+    conflictInfo.set({ tabId: "t", filename: FILE, diskContent: "start\n", diskHash: await sha256Hex("start\n") });
+    await resolveConflictKeepDisk();
+    expect(hasUnsavedNotes()).toBe(false);
+  });
+
+  it("a save that landed but was reported as failed is not taken for somebody else's change (§554)", async () => {
+    apiMock.writeNote.mockImplementationOnce(async (filename, content, expectedHash) => {
+      await backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null });
+      throw new Error("used by another process");
+    });
+    updateActiveTabContent("start\nmine\n");
+    await vi.waitFor(() => expect(get(saveState)).toBe("error"), { timeout: 3000 });
+    updateActiveTabContent("start\nmine\nmore\n");
+    await flushAllPendingSaves();
+    expect(await onDisk()).toBe("start\nmine\nmore\n");
+    expect(get(modal)).toBe("none");
+  });
+
+  it("a line is not put in a note whose own text still waits for the disk (§554)", async () => {
+    for (let i = 0; i < 2; i++) apiMock.writeNote.mockRejectedValueOnce(new Error("used by another process"));
+    tabs.set([]);
+    persistClosingTab(FILE, "older text\n", await sha256Hex("start\n"), async () => true);
+    await vi.waitFor(() => expect(apiMock.writeNote).toHaveBeenCalled());
+    // Refused before anything is written, as older text of the note still waits for the disk.
+    await expect(updateNoteOnDisk(FILE, (now) => `${now}moved here\n`)).rejects.toThrow("earlier text is not saved yet");
+  });
+
+  it("closing the page right after typing keeps the text for the next start (§554)", async () => {
+    updateActiveTabContent("start\njust typed\n");
+    keepPendingForRecovery();
+    await vi.waitFor(() => expect(apiMock.writeUnsavedNotes).toHaveBeenCalled());
+    const kept = JSON.parse((await backend.invoke("read_unsaved_notes", {})) as string);
+    expect(kept).toEqual([{ filename: FILE, content: "start\njust typed\n", baseline: await sha256Hex("start\n") }]);
+  });
+
+  it("an emptied note whose file could not be deleted does not come back (§554)", async () => {
+    apiMock.deleteNote.mockRejectedValueOnce(new Error("locked by another program"));
+    tabs.set([]);
+    await deleteNoteAndInvalidateCache(FILE, await sha256Hex("start\n"));
+    await flushAllPendingSaves();
+    expect(await onDisk()).toBe("");
+  });
+
+  it("closing the app waits for the deletion of an emptied note, and names it when that fails (§554)", async () => {
+    let refuse!: (e: Error) => void;
+    apiMock.deleteNote.mockReturnValueOnce(new Promise((_, reject) => (refuse = reject)));
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    const hash = await sha256Hex("start\n");
+    tabs.set([]);
+    void deleteNoteAndInvalidateCache(FILE, hash);
+    const all = saveEverything();
+    setTimeout(() => refuse(new Error("locked by another program")), 20);
+    expect((await all).left).toEqual([{ filename: FILE, content: "", baseline: hash }]);
+  });
+
+  it("a deletion that fails after another folder was opened writes nothing there (§554)", async () => {
+    let refuse!: (e: Error) => void;
+    apiMock.deleteNote.mockReturnValueOnce(new Promise((_, reject) => (refuse = reject)));
+    tabs.set([]);
+    const deleting = deleteNoteAndInvalidateCache(FILE, await sha256Hex("start\n"));
+    forgetUnsavedNotes();
+    refuse(new Error("locked by another program"));
+    await deleting;
+    await flushAllPendingSaves();
+    expect(await onDisk()).toBe("start\n");
+  });
+
+  it("closing a tab behind a running retry stores the newest text, without a conflict copy (§554)", async () => {
+    const onConflict = vi.fn(async () => true);
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    updateActiveTabContent("start\ntwo\n");
+    await flushAllPendingSaves();
+    let landed!: () => void;
+    apiMock.writeNote.mockImplementationOnce(async (filename, content, expectedHash) => {
+      await new Promise<void>((r) => (landed = r));
+      return (await backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null })) as FileMetadata;
+    });
+    const retry = flushAllPendingSaves();
+    await vi.waitFor(() => expect(apiMock.writeNote).toHaveBeenCalledTimes(2));
+    apiMock.getFileMetadata.mockImplementationOnce(async (filename) => {
+      await new Promise((r) => setTimeout(r, 60));
+      return backend.invoke("get_file_metadata", { filename });
+    });
+    tabs.set([]);
+    persistClosingTab(FILE, "start\ntwo\nthree\n", await sha256Hex("start\n"), onConflict);
+    setTimeout(landed, 10); // during the look at the file, if there is one
+    await retry;
+    await flushAllPendingSaves();
+    expect(await onDisk()).toBe("start\ntwo\nthree\n");
+    expect(onConflict).not.toHaveBeenCalled();
+  });
+
+  it("a recovery text that had to wait does not replace a newer one (§554)", async () => {
+    const answers: (() => void)[] = [];
+    const stored: string[] = [];
+    apiMock.writeUnsavedNotes.mockImplementation((content) => new Promise((r) => answers.push(() => (stored.push(content), r()))));
+    const note = (content: string) => [{ filename: FILE, content, baseline: null }];
+    void keepForRecovery(note("1"));
+    void keepForRecovery(note("2"));
+    void keepForRecovery(note("3"), { now: true });
+    for (let i = 0; i < 6; i++) {
+      await new Promise((r) => setTimeout(r));
+      for (const answer of answers.splice(0)) answer();
+    }
+    apiMock.writeUnsavedNotes.mockImplementation((content) => backend.invoke("write_unsaved_notes", { content }) as Promise<void>);
+    expect(stored.at(-1)).toContain('"3"');
+  });
+
+  it("a cleared note whose file is gone already leaves no empty conflict copy at the next start (§554)", async () => {
+    backend.deleteNote(FILE);
+    await backend.invoke("write_unsaved_notes", { content: JSON.stringify([{ filename: FILE, content: "", baseline: await sha256Hex("start\n") }]) });
+    const onConflict = vi.fn(async () => true);
+    await putBackUnsavedNotes(onConflict);
+    expect(onConflict).not.toHaveBeenCalled();
+    expect(hasUnsavedNotes()).toBe(false);
+  });
+
+  it("a tab opened while a line is put in its note keeps its own baseline (§554)", async () => {
+    tabs.set([]);
+    apiMock.writeNote.mockImplementationOnce(async (filename, content, expectedHash) => {
+      tabs.set([{ id: "new", filename: FILE, content: "start\n", isScratchpad: false }]);
+      markTabClean("new", await sha256Hex("start\n"));
+      return (await backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null })) as FileMetadata;
+    });
+    await updateNoteOnDisk(FILE, (now) => `${now}moved here\n`);
+    expect(await onDisk()).toBe("start\nmoved here\n");
+    expect(getTabCleanHash("new")).toBe(await sha256Hex("start\n"));
   });
 
   describe("the question before leaving", () => {

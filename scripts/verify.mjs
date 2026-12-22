@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The checks CI runs first, in one command (§410): the secret scan (§453), svelte-check, the e2e type check, Vitest, and cargo test + clippy when Rust
+// The checks CI runs first, in one command (§410): the secret scan (§453), svelte-check, the e2e type check, Vitest, the failure simulator (§553), and cargo test + clippy when Rust
 // changed. About one or two minutes; run it before every push (the pre-push hook in .githooks/ does). Three of the
 // fourteen red CI runs of mid-October 2026 were pushes that skipped one of these, mostly `check:e2e`.
 //
@@ -59,6 +59,8 @@ const steps = [
   ["svelte-check", node, [path.join("node_modules", "svelte-check", "bin", "svelte-check"), "--tsconfig", "./tsconfig.json", "--output", "machine"], ROOT],
   ["check:e2e", node, [path.join("node_modules", "typescript", "bin", "tsc"), "-p", "tests/tsconfig.json"], ROOT],
   ["vitest", node, [path.join("node_modules", "vitest", "vitest.mjs"), "run"], ROOT],
+  // §553: the same 500 days every time, so a red one is caused by the change, not by chance.
+  ["simulator", node, [path.join("scripts", "simulate.mjs"), "--days", "500"], ROOT],
   ...(rust
     ? [
         ["cargo test", "cargo", ["test", "--quiet"], path.join(ROOT, "src-tauri")],

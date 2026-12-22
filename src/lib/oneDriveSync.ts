@@ -58,6 +58,11 @@ export async function refreshSyncConflicts(): Promise<void> {
 let inFlight: Promise<void> | null = null;
 let announce = false;
 
+/** Resolves once no sync is running. */
+export async function whenSyncDone(): Promise<void> {
+  while (inFlight) await inFlight;
+}
+
 /** Runs a sync (or joins the one already running). `notify` says the user
  * asked for it, so the outcome is reported in the status bar; background
  * syncs stay quiet unless something goes wrong. */

@@ -461,8 +461,12 @@ export function oneDriveGetConflicts(): Promise<SyncConflict[]> {
   return invoke("onedrive_get_conflicts", {});
 }
 
-export function oneDriveResolveConflict(name: string, resolution: SyncConflictResolution): Promise<void> {
-  return invoke("onedrive_resolve_conflict", { name, resolution });
+export function oneDriveResolveConflict(
+  name: string,
+  resolution: SyncConflictResolution,
+  shown?: { local: string; remote: string },
+): Promise<boolean> {
+  return invoke("onedrive_resolve_conflict", { name, resolution, shown });
 }
 
 export function oneDriveGetSyncStatus(): Promise<"idle" | "syncing" | "offline" | "error"> {

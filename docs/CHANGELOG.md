@@ -575,3 +575,5 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §550 A OneDrive sync can be interrupted at any moment
 - §551 A daily backup, checked, with a restore
 - §552 Health: a quiet check, and the conflict copies get a window
+- §553 A failure simulator, and limits that block a release
+- §554 What the simulator found

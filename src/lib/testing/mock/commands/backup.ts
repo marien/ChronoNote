@@ -2,7 +2,7 @@
 import type { MockBackend } from "../../mockBackend";
 import type { CommandArgs, CommandReturn } from "../../../tauriCommands";
 import type { BackupDifference, BackupStatus } from "../../../generated/tauri-types";
-import { firstLineOf, freeTrashTime, noteOfConflictCopy } from "../../../conflictCopyName";
+import { firstLineOf, freeTrashTime, isListedSyncedCopy, noteOfConflictCopy, noteOfSyncedCopy } from "../../../conflictCopyName";
 import { formatISO } from "../../../date";
 import { normalizeNoteText } from "../../../noteText";
 
@@ -131,7 +131,7 @@ export function checkNotes(backend: MockBackend): CommandReturn<"check_notes"> {
 }
 
 export function listConflictCopies(backend: MockBackend): CommandReturn<"list_conflict_copies"> {
-  return [...backend.dir().conflictCopies]
+  return [...backend.dir().conflictCopies, ...[...backend.dir().notes].filter(([name]) => isListedSyncedCopy(name, (note) => backend.dir().notes.has(note)))]
     .flatMap(([name, text]) => {
       const filename = noteOfConflictCopy(name);
       return filename ? [{ name, filename, savedMs: Date.now(), firstLine: firstLineOf(text) }] : [];
@@ -139,11 +139,17 @@ export function listConflictCopies(backend: MockBackend): CommandReturn<"list_co
     .sort((a, b) => b.name.localeCompare(a.name));
 }
 
+/** Where a copy is: the app's own folder, or the notes folder itself. */
+function placeOf(backend: MockBackend, name: string): Map<string, string> {
+  const { conflictCopies, notes } = backend.dir();
+  return !conflictCopies.has(name) && noteOfSyncedCopy(name) ? notes : conflictCopies;
+}
+
 export function readConflictCopy(
   backend: MockBackend,
   { name }: CommandArgs<"read_conflict_copy">,
 ): CommandReturn<"read_conflict_copy"> {
-  const text = noteOfConflictCopy(name) ? backend.dir().conflictCopies.get(name) : undefined;
+  const text = noteOfConflictCopy(name) ? placeOf(backend, name).get(name) : undefined;
   if (text === undefined) throw new Error(`Conflict copy not found: ${name}`);
   return normalizeNoteText(text);
 }
@@ -153,9 +159,10 @@ export function trashConflictCopy(
   { name }: CommandArgs<"trash_conflict_copy">,
 ): CommandReturn<"trash_conflict_copy"> {
   const filename = noteOfConflictCopy(name);
-  const content = backend.dir().conflictCopies.get(name);
+  const place = placeOf(backend, name);
+  const content = place.get(name);
   if (!filename || content === undefined) throw new Error(`Conflict copy not found: ${name}`);
-  backend.dir().conflictCopies.delete(name);
+  place.delete(name);
   const deletedMs = freeTrashTime(filename, backend.trash.map((x) => ({ ...x, filename: x.originalFilename })), Date.now());
   const stamp = new Date(deletedMs).toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
   backend.trash.push({ name: `${stamp}_${filename}`, originalFilename: filename, deletedMs, preview: firstLineOf(content), content });

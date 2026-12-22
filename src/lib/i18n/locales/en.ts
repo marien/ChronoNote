@@ -870,7 +870,7 @@ export const en = {
     `While I sync ${folderName}, feel free to use this scratchpad.\n\n` +
     `If you leave it alone, it closes when the sync is done and today's note opens. ` +
     `If you type something here, it stays open next to today's note.\n`,
-  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} was deleted on disk — save to re-create it`,
+  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} was deleted on disk — type in it to re-create it`,
   "toast.drift.reloadedChanged": ({ filename }) => `Reloaded ${filename} — it changed on disk`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `Reloaded ${filename} from disk`,
   "toast.drift.keptYourVersion": ({ filename }) => `Kept your version of ${filename}`,
@@ -901,6 +901,7 @@ export const en = {
   "toast.tabs.scratchpadRenamed": ({ name }) => `Renamed scratchpad to ${name}`,
   "toast.tabs.duplicatedAsScratchpad": () => "Duplicated into a new scratchpad",
   "toast.tabs.copiedToClipboard": ({ text }) => `Copied "${text}" to clipboard`,
+  "toast.syncConflicts.changedAgain": ({ name }) => `${name} changed again meanwhile. Check it and choose once more.`,
   "toast.syncConflicts.couldntResolvePrefix": ({ name, message }) => `Couldn't resolve ${name}: ${message}`,
   "toast.syncConflicts.keptOneDriveVersion": ({ name }) => `Kept the OneDrive version of ${name}`,
   "toast.syncConflicts.keptBothVersions": ({ name }) => `Kept both versions of ${name}`,
@@ -1204,7 +1205,7 @@ export const en = {
   "health.storage.kept": () => "The browser keeps the notes on this device",
   "health.storage.notKept": () => "The browser may clear the notes on this device when it runs out of space",
   "conflictCopies.title": () => "Conflict copies",
-  "conflictCopies.lead": () => "These notes were changed in two places. ChronoNote kept the other version here.",
+  "conflictCopies.lead": () => "These notes were changed in two places. The other version is kept here.",
   "conflictCopies.empty": () => "No conflict copies.",
   "conflictCopies.cantRead": () => "This copy can't be read.",
   "conflictCopies.copy": () => "Copy",

@@ -895,7 +895,7 @@ export const fr = {
     `Si vous le laissez vide, il se fermera dès la fin de la synchronisation et la note du jour s'ouvrira. ` +
     `Si vous écrivez ici, il restera ouvert à côté de la note du jour.\n`,
   "toast.drift.deletedOnDisk": ({ filename }) =>
-    `${filename} a été supprimé sur le disque — enregistrez pour le recréer`,
+    `${filename} a été supprimé sur le disque — écrivez dedans pour le recréer`,
   "toast.drift.reloadedChanged": ({ filename }) => `${filename} a été rechargé — modifié sur le disque`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `${filename} a été rechargé depuis le disque`,
   "toast.drift.keptYourVersion": ({ filename }) => `Votre version de ${filename} a été conservée`,
@@ -927,6 +927,7 @@ export const fr = {
   "toast.tabs.scratchpadRenamed": ({ name }) => `Bloc-notes renommé en ${name}`,
   "toast.tabs.duplicatedAsScratchpad": () => "Dupliqué dans un nouveau bloc-notes",
   "toast.tabs.copiedToClipboard": ({ text }) => `« ${text} » copié dans le presse-papiers`,
+  "toast.syncConflicts.changedAgain": ({ name }) => `${name} a encore changé entre-temps. Vérifiez et choisissez à nouveau.`,
   "toast.syncConflicts.couldntResolvePrefix": ({ name, message }) => `Impossible de résoudre ${name} : ${message}`,
   "toast.syncConflicts.keptOneDriveVersion": ({ name }) => `Version OneDrive de ${name} conservée`,
   "toast.syncConflicts.keptBothVersions": ({ name }) => `Les deux versions de ${name} ont été conservées`,
@@ -1237,7 +1238,7 @@ export const fr = {
   "health.storage.kept": () => "Le navigateur conserve les notes sur cet appareil",
   "health.storage.notKept": () => "Le navigateur peut effacer les notes de cet appareil s'il manque d'espace",
   "conflictCopies.title": () => "Copies de conflit",
-  "conflictCopies.lead": () => "Ces notes ont été modifiées à deux endroits. ChronoNote a gardé l'autre version ici.",
+  "conflictCopies.lead": () => "Ces notes ont été modifiées à deux endroits. L'autre version est gardée ici.",
   "conflictCopies.empty": () => "Aucune copie de conflit.",
   "conflictCopies.cantRead": () => "Cette copie est illisible.",
   "conflictCopies.copy": () => "Copie",

@@ -5,6 +5,7 @@
   "actionsDrawerAllFilesMs": 300,
   "sectionHistoryMs": 400,
   "typingPerCharMs": 15,
+  "slowKeyPressMs": 50,
   "measured": {
     "startupMs": 1422,
     "tabSwitchMs": 131,

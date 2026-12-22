@@ -174,9 +174,12 @@ if [[ $SKIP_GATES == 0 ]]; then
   run checke2e  npm run check:e2e
   run vitest    npm test -- --maxWorkers=2 --testTimeout=30000 --hookTimeout=30000
   run cargotest bash -c 'cd src-tauri && cargo test'
+  # §553: new days for every release. No line may be lost or doubled, or there is no release.
+  run simulator npm run simulate -- --days 3000 --from "$(date +%y%m%d)00000"
   run playwright npx playwright test --workers=2
-  for f in check checke2e vitest cargotest playwright; do
-    printf '%s    %-10s %s\n' "$(ts)" "$f" "$(grep -Eio '[0-9]+ passed|test result: ok\.[^;]*|COMPLETED.*' "$LOGS/$f.log" | tail -1)"
+  run speed     env PERF=1 npx playwright test --project=perf --workers=1
+  for f in check checke2e vitest cargotest simulator playwright speed; do
+    printf '%s    %-10s %s\n' "$(ts)" "$f" "$(grep -Eio '[0-9]+ passed|[0-9]+ days in.*|test result: ok\.[^;]*|COMPLETED.*' "$LOGS/$f.log" | tail -1)"
   done
 elif [[ $CI_GATES == 1 ]]; then
   step "gates: GitHub's Test run passed on this commit (beta; --local-gates runs them here too)"

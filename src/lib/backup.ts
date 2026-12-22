@@ -9,7 +9,7 @@ import { applyContent, saveConflictCopy } from "./drift";
 import type { BackupStatus } from "./generated/tauri-types";
 import { t } from "./i18n";
 import { ensureLoaded } from "./notesIndex";
-import { cancelScheduledSave, flushAllPendingSaves, invalidateDiskNotesCache, settleTab } from "./persistence";
+import { cancelScheduledSave, flushAllPendingSaves, invalidateDiskNotesCache } from "./persistence";
 import {
   backendKind,
   backupRunning,
@@ -94,7 +94,6 @@ async function showRestored(tabId: string, filename: string, before: string | un
   if (!tab) return;
   cancelScheduledSave(tabId);
   applyContent(tabId, content ?? "", metadata.contentHash);
-  settleTab(tab);
   if (get(conflictInfo)?.tabId === tabId) {
     conflictInfo.set(null);
     if (get(modal) === "conflict") modal.set("none");

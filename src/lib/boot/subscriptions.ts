@@ -19,7 +19,7 @@ import {
   tabs,
   unsavedScratchpadNames,
 } from "../stores";
-import { flushAllPendingSaves, hasUnsavedNotes, recomputeSaveState } from "../persistence";
+import { flushAllPendingSaves, hasUnsavedNotes, keepPendingForRecovery, recomputeSaveState } from "../persistence";
 import { confirmNothingUnsaved } from "../unsavedGate";
 import { checkActiveTabForDrift } from "../drift";
 import { refreshAgendaFileExists } from "../calendarSyncActions";
@@ -47,12 +47,24 @@ export function wireStatusBarSync() {
     statusSelection.set(null); // #37: a fresh tab starts with no selection
   });
 }
+/** §553: from this size on (about a thousand lines), counting waits for a pause in the typing. */
+const LONG_NOTE_CHARS = 50_000;
+let countTimer: ReturnType<typeof setTimeout> | undefined;
+let countedTab = "";
+
+function countActiveNote() {
+  const t = latestTabs.find((x) => x.id === get(activeTabId));
+  if (!t) return;
+  countedTab = t.id;
+  statusCounts.set(countActions(t.content));
+  statusWordCount.set(countWords(t.content));
+}
+
 function syncActiveStatus() {
   const t = latestTabs.find((x) => x.id === get(activeTabId));
-  if (t) {
-    statusCounts.set(countActions(t.content));
-    statusWordCount.set(countWords(t.content));
-  }
+  clearTimeout(countTimer);
+  if (t && t.id === countedTab && t.content.length > LONG_NOTE_CHARS) countTimer = setTimeout(countActiveNote, 150);
+  else countActiveNote();
   // §102: the ambient save indicator describes the active tab, so it
   // re-derives whenever the active tab or the tab list changes.
   recomputeSaveState();
@@ -162,7 +174,9 @@ export function wireDriftDetection() {
   if (typeof document !== "undefined") {
     // §548: a phone may close the web app without warning once it is in the background, so save on the way out.
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") void flushAllPendingSaves();
+      if (document.visibilityState !== "hidden") return;
+      if (get(backendKind) === "web") keepPendingForRecovery();
+      void flushAllPendingSaves();
     });
   }
   if (typeof window !== "undefined") {

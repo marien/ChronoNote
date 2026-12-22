@@ -902,7 +902,7 @@ export const pl = {
     `Jeśli pozostawisz go pustym, zamknie się po zakończeniu synchronizacji i otworzy dzisiejszą notatkę. ` +
     `Jeśli coś tu wpiszesz, pozostanie otwarty obok dzisiejszej notatki.\n`,
   "toast.drift.deletedOnDisk": ({ filename }) =>
-    `Plik ${filename} został usunięty na dysku — zapisz, aby utworzyć go ponownie`,
+    `Plik ${filename} został usunięty na dysku — wpisz coś w nim, aby utworzyć go ponownie`,
   "toast.drift.reloadedChanged": ({ filename }) => `Przeładowano ${filename} — zmieniono na dysku`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `Przeładowano ${filename} z dysku`,
   "toast.drift.keptYourVersion": ({ filename }) => `Zachowano Twoją wersję ${filename}`,
@@ -942,6 +942,7 @@ export const pl = {
   "toast.tabs.scratchpadRenamed": ({ name }) => `Zmieniono nazwę brudnopisu na ${name}`,
   "toast.tabs.duplicatedAsScratchpad": () => "Zduplikowano do nowego brudnopisu",
   "toast.tabs.copiedToClipboard": ({ text }) => `Skopiowano "${text}" do schowka`,
+  "toast.syncConflicts.changedAgain": ({ name }) => `${name} zmieniono w międzyczasie ponownie. Sprawdź i wybierz jeszcze raz.`,
   "toast.syncConflicts.couldntResolvePrefix": ({ name, message }) =>
     `Nie udało się rozwiązać konfliktu w ${name}: ${message}`,
   "toast.syncConflicts.keptOneDriveVersion": ({ name }) => `Zachowano wersję OneDrive pliku ${name}`,
@@ -1269,7 +1270,7 @@ export const pl = {
   "health.storage.kept": () => "Przeglądarka zachowuje notatki na tym urządzeniu",
   "health.storage.notKept": () => "Przeglądarka może usunąć notatki z tego urządzenia, gdy zabraknie miejsca",
   "conflictCopies.title": () => "Kopie konfliktów",
-  "conflictCopies.lead": () => "Te notatki zmieniono w dwóch miejscach. ChronoNote zachował tutaj drugą wersję.",
+  "conflictCopies.lead": () => "Te notatki zmieniono w dwóch miejscach. Druga wersja jest zachowana tutaj.",
   "conflictCopies.empty": () => "Brak kopii konfliktów.",
   "conflictCopies.cantRead": () => "Nie można odczytać tej kopii.",
   "conflictCopies.copy": () => "Kopia",

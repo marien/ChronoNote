@@ -100,7 +100,8 @@ export async function initOneDriveSync() {
   const triggerResumeSync = () => {
     if (!get(oneDriveAccount)) return;
     const now = Date.now();
-    if (now - lastAutoSyncTime < 15000) return;
+    // Not `now - last < 15000` alone: after the clock is set back that stays true for hours (§554).
+    if (now >= lastAutoSyncTime && now - lastAutoSyncTime < 15000) return;
     lastAutoSyncTime = now;
     void syncOneDriveNow();
   };

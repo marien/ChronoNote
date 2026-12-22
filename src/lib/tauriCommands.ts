@@ -189,9 +189,10 @@ export interface TauriCommands {
     args: NoArgs;
     returns: SyncConflict[];
   };
+  /** `shown`: the two texts the user chose between. False, and nothing done, when one of them changed since. */
   onedrive_resolve_conflict: {
-    args: { name: string; resolution: SyncConflictResolution };
-    returns: void;
+    args: { name: string; resolution: SyncConflictResolution; shown?: { local: string; remote: string } };
+    returns: boolean;
   };
   onedrive_get_sync_status: {
     args: NoArgs;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { merge3 } from './lineMerge';
+import { merge3, mergeSent } from './lineMerge';
 
 describe('lineMerge (3-way merge)', () => {
   it('both_sides_appending_keeps_both', () => {
@@ -52,5 +52,49 @@ describe('lineMerge (3-way merge)', () => {
   it('an_unchanged_side_takes_the_others_edit', () => {
     const m = merge3("a\nb\n", "a\nb\n", "a\nB\n");
     expect(m).toEqual({ type: 'clean', content: "a\nB\n" });
+  });
+});
+
+describe('the common ancestor after an upload without an answer (§554)', () => {
+  const merged = (base: string, sent: string[], local: string, remote: string) => mergeSent(base, sent, local, remote);
+
+  it('a line that arrived and got a neighbour from another device is not doubled', () => {
+    expect(merged('a\n', ['a\nmine\n'], 'a\nmine\n', 'a\ntheirs\nmine\n')).toEqual({ type: 'clean', content: 'a\ntheirs\nmine\n' });
+    expect(merged('a\n', ['a\nmine\n'], 'a\nmine\nmore\n', 'a\ntheirs\nmine\n')).toEqual({ type: 'clean', content: 'a\ntheirs\nmine\nmore\n' });
+  });
+
+  it('a line that never arrived is still sent', () => {
+    expect(merged('a\nb\n', ['a\nmine\nb\n'], 'a\nmine\nb\n', 'a\nb\ntheirs\n')).toEqual({ type: 'clean', content: 'a\nmine\nb\ntheirs\n' });
+  });
+
+  it('the same short line under another topic does not count as arrived', () => {
+    const base = '# one\na\n# two\nb\n';
+    const mine = '# one\na\n- yes\n# two\nb\n';
+    const theirs = '# one\na\n# two\nb\n- yes\n';
+    expect(merged(base, [mine], mine, theirs)).toEqual({ type: 'clean', content: '# one\na\n- yes\n# two\nb\n- yes\n' });
+  });
+
+  it('a line that arrived is not doubled when the line next to it changed there later', () => {
+    expect(merged('a\nb\n', ['a\nmine\nb\n'], 'a\nmine\nb\n', 'a\nmine\ntheirs\n')).toEqual({ type: 'clean', content: 'a\nmine\ntheirs\n' });
+    expect(merged('a\nb\n', ['a\nmine\nb\n'], 'a\nmine\nb\n', 'theirs\nmine\nb\n')).toEqual({ type: 'clean', content: 'theirs\nmine\nb\n' });
+  });
+
+  it('asks when the line is further inside a rewritten part next to it', () => {
+    expect(merged('b\n', ['mine\nb\n'], 'mine\nb\n', 'theirs\nmine\nmore\n')).toEqual({ type: 'conflict' });
+  });
+
+  it('nor does the same line somewhere in a part that was rewritten as a whole', () => {
+    const base = '# Garden\na\n# Money\nb\n';
+    const mine = '# Garden\na\n- call Jan\n# Money\nb\n';
+    const theirs = '# Tuin\nx\n# Geld\n- call Jan\ny\n';
+    expect(merged(base, [mine], mine, theirs)).toEqual({ type: 'conflict' });
+  });
+
+  it('a second copy of a line that is already in the note is kept', () => {
+    expect(merged('a\nyes\nb\n', ['a\nyes\nb\nyes\n'], 'a\nyes\nb\nyes\n', 'x\na\nyes\nb\n')).toEqual({ type: 'clean', content: 'x\na\nyes\nb\nyes\n' });
+  });
+
+  it('several uploads without an answer, of which only the first arrived', () => {
+    expect(merged('a\n', ['a\n1\n', 'a\n1\n2\n'], 'a\n1\n2\n', 'top\na\n1\n')).toEqual({ type: 'clean', content: 'top\na\n1\n2\n' });
   });
 });

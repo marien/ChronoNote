@@ -138,6 +138,7 @@ const SAMPLE_PARAMS: Partial<Record<TranslationKey, unknown>> = {
   "toast.tabs.promotedScratchpad": { filename: "2026-09-26.txt" },
   "toast.tabs.scratchpadRenamed": { name: "Scratchpad" },
   "toast.tabs.copiedToClipboard": { text: "sample text" },
+  "toast.syncConflicts.changedAgain": { name: "2026-09-26.txt" },
   "toast.syncConflicts.couldntResolvePrefix": { name: "2026-09-26.txt", message: "network error" },
   "toast.syncConflicts.keptOneDriveVersion": { name: "2026-09-26.txt" },
   "toast.syncConflicts.keptBothVersions": { name: "2026-09-26.txt" },

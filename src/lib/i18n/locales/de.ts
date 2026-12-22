@@ -883,7 +883,7 @@ export const de = {
     `Während ich ${folderName} synchronisiere, kannst du diesen Notizblock verwenden.\n\n` +
     `Wenn du ihn in Ruhe lässt, schließt er sich, sobald die Synchronisierung abgeschlossen ist, und die heutige Notiz öffnet sich. ` +
     `Wenn du hier etwas eingibst, bleibt er neben der heutigen Notiz geöffnet.\n`,
-  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} wurde auf der Festplatte gelöscht — zum Neuerstellen speichern`,
+  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} wurde auf der Festplatte gelöscht — zum Neuerstellen darin tippen`,
   "toast.drift.reloadedChanged": ({ filename }) => `${filename} neu geladen — wurde auf der Festplatte geändert`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `${filename} von der Festplatte neu geladen`,
   "toast.drift.keptYourVersion": ({ filename }) => `Deine Version von ${filename} behalten`,
@@ -915,6 +915,7 @@ export const de = {
   "toast.tabs.scratchpadRenamed": ({ name }) => `Notizzettel umbenannt in ${name}`,
   "toast.tabs.duplicatedAsScratchpad": () => "In neuen Notizzettel dupliziert",
   "toast.tabs.copiedToClipboard": ({ text }) => `„${text}“ in die Zwischenablage kopiert`,
+  "toast.syncConflicts.changedAgain": ({ name }) => `${name} wurde inzwischen erneut geändert. Bitte prüfen und noch einmal wählen.`,
   "toast.syncConflicts.couldntResolvePrefix": ({ name, message }) => `${name} konnte nicht gelöst werden: ${message}`,
   "toast.syncConflicts.keptOneDriveVersion": ({ name }) => `OneDrive-Version von ${name} behalten`,
   "toast.syncConflicts.keptBothVersions": ({ name }) => `Beide Versionen von ${name} behalten`,
@@ -1223,7 +1224,7 @@ export const de = {
   "health.storage.kept": () => "Der Browser behält die Notizen auf diesem Gerät",
   "health.storage.notKept": () => "Der Browser kann die Notizen auf diesem Gerät löschen, wenn der Platz knapp wird",
   "conflictCopies.title": () => "Konfliktkopien",
-  "conflictCopies.lead": () => "Diese Notizen wurden an zwei Orten geändert. ChronoNote hat die andere Version hier aufbewahrt.",
+  "conflictCopies.lead": () => "Diese Notizen wurden an zwei Orten geändert. Die andere Version steht hier.",
   "conflictCopies.empty": () => "Keine Konfliktkopien.",
   "conflictCopies.cantRead": () => "Diese Kopie ist nicht lesbar.",
   "conflictCopies.copy": () => "Kopie",

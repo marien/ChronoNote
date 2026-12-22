@@ -71,18 +71,12 @@ export function treeConnectors(roots: ActionNode[], lines?: readonly string[]): 
 /** Recomputed from `actionTree(doc lines)` only when the document changes. */
 export const actionTreeLinesField = StateField.define<TreeConnector[]>({
   create(state) {
-    const lines: string[] = [];
-    for (let i = 1; i <= state.doc.lines; i++) {
-      lines.push(state.doc.line(i).text);
-    }
+    const lines = [...state.doc.iterLines()];
     return treeConnectors(actionTree(lines), lines);
   },
   update(value, tr) {
     if (!tr.docChanged) return value;
-    const lines: string[] = [];
-    for (let i = 1; i <= tr.state.doc.lines; i++) {
-      lines.push(tr.state.doc.line(i).text);
-    }
+    const lines = [...tr.state.doc.iterLines()];
     return treeConnectors(actionTree(lines), lines);
   },
 });

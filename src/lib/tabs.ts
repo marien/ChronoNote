@@ -34,6 +34,7 @@ import {
   hasClosedNote,
   invalidateDiskNotesCache,
   isKeptAsCopy,
+  isTextOfDeletedFile,
   persistClosingTab,
   settleClosedNote,
   updateNoteOnDisk,
@@ -219,7 +220,8 @@ export function closeTab(tabId: string) {
   // debounced autosave first, so it can't resurrect the file moments
   // after this deletes it.
   // §549: the file has a newer version and this text is a conflict copy already.
-  const keptAsCopy = !!closingTab && !closingTab.isScratchpad && isKeptAsCopy(closingTab);
+  // Nothing to save: the text is in a conflict copy, or the note was deleted elsewhere and not typed in since (§554).
+  const nothingToSave = !!closingTab && !closingTab.isScratchpad && (isKeptAsCopy(closingTab) || isTextOfDeletedFile(closingTab));
   const closesEmpty = !!closingTab && !closingTab.isScratchpad && closingTab.content.trim() === "";
   if (closesEmpty) {
     cancelScheduledSave(tabId);
@@ -231,7 +233,7 @@ export function closeTab(tabId: string) {
     // Capture baseline and content before the tab and its clean hash are cleared below;
     // otherwise a guarded write finds no tab and overwrites without an expected hash.
     cancelScheduledSave(tabId);
-    if (!keptAsCopy) persistClosingTab(closingTab.filename, closingTab.content, getTabCleanHash(tabId), saveConflictCopy);
+    if (!nothingToSave) persistClosingTab(closingTab.filename, closingTab.content, getTabCleanHash(tabId), saveConflictCopy);
   } else {
     flushSave(tabId);
   }
@@ -244,7 +246,7 @@ export function closeTab(tabId: string) {
   // was standing in for it disappears the moment it's actually closed —
   // see `noteClosingWithContent`'s own comment for the full story.
   // (the delete callback owns the cache for an empty close)
-  if (keptAsCopy) invalidateDiskNotesCache();
+  if (nothingToSave) invalidateDiskNotesCache();
   else if (!list[idx].isScratchpad && !closesEmpty) noteClosingWithContent(list[idx].filename, list[idx].content);
 
   clearEditorViewState(tabId);

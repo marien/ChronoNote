@@ -107,6 +107,57 @@ export function joinNewNotes(local: string, remote: string): MergeResult {
   return merge3("", local, remote);
 }
 
+/** Which of the lines `h` adds are in the other side's changes at that same place. `null`: can't be known. */
+function arrivedLines(h: Hunk, other: Hunk[]): string[] | null {
+  const same = other.find((o) => o.start === h.start && o.end === h.end);
+  if (same) {
+    const there = [...same.lines];
+    return h.lines.filter((l) => {
+      const i = there.indexOf(l);
+      if (i !== -1) there.splice(i, 1);
+      return i !== -1;
+    });
+  }
+  if (h.start !== h.end) return [];
+  // Added right before or after a line the other side changed later: then it is the first or last of what is there.
+  const next = other.find((o) => o.start === h.start || o.end === h.start);
+  if (!next) return [];
+  const before = next.start === h.start;
+  const n = before ? commonPrefix(h.lines, next.lines) : commonPrefix([...h.lines].reverse(), [...next.lines].reverse());
+  const cut = before ? n : h.lines.length - n;
+  const [arrived, rest] = before ? [h.lines.slice(0, cut), h.lines.slice(cut)] : [h.lines.slice(cut), h.lines.slice(0, cut)];
+  // Further inside a part that was rewritten: ours, or the same words typed there? One guess doubles, the other loses.
+  const inside = new Set(before ? next.lines.slice(n) : next.lines.slice(0, next.lines.length - n));
+  return rest.some((l) => l.trim() !== "" && inside.has(l)) ? null : arrived;
+}
+
+/** The common ancestor for a merge when the answer to an upload was lost (§554): `base` is the text from before that
+ * upload, and `remote` may or may not have been written on top of it. Lines a sent text added count as shared when
+ * `remote` changed exactly the same place too. Without that they look like the same addition made twice, and are doubled.
+ * The place matters: the same short line under another topic, or somewhere in a part that was rewritten as a whole, is
+ * somebody else's, and would take this one with it. `null`: it can't be known, so the user has to look. */
+export function withSentLines(base: string, sent: string[], remote: string): string | null {
+  const lines = splitLines(base);
+  const theirs = splitLines(remote);
+  for (const text of sent) {
+    const ours = hunks(lines, splitLines(text));
+    const other = hunks(lines, theirs);
+    if (!ours || !other) return base;
+    for (const h of ours.reverse()) {
+      const arrived = arrivedLines(h, other);
+      if (!arrived) return null;
+      lines.splice(h.end, 0, ...arrived);
+    }
+  }
+  return lines.join("");
+}
+
+/** `merge3` for a note that may have been sent before, without an answer (§554). */
+export function mergeSent(base: string, sent: string[], local: string, remote: string): MergeResult {
+  const shared = withSentLines(base, sent, remote);
+  return shared === null ? { type: 'conflict' } : merge3(shared, local, remote);
+}
+
 export function merge3(base: string, local: string, remote: string): MergeResult {
   const b = splitLines(base);
   const hl = hunks(b, splitLines(local));

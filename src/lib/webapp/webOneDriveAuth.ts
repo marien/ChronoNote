@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from "./fetchWithTimeout";
 import type { AppError, OneDriveAccount, OneDriveAdvancedConfig } from "../types";
 
 export const DEFAULT_CLIENT_ID = "9b008168-6c13-4f0f-9531-2313e7613ccb";
@@ -257,7 +258,7 @@ export async function exchangeCode(params: {
   // through into `OneDriveLoginResult.error` via `toAppError`.
   let resp: Response;
   try {
-    resp = await fetch(url, {
+    resp = await fetchWithTimeout(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
@@ -305,7 +306,7 @@ export async function refreshAccessToken(params: {
     scope: SCOPES,
   });
 
-  const resp = await fetch(url, {
+  const resp = await fetchWithTimeout(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -336,7 +337,7 @@ export async function refreshAccessToken(params: {
  * Fetches user profile from Microsoft Graph /v1.0/me.
  */
 export async function fetchUserProfile(accessToken: string): Promise<OneDriveAccount> {
-  const resp = await fetch("https://graph.microsoft.com/v1.0/me", {
+  const resp = await fetchWithTimeout("https://graph.microsoft.com/v1.0/me", {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },

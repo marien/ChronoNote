@@ -40,11 +40,11 @@ export function buildMarkers(
 
   const markerMap = new Map<number, MarkerData>();
 
+  const lines = [...doc.iterLines()];
   for (let lineNum = 1; lineNum <= numLines; lineNum++) {
+    const text = lines[lineNum - 1];
+    if (!hasOpenAction(text, lines[lineNum])) continue;
     const line = doc.line(lineNum);
-    const text = line.text;
-    const nextText = lineNum < numLines ? doc.line(lineNum + 1).text : undefined;
-    if (!hasOpenAction(text, nextText)) continue;
 
     // Compute proportional vertical position
     let fraction = 0;
@@ -82,6 +82,7 @@ class OverviewRulerPluginClass {
   dom: HTMLDivElement;
   view: EditorView;
   private rafId: number | null = null;
+  private typingTimer: ReturnType<typeof setTimeout> | undefined;
   private fadeTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly FADE_TIMEOUT_MS = 3000;
 
@@ -97,12 +98,12 @@ class OverviewRulerPluginClass {
   }
 
   update(update: ViewUpdate) {
-    if (update.docChanged || update.geometryChanged || update.viewportChanged) {
-      this.scheduleUpdate();
-    }
+    if (update.docChanged) this.scheduleUpdateAfterTyping();
+    else if (update.geometryChanged || update.viewportChanged) this.scheduleUpdate();
   }
 
   destroy() {
+    clearTimeout(this.typingTimer);
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -151,6 +152,12 @@ class OverviewRulerPluginClass {
       this.dom.classList.remove("cm-ruler-visible");
       this.fadeTimer = null;
     }, this.FADE_TIMEOUT_MS);
+  }
+
+  /** §553: the marks beside the text can wait for a pause; the letter just typed cannot. */
+  private scheduleUpdateAfterTyping() {
+    clearTimeout(this.typingTimer);
+    this.typingTimer = setTimeout(() => this.scheduleUpdate(), 150);
   }
 
   private scheduleUpdate() {

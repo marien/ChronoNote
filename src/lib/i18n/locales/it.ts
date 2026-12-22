@@ -891,7 +891,7 @@ export const it = {
     `Mentre sincronizzo ${folderName}, sentiti libero di usare questa bozza.\n\n` +
     `Se non scrivi nulla, si chiuderà al termine della sincronizzazione e si aprirà la nota di oggi. ` +
     `Se scrivi qualcosa qui, rimarrà aperta accanto alla nota di oggi.\n`,
-  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} è stato eliminato su disco — salva per ricrearlo`,
+  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} è stato eliminato su disco — scrivici per ricrearlo`,
   "toast.drift.reloadedChanged": ({ filename }) => `Ricaricato ${filename} — è stato modificato su disco`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `Ricaricato ${filename} dal disco`,
   "toast.drift.keptYourVersion": ({ filename }) => `Mantenuta la tua versione di ${filename}`,
@@ -923,6 +923,7 @@ export const it = {
   "toast.tabs.scratchpadRenamed": ({ name }) => `Blocco appunti rinominato in ${name}`,
   "toast.tabs.duplicatedAsScratchpad": () => "Duplicato in un nuovo blocco appunti",
   "toast.tabs.copiedToClipboard": ({ text }) => `"${text}" copiato negli appunti`,
+  "toast.syncConflicts.changedAgain": ({ name }) => `${name} è cambiato di nuovo nel frattempo. Controlla e scegli ancora.`,
   "toast.syncConflicts.couldntResolvePrefix": ({ name, message }) => `Impossibile risolvere ${name}: ${message}`,
   "toast.syncConflicts.keptOneDriveVersion": ({ name }) => `Mantenuta la versione OneDrive di ${name}`,
   "toast.syncConflicts.keptBothVersions": ({ name }) => `Mantenute entrambe le versioni di ${name}`,
@@ -1230,7 +1231,7 @@ export const it = {
   "health.storage.kept": () => "Il browser conserva le note su questo dispositivo",
   "health.storage.notKept": () => "Il browser può cancellare le note su questo dispositivo se manca spazio",
   "conflictCopies.title": () => "Copie di conflitto",
-  "conflictCopies.lead": () => "Queste note sono state modificate in due posti. ChronoNote ha conservato qui l'altra versione.",
+  "conflictCopies.lead": () => "Queste note sono state modificate in due posti. L'altra versione è conservata qui.",
   "conflictCopies.empty": () => "Nessuna copia di conflitto.",
   "conflictCopies.cantRead": () => "Questa copia non è leggibile.",
   "conflictCopies.copy": () => "Copia",

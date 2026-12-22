@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from "./fetchWithTimeout";
 import type { OneDriveAccount, OneDriveFolderItem } from "../types";
 
 export const GRAPH_BASE_URL = "https://graph.microsoft.com/v1.0";
@@ -41,7 +42,7 @@ export class OneDriveClient {
    */
   async getUserProfile(accessToken: string): Promise<OneDriveAccount> {
     const url = `${GRAPH_BASE_URL}/me?$select=displayName,mail,userPrincipalName`;
-    const resp = await fetch(url, {
+    const resp = await fetchWithTimeout(url, {
       headers: this.authHeaders(accessToken),
     });
 
@@ -69,7 +70,7 @@ export class OneDriveClient {
         ? `${GRAPH_BASE_URL}/me/drive/items/${encodeURIComponent(parentId)}/children?$filter=folder%20ne%20null&$select=id,name,folder`
         : `${GRAPH_BASE_URL}/me/drive/root/children?$filter=folder%20ne%20null&$select=id,name,folder`;
 
-    const resp = await fetch(url, {
+    const resp = await fetchWithTimeout(url, {
       headers: this.authHeaders(accessToken),
     });
 
@@ -105,7 +106,7 @@ export class OneDriveClient {
       "@microsoft.graph.conflictBehavior": "rename",
     };
 
-    const resp = await fetch(url, {
+    const resp = await fetchWithTimeout(url, {
       method: "POST",
       headers: {
         ...this.authHeaders(accessToken),
@@ -144,7 +145,7 @@ export class OneDriveClient {
     let finalDeltaLink: string | undefined = undefined;
 
     while (nextUrl) {
-      const resp = await fetch(nextUrl, {
+      const resp = await fetchWithTimeout(nextUrl, {
         headers: this.authHeaders(accessToken),
       });
 
@@ -191,7 +192,7 @@ export class OneDriveClient {
     itemId: string,
   ): Promise<string> {
     const url = `${GRAPH_BASE_URL}/me/drive/items/${encodeURIComponent(itemId)}/content`;
-    const resp = await fetch(url, {
+    const resp = await fetchWithTimeout(url, {
       headers: this.authHeaders(accessToken),
     });
 
@@ -219,7 +220,7 @@ export class OneDriveClient {
       headers["If-Match"] = etag;
     }
 
-    const resp = await fetch(url, {
+    const resp = await fetchWithTimeout(url, {
       method: "DELETE",
       headers,
     });
@@ -262,7 +263,7 @@ export class OneDriveClient {
       headers["If-Match"] = etag;
     }
 
-    const resp = await fetch(url, {
+    const resp = await fetchWithTimeout(url, {
       method: "PUT",
       headers,
       body: content,
