@@ -25,6 +25,7 @@
   import Icon from "../../../icons/Icon.svelte";
   import Segmented from "../../Segmented.svelte";
   import SettingRow from "../../SettingRow.svelte";
+  import BackupSection from "./BackupSection.svelte";
   import SettingToggle from "../../SettingToggle.svelte";
   import { phoneCompanionEnabled, setPhoneCompanion } from "../../../phoneCompanion";
   import { locale, t } from "../../../i18n";
@@ -542,6 +543,10 @@
       {/snippet}
     </SettingToggle>
   </section>
+{/if}
+
+{#if $backendKind === "desktop"}
+  <BackupSection />
 {/if}
 
 {#if $backendKind !== "demo"}

@@ -4,6 +4,8 @@ import { get } from "svelte/store";
 
 const apiMock = {
   appendLog: vi.fn().mockResolvedValue(undefined),
+  backupStatus: vi.fn().mockResolvedValue(null),
+  listConflictCopies: vi.fn().mockResolvedValue([]),
   readLogTail: vi.fn().mockResolvedValue("mock log line 1\nmock log line 2"),
 };
 vi.mock("./tauriApi", () => apiMock);

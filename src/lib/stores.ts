@@ -31,7 +31,7 @@ import type {
   ThemeMode,
 } from "./types";
 import type { SyncConflict } from "./tauriCommands";
-import type { TabLabelStyle } from "./generated/tauri-types";
+import type { BackupStatus, ConflictCopy, TabLabelStyle } from "./generated/tauri-types";
 
 export type ModalKind =
   | "none"
@@ -63,6 +63,9 @@ export type ModalKind =
   | "droppedNotes"
   // Earlier versions of a note (Proposal B2).
   | "versions"
+  // §551 / §552.
+  | "restoreBackup"
+  | "conflictCopies"
   | "weekReview"
   | "person"
   | "rename";
@@ -347,6 +350,12 @@ export const calendarSyncEnabled = writable<boolean>(false);
 export const calendarAutoAdd = writable<boolean>(true);
 /** User's name used as the owner of their own actions when copying a meeting as minutes. Mirrors `AppConfig.minutesName`. */
 export const minutesName = writable<string>("");
+/** §551: the folder that gets a second copy of every backup, "" for none. Mirrors `AppConfig.backupSecondDir`. */
+export const backupSecondDir = writable<string>("");
+export const backupStatus = writable<BackupStatus | null>(null);
+export const backupRunning = writable(false);
+/** §552: what is in `.chrononote-conflicts/`. */
+export const conflictCopies = writable<ConflictCopy[]>([]);
 /** Meeting titles automatically added per date (`YYYY-MM-DD`), mirrored from `TabSession.autoAddedMeetings`. */
 export const autoAddedMeetings = writable<Record<string, string[]>>({});
 /** Whether `.agenda.json` currently exists in the notes folder — drives

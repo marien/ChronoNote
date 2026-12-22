@@ -1,4 +1,6 @@
+mod backup;
 mod config;
+mod conflicts;
 mod disk;
 mod import;
 mod notes;
@@ -6,7 +8,9 @@ mod phone;
 mod session;
 mod versions;
 
+pub use backup::{BackupComparison, BackupFile, BackupRestoreResult, BackupStatus, NotesCheck};
 pub use config::*;
+pub use conflicts::ConflictCopy;
 pub use import::*;
 pub use notes::*;
 pub use session::*;
@@ -175,6 +179,57 @@ pub fn restore_version(app: &AppHandle, filename: &str, name: &str) -> Result<Fi
     restore_version_at(&notes_root(app)?, filename, name)
 }
 
+/// The backups live in the *local* data folder: megabytes that must not travel with a roaming Windows profile.
+fn backup_root(app: &AppHandle) -> Result<PathBuf, String> {
+    app.path().app_local_data_dir().map_err(|e| e.to_string())
+}
+
+fn backup_second_dir(app: &AppHandle) -> Result<Option<PathBuf>, String> {
+    let dir = load_config(app)?.backup_second_dir;
+    Ok((!dir.is_empty()).then(|| PathBuf::from(dir)))
+}
+
+pub fn run_backup(app: &AppHandle, force: bool) -> Result<BackupStatus, String> {
+    let second = backup_second_dir(app)?;
+    Ok(backup::run_backup_at(&backup_root(app)?, &notes_root(app)?, second.as_deref(), chrono::Local::now(), force))
+}
+
+pub fn backup_status(app: &AppHandle) -> Result<BackupStatus, String> {
+    Ok(backup::backup_status_at(&backup_root(app)?, &notes_root(app)?))
+}
+
+pub fn list_backups(app: &AppHandle) -> Result<Vec<BackupFile>, String> {
+    Ok(backup::list_backups_at(&backup_root(app)?, &notes_root(app)?, backup_second_dir(app)?.as_deref()))
+}
+
+pub fn compare_backup(app: &AppHandle, path: &str) -> Result<BackupComparison, String> {
+    backup::compare_backup_at(&notes_root(app)?, std::path::Path::new(path))
+}
+
+pub fn read_backup_note(path: &str, filename: &str) -> Result<String, String> {
+    backup::read_backup_note_at(std::path::Path::new(path), filename)
+}
+
+pub fn restore_from_backup(app: &AppHandle, path: &str, filenames: &[String]) -> Result<BackupRestoreResult, String> {
+    backup::restore_from_backup_at(&notes_root(app)?, std::path::Path::new(path), filenames)
+}
+
+pub fn check_notes(app: &AppHandle) -> Result<NotesCheck, String> {
+    backup::check_notes_at(&notes_root(app)?)
+}
+
+pub fn list_conflict_copies(app: &AppHandle) -> Result<Vec<ConflictCopy>, String> {
+    conflicts::list_conflict_copies_at(&notes_root(app)?)
+}
+
+pub fn read_conflict_copy(app: &AppHandle, name: &str) -> Result<String, String> {
+    conflicts::read_conflict_copy_at(&notes_root(app)?, name)
+}
+
+pub fn trash_conflict_copy(app: &AppHandle, name: &str) -> Result<(), String> {
+    conflicts::trash_conflict_copy_at(&notes_root(app)?, name)
+}
+
 pub fn clean_up_versions_and_trash(app: &AppHandle) -> Result<(), String> {
     clean_up_versions_and_trash_at(&notes_root(app)?, chrono::Local::now())
 }
@@ -213,6 +268,14 @@ fn generate_typescript_bindings() {
         ImportResult::decl(&cfg),
         TrashItem::decl(&cfg),
         NoteVersion::decl(&cfg),
+        BackupStatus::decl(&cfg),
+        BackupFile::decl(&cfg),
+        backup::BackupDifferenceKind::decl(&cfg),
+        backup::BackupDifference::decl(&cfg),
+        BackupComparison::decl(&cfg),
+        BackupRestoreResult::decl(&cfg),
+        NotesCheck::decl(&cfg),
+        ConflictCopy::decl(&cfg),
         crate::agenda::AgendaDetails::decl(&cfg),
 
         // i18n Phase 2 (docs/design/i18n-roadmap.md): the small, stable

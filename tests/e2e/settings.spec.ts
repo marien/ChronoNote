@@ -193,7 +193,7 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
     });
     await openSettings(page);
     await openSettingsTab(page, "Notes & Sync");
-    await settings(page).getByRole("button", { name: "Browse…" }).click();
+    await settings(page).getByRole("button", { name: "Browse…", exact: true }).click();
 
     await expect(toast(page)).toContainText("/archive-2025");
     expect(await page.evaluate(() => window.__CHRONO_MOCK__!.notesDir)).toBe("/archive-2025");
@@ -234,10 +234,10 @@ test.describe("settings (Ctrl/Cmd+,)", () => {
     page,
   }) => {
     await seedApp(page, { seed: "busy-week" });
-    await page.setViewportSize({ width: 1024, height: 1100 });
+    await page.setViewportSize({ width: 1024, height: 1300 });
     await openSettings(page);
     // "Notes & Sync" has the most sections of any one tab
-    // (Calendar/Notes Location/Data) — the tallest case to prove against.
+    // (Calendar/Notes Location/Backup/Data) — the tallest case to prove against.
     await openSettingsTab(page, "Notes & Sync");
 
     const section = settings(page).locator(".settings-section");

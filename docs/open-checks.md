@@ -8,6 +8,10 @@ then gets a line in its CHANGELOG section) or found broken (it then becomes a fi
 
 | Since | What to check | Where / how | Section |
 |---|---|---|---|
+| 2026-12-22 | A minute after the start: Settings → Notes & Sync → Backup says today, your number of notes and "checked"; choose a second folder, the `.zip` is in it and opens in Explorer | a build with §551, desktop | §551 |
+| 2026-12-22 | Restore: delete a note's file in Explorer, open Restore…, the note is there as Missing and ticked, Restore brings it back | a build with §551, desktop | §551 |
+| 2026-12-22 | About → Health shows green lines with your own figures; the status bar shows nothing extra, or "N conflict copies" when `.chrononote-conflicts` has files; Show, Put over and Move to trash do what they say | a build with §552, desktop and web app | §552 |
+| 2026-12-22 | New strings of §551-§552 in German, French, Polish, Spanish and Italian need a native speaker's look | `src/lib/i18n/locales/` | none (only the translations wait) |
 | 2026-12-22 | On the phone: update the web app, switch to airplane mode, open it: the notes are there | the web app after the release with §547 | §547 |
 | 2026-12-22 | Ordinary days without a "Failed to save note" that stays; the red mark goes away by itself when OneDrive held a file for a moment | a build with §548, desktop | §548 |
 | 2026-12-22 | Make a note's file read-only in Explorer, type in it, close ChronoNote: it asks "Not Saved Yet"; Close anyway, undo read-only, start: the text is back in the note | a build with §549, desktop | §549 |

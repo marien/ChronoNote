@@ -29,7 +29,7 @@
  *   - the session file lives *inside* the notes dir and is never returned
  */
 import type { AppConfig, ColorMode, LanguageMode, PeekConfig, StartupTabMode, TabSession, ThemeMode } from "../types";
-import type { TabLabelStyle } from "../generated/tauri-types";
+import type { BackupStatus, TabLabelStyle } from "../generated/tauri-types";
 import { PEEK_DEFAULTS } from "../peekDefaults";
 import type { ToastOptions } from "../stores";
 import type { OneDriveAdvancedConfig, TauriCommand } from "../tauriCommands";
@@ -41,12 +41,25 @@ import {
   toTabSession,
   type CommandHandlers,
   type InvokeLogEntry,
+  type MockBackup,
   type MockDir,
   type MockSeed,
   type MockTrashEntry,
   type MockVersionEntry,
   type SeedTabSession,
 } from "./mock/seed";
+import {
+  NO_BACKUP,
+  checkNotes,
+  compareBackup,
+  listBackups,
+  listConflictCopies,
+  readBackupNote,
+  readConflictCopy,
+  restoreFromBackup,
+  runBackup,
+  trashConflictCopy,
+} from "./mock/commands/backup";
 import { getConfig, setNotesDir, updateConfig } from "./mock/commands/config";
 import {
   agendaFileExists,
@@ -174,6 +187,11 @@ export class MockBackend {
   calendarSyncEnabled: boolean;
   calendarAutoAdd: boolean = true;
   minutesName: string = "";
+  backupSecondDir = "";
+  /** §551: not part of the snapshot; a reload starts from the seed again. */
+  backupStatus: BackupStatus;
+  backups: MockBackup[];
+  unreadable: string[];
   fontSize: number;
   lineHeight: number;
   pureBlack: boolean;
@@ -312,6 +330,10 @@ export class MockBackend {
     this.calendarSyncEnabled = seed.calendarSyncEnabled ?? false;
     this.calendarAutoAdd = seed.calendarAutoAdd ?? true;
     this.minutesName = seed.minutesName ?? "";
+    this.backupSecondDir = seed.backupSecondDir ?? "";
+    this.backupStatus = { ...NO_BACKUP, ...seed.backupStatus };
+    this.backups = [...(seed.backups ?? [])];
+    this.unreadable = [...(seed.unreadable ?? [])];
     this.fontSize = seed.fontSize ?? 13;
     this.lineHeight = seed.lineHeight ?? 1.6;
     this.pureBlack = seed.pureBlack ?? false;
@@ -356,7 +378,7 @@ export class MockBackend {
     this.dirs.set(this.notesDir, {
       notes: new Map(Object.entries(seed.notes ?? {})),
       session: toTabSession(seed.session),
-      conflictCopies: new Map(),
+      conflictCopies: new Map(Object.entries(seed.conflictCopies ?? {})),
       versions: new Map(Object.entries(seed.versions ?? {})),
       savedSearches: null,
     });
@@ -402,6 +424,7 @@ export class MockBackend {
       calendarSyncEnabled: this.calendarSyncEnabled,
       calendarAutoAdd: this.calendarAutoAdd,
       minutesName: this.minutesName,
+      backupSecondDir: this.backupSecondDir,
       fontSize: this.fontSize,
       lineHeight: this.lineHeight,
       pureBlack: this.pureBlack,
@@ -475,6 +498,7 @@ export class MockBackend {
         calendarSyncEnabled?: boolean;
         calendarAutoAdd?: boolean;
         minutesName?: string;
+        backupSecondDir?: string;
         fontSize?: number;
         lineHeight?: number;
         pureBlack?: boolean;
@@ -520,6 +544,7 @@ export class MockBackend {
       b.calendarSyncEnabled = s.calendarSyncEnabled ?? false;
       b.calendarAutoAdd = s.calendarAutoAdd ?? true;
       b.minutesName = s.minutesName ?? "";
+      b.backupSecondDir = s.backupSecondDir ?? "";
       b.readableLineLength = s.readableLineLength ?? false;
       b.fontSize = s.fontSize ?? 13;
       b.lineHeight = s.lineHeight ?? 1.6;
@@ -601,6 +626,7 @@ export class MockBackend {
       calendarSyncEnabled: this.calendarSyncEnabled,
       calendarAutoAdd: this.calendarAutoAdd,
       minutesName: this.minutesName,
+      backupSecondDir: this.backupSecondDir,
       fontSize: this.fontSize,
       lineHeight: this.lineHeight,
       pureBlack: this.pureBlack,
@@ -821,6 +847,16 @@ export class MockBackend {
     read_phone_ledger: () => readPhoneLedger(this),
     write_phone_ledger: (args) => writePhoneLedger(this, args),
     read_all_notes: () => readAllNotes(this),
+    run_backup: (args) => runBackup(this, args),
+    backup_status: () => this.backupStatus,
+    list_backups: () => listBackups(this),
+    compare_backup: (args) => compareBackup(this, args),
+    read_backup_note: (args) => readBackupNote(this, args),
+    restore_from_backup: (args) => restoreFromBackup(this, args),
+    check_notes: () => checkNotes(this),
+    list_conflict_copies: () => listConflictCopies(this),
+    read_conflict_copy: (args) => readConflictCopy(this, args),
+    trash_conflict_copy: (args) => trashConflictCopy(this, args),
     read_tab_session: () => readTabSession(this),
     write_tab_session: (args) => writeTabSession(this, args),
     path_exists: (args) => pathExists(this, args),

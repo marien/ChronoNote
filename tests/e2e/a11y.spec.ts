@@ -8,6 +8,7 @@ import {
   datePicker,
   parkMouse,
   todayFilename,
+  REFERENCE_INSTANT,
 } from "./helpers";
 import { KNOWN_VIOLATIONS } from "./a11y-known";
 
@@ -51,6 +52,29 @@ async function openDatePicker(page: Page) {
   await parkMouse(page);
   await page.keyboard.press("ControlOrMeta+o");
   await expect(datePicker(page)).toBeVisible();
+}
+
+async function openRestoreBackup(page: Page) {
+  await seedApp(page, {
+    seed: {
+      notes: { "2026-01-05.txt": "one\n" },
+      backups: [{ savedMs: REFERENCE_INSTANT.getTime(), notes: { "2026-01-05.txt": "two\n", "2026-01-06.txt": "x\n" } }],
+    },
+  });
+  await editor(page).click();
+  await page.keyboard.press("ControlOrMeta+Comma");
+  await page.locator(".settings-modal-card, .settings-page").getByRole("tab", { name: "Notes & Sync", exact: true }).click();
+  await page.getByRole("button", { name: "Restore…" }).click();
+  await expect(page.getByTestId("restore-row")).toHaveCount(2);
+}
+
+async function openConflictCopies(page: Page) {
+  await seedApp(page, {
+    seed: { notes: { "2026-01-05.txt": "one\n" }, conflictCopies: { "2026-01-05-101500.txt": "one\ntwo\n" } },
+  });
+  await page.locator("#stat-health").click();
+  await page.getByTestId("health").getByRole("button", { name: "Show" }).click();
+  await expect(page.getByRole("button", { name: "Put over" })).toBeVisible();
 }
 
 async function openSettingsAppearance(page: Page) {
@@ -201,6 +225,8 @@ const DESKTOP_SCREENS: Array<{
   { name: "Settings - Notes & Sync", open: openSettingsNotesAndSync },
   { name: "Settings - About", open: openSettingsAbout },
   { name: "About", open: openAbout },
+  { name: "Restore from a backup", open: openRestoreBackup },
+  { name: "Conflict copies", open: openConflictCopies },
   { name: "Line context menu", open: openLineContextMenu },
   { name: "Find bar", open: openFindBar },
   { name: "Shortcuts drawer", open: openShortcutsDrawer },

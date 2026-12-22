@@ -445,7 +445,7 @@
     ]
   },
   {
-    "name": "restore_from_trash fails when note already exists",
+    "name": "restore_from_trash leaves a note that has text again as it is, and takes the item out of the trash",
     "steps": [
       {
         "cmd": "write_note",
@@ -466,8 +466,17 @@
       },
       {
         "cmd": "restore_from_trash",
-        "args": { "name": "$trashName" },
-        "expect": { "error": true }
+        "args": { "name": "$trashName" }
+      },
+      {
+        "cmd": "read_note",
+        "args": { "filename": "2026-01-05.txt" },
+        "expect": { "result": "new note" }
+      },
+      {
+        "cmd": "list_trash",
+        "args": {},
+        "expect": { "result": [] }
       }
     ]
   },

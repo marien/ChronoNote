@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use ts_rs::TS;
 use super::disk::{NOTE_LOCK, atomic_write, resolve_workspace_path};
-use super::notes::{FileMetadata, hash_bytes, is_valid_note_filename, normalize_note_text};
+use super::notes::{CONFLICTS_DIRNAME, FileMetadata, hash_bytes, is_valid_note_filename, normalize_note_text};
 
 pub const VERSIONS_DIRNAME: &str = ".chrononote-versions";
 pub const VERSIONS_KEEP_DAYS: i64 = 30;
@@ -292,6 +292,24 @@ pub(super) fn list_trash_at(root: &Path) -> Result<Vec<TrashItem>, String> {
     Ok(items)
 }
 
+/// `<note>-<time>.txt` in `.chrononote-conflicts/`. Returns that name.
+fn trash_to_conflict_copy(root: &Path, name: &str, orig: &str) -> Result<String, String> {
+    let source = resolve_workspace_path(&root.join(TRASH_DIRNAME), Path::new(name)).map_err(String::from)?;
+    let dir = root.join(CONFLICTS_DIRNAME);
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let mut at = chrono::Local::now().naive_local();
+    let copy = loop {
+        let copy = format!("{}-{}.txt", orig.trim_end_matches(".txt"), at.format("%H%M%S"));
+        if !dir.join(&copy).exists() {
+            break copy;
+        }
+        at += chrono::Duration::seconds(1);
+    };
+    fs::rename(&source, dir.join(&copy)).map_err(|e| e.to_string())?;
+    Ok(copy)
+}
+
+/// Returns the note's filename, or that of the conflict copy when the note has text again.
 pub(super) fn restore_from_trash_at(root: &Path, name: &str) -> Result<String, String> {
     let Some((_, orig)) = parse_trash_filename(name) else {
         return Err(format!("Invalid trash filename: {name}"));
@@ -301,7 +319,8 @@ pub(super) fn restore_from_trash_at(root: &Path, name: &str) -> Result<String, S
     if note_path.exists() {
         let content = fs::read_to_string(&note_path).map_err(|e| e.to_string())?;
         if !content.trim().is_empty() {
-            return Err("note-exists".to_string());
+            // §552: the note stays; the old text goes next to it, where the two can be compared.
+            return trash_to_conflict_copy(root, name, &orig);
         }
     }
     let trash_dir = root.join(TRASH_DIRNAME);

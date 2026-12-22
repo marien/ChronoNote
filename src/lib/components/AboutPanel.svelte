@@ -15,6 +15,7 @@
   } from "../controller";
   import Icon from "../icons/Icon.svelte";
   import AppIcon from "./AppIcon.svelte";
+  import HealthSection from "./HealthSection.svelte";
   import SettingRow from "./SettingRow.svelte";
   import SettingToggle from "./SettingToggle.svelte";
   import { formatCombo, shortcutById } from "../shortcuts";
@@ -240,6 +241,10 @@
       </div>
     {/if}
   </div>
+
+  {#if $backendKind !== "demo"}
+    <HealthSection />
+  {/if}
 
   <!-- Windows 11 style setting cards -->
   <div class="s-group">

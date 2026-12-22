@@ -364,6 +364,9 @@ pub struct AppConfig {
     /// Trimmed and capped at 60 characters on save; empty by default.
     #[serde(default)]
     pub minutes_name: String,
+    /// §551: where a second copy of every backup goes, for instance a USB stick. Empty: nowhere.
+    #[serde(default)]
+    pub backup_second_dir: String,
     #[serde(flatten)]
     #[ts(skip)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -425,6 +428,8 @@ pub struct ConfigPatch {
     pub calendar_auto_add: Option<bool>,
     #[ts(optional)]
     pub minutes_name: Option<String>,
+    #[ts(optional)]
+    pub backup_second_dir: Option<String>,
 }
 
 impl ConfigPatch {
@@ -504,6 +509,9 @@ impl ConfigPatch {
         }
         if let Some(v) = self.minutes_name {
             cfg.minutes_name = clamp_minutes_name(&v);
+        }
+        if let Some(v) = self.backup_second_dir {
+            cfg.backup_second_dir = v;
         }
     }
 }
@@ -598,6 +606,7 @@ pub(super) fn load_config_at(path: &Path, default_notes_dir: &Path) -> Result<Ap
         phone_companion: false,
         calendar_auto_add: true,
         minutes_name: String::new(),
+        backup_second_dir: String::new(),
         extra: Default::default(),
     };
     save_config_at(path, &cfg)?;
@@ -728,6 +737,7 @@ mod tests {
             phone_companion: false,
             calendar_auto_add: true,
             minutes_name: "Alice".to_string(),
+            backup_second_dir: String::new(),
             extra: Default::default(),
         };
         save_config_at(&path, &cfg).unwrap();
@@ -809,6 +819,7 @@ mod tests {
                 phone_companion: false,
                 calendar_auto_add: true,
                 minutes_name: String::new(),
+                backup_second_dir: String::new(),
                 extra: Default::default(),
             };
             save_config_at(&path, &cfg).unwrap();

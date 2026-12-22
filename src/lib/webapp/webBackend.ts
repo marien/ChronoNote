@@ -39,7 +39,8 @@ import {
   removedTitlesForDate,
 } from "../agendaTitles";
 import type { AppConfig, AppError, ColorMode, FileMetadata, LanguageMode, PeekConfig, StartupTabMode, TabSession, ThemeMode } from "../types";
-import type { TabLabelStyle, NoteVersion } from "../generated/tauri-types";
+import type { BackupStatus, TabLabelStyle, NoteVersion } from "../generated/tauri-types";
+import { firstLineOf, freeConflictCopyName, freeTrashTime, noteOfConflictCopy } from "../conflictCopyName";
 import { PEEK_DEFAULTS, clampPeek } from "../peekDefaults";
 import type { CommandArgs, CommandReturn, TauriCommand, TauriCommands } from "../tauriCommands";
 import { isValidNoteFilename } from "../noteFilename";
@@ -133,6 +134,16 @@ function metadataOf(note: StoredNote | undefined): FileMetadata {
     modifiedMs: note.modifiedMs,
   };
 }
+
+const NO_BACKUP: BackupStatus = {
+  checkedMs: null,
+  sinceMs: null,
+  noteCount: 0,
+  unreadable: [],
+  error: null,
+  secondMs: null,
+  secondError: null,
+};
 
 type CommandHandlers = {
   [K in keyof TauriCommands]: (
@@ -356,6 +367,7 @@ export class WebBackend {
       calendarSyncEnabled: cfg.calendarSyncEnabled,
       calendarAutoAdd: cfg.calendarAutoAdd ?? true,
       minutesName: cfg.minutesName ?? "",
+      backupSecondDir: "",
       fontSize: cfg.fontSize ?? 13,
       lineHeight: cfg.lineHeight ?? 1.6,
       pureBlack: cfg.pureBlack ?? false,
@@ -650,10 +662,6 @@ export class WebBackend {
       }
       const db = await this.db();
       const store = await this.getActiveNotesStore();
-      const existing = await idbGet<StoredNote>(db, store, orig);
-      if (existing && existing.content.trim().length > 0) {
-        throw new Error("note-exists");
-      }
       const trash = (await idbGet<{ filename: string; content: string; deletedMs: number }[]>(db, STORE_META, "trash")) ?? [];
       const idx = trash.findIndex((item) => {
         const d = new Date(item.deletedMs);
@@ -672,16 +680,23 @@ export class WebBackend {
       const item = trash[idx];
       const text = normalizeNoteText(item.content);
       const note: StoredNote = { content: text, contentHash: await sha256Hex(text), modifiedMs: Date.now() };
-      await idbTransaction(db, [STORE_META, store], async (w) => {
+      const copies = new Set((await idbGetAllKeys(db, STORE_CONFLICTS)).map(String));
+      let restoredAs = orig;
+      await idbTransaction(db, [STORE_META, STORE_CONFLICTS, store], async (w) => {
         const there = await w.get<StoredNote>(store, orig);
-        if (there && there.content.trim().length > 0) throw new Error("note-exists");
         // Read again: a sync can have added notes to the trash meanwhile (§550).
         const now = (await w.get<{ filename: string; content: string; deletedMs: number }[]>(STORE_META, "trash")) ?? [];
         const at = now.findIndex((x) => x.filename === item.filename && x.deletedMs === item.deletedMs && x.content === item.content);
-        await w.put(store, orig, note);
+        if (there && there.content.trim().length > 0) {
+          // §552: the note stays; the old text goes next to it, where the two can be compared.
+          restoredAs = freeConflictCopyName(orig, (n) => copies.has(n));
+          await w.put(STORE_CONFLICTS, restoredAs, text);
+        } else {
+          await w.put(store, orig, note);
+        }
         await w.put(STORE_META, "trash", now.filter((_, i) => i !== at));
       });
-      return orig;
+      return restoredAs;
     },
 
     list_versions: async ({ filename }) => {
@@ -744,6 +759,51 @@ export class WebBackend {
       const ws = await this.getActiveWorkspace();
       const prefix = ws === "onedrive" ? "OneDrive" : NOTES_DIR_PLACEHOLDER;
       return `${prefix}/.chrononote-conflicts/${name}`;
+    },
+
+    // §551: backups are files next to a notes folder; the web app has neither.
+    run_backup: async () => NO_BACKUP,
+    backup_status: async () => NO_BACKUP,
+    list_backups: async () => [],
+    compare_backup: async () => {
+      throw new Error("Backups are not available in the web app.");
+    },
+    read_backup_note: async () => {
+      throw new Error("Backups are not available in the web app.");
+    },
+    restore_from_backup: async () => {
+      throw new Error("Backups are not available in the web app.");
+    },
+
+    check_notes: async () => ({ noteCount: (await this.listValidFilenames()).length, unreadable: [], agendaMs: null }),
+
+    list_conflict_copies: async () => {
+      const copies = await idbGetAllEntries<string>(await this.db(), STORE_CONFLICTS);
+      return copies
+        .map(([key, text]) => ({ name: String(key), filename: noteOfConflictCopy(String(key)), text }))
+        .filter((c): c is typeof c & { filename: string } => c.filename !== null)
+        // IndexedDB keeps no time with it; the name starts with the note's day.
+        .map(({ name, filename, text }) => ({ name, filename, savedMs: 0, firstLine: firstLineOf(text) }))
+        .sort((a, b) => b.name.localeCompare(a.name));
+    },
+
+    read_conflict_copy: async ({ name }) => {
+      const text = noteOfConflictCopy(name) && (await idbGet<string>(await this.db(), STORE_CONFLICTS, name));
+      if (typeof text !== "string") throw new Error(`Conflict copy not found: ${name}`);
+      return normalizeNoteText(text);
+    },
+
+    trash_conflict_copy: async ({ name }) => {
+      const filename = noteOfConflictCopy(name);
+      if (!filename) throw new Error(`Invalid conflict-copy filename: ${name}`);
+      // In one step, as `delete_note` does: never in neither place.
+      await idbTransaction(await this.db(), [STORE_CONFLICTS, STORE_META], async (w) => {
+        const content = await w.get<string>(STORE_CONFLICTS, name);
+        if (content === undefined) throw new Error(`Conflict copy not found: ${name}`);
+        const trash = (await w.get<{ filename: string; content: string; deletedMs: number }[]>(STORE_META, "trash")) ?? [];
+        await w.put(STORE_META, "trash", [...trash, { filename, content, deletedMs: freeTrashTime(filename, trash, Date.now()) }]);
+        await w.delete(STORE_CONFLICTS, name);
+      });
     },
 
     write_phone_meetings: async () => {

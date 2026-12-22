@@ -1,7 +1,7 @@
 # Backup and health: design
 
 Recommendations 4 and 5 of the resilience review (2026-12-22, both accepted). Desktop app only, unless it says
-otherwise. Status: **proposal, waits for Marien's OK on the examples below.**
+otherwise. Status: **approved by Marien on 2026-12-22 and built (§551, §552).**
 
 ## 1. Daily backup
 

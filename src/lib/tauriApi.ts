@@ -19,7 +19,17 @@ import type {
   StartupTabMode,
   PeekConfig,
 } from "./types";
-import type { TabLabelStyle, TrashItem, NoteVersion } from "./generated/tauri-types";
+import type {
+  BackupComparison,
+  BackupFile,
+  BackupRestoreResult,
+  BackupStatus,
+  ConflictCopy,
+  NotesCheck,
+  NoteVersion,
+  TabLabelStyle,
+  TrashItem,
+} from "./generated/tauri-types";
 import type {
   CommandArgs,
   CommandReturn,
@@ -257,6 +267,50 @@ export function readUnsavedNotes(): Promise<string | null> {
 
 export function writeUnsavedNotes(content: string): Promise<void> {
   return invoke("write_unsaved_notes", { content });
+}
+
+export function setBackupSecondDir(path: string): Promise<AppConfig> {
+  return updateConfig({ backupSecondDir: path });
+}
+
+export function runBackup(force: boolean): Promise<BackupStatus> {
+  return invoke("run_backup", { force });
+}
+
+export function backupStatus(): Promise<BackupStatus> {
+  return invoke("backup_status", {});
+}
+
+export function listBackups(): Promise<BackupFile[]> {
+  return invoke("list_backups", {});
+}
+
+export function compareBackup(path: string): Promise<BackupComparison> {
+  return invoke("compare_backup", { path });
+}
+
+export function readBackupNote(path: string, filename: string): Promise<string> {
+  return invoke("read_backup_note", { path, filename });
+}
+
+export function restoreFromBackup(path: string, filenames: string[]): Promise<BackupRestoreResult> {
+  return invoke("restore_from_backup", { path, filenames });
+}
+
+export function checkNotes(): Promise<NotesCheck> {
+  return invoke("check_notes", {});
+}
+
+export function listConflictCopies(): Promise<ConflictCopy[]> {
+  return invoke("list_conflict_copies", {});
+}
+
+export function readConflictCopy(name: string): Promise<string> {
+  return invoke("read_conflict_copy", { name });
+}
+
+export function trashConflictCopy(name: string): Promise<void> {
+  return invoke("trash_conflict_copy", { name });
 }
 
 export function readAllNotes(): Promise<[string, string][]> {

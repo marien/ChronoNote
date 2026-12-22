@@ -12,6 +12,8 @@
  * `boot.ts` wires the two triggers. */
 import { get } from "svelte/store";
 import * as api from "./tauriApi";
+import { freeConflictCopyName } from "./conflictCopyName";
+import { refreshConflictCopies } from "./conflictCopies";
 import {
   activeTabId,
   conflictInfo,
@@ -19,6 +21,7 @@ import {
   getTabCleanHash,
   markTabClean,
   clearTabCleanHash,
+  conflictCopies,
   modal,
   showToast,
   tabs,
@@ -40,7 +43,7 @@ export { sha256Hex };
 
 /** Replace a tab's content with what's on disk and re-baseline it. Pushes
  * into the live editor when it's the active tab. */
-function applyContent(tabId: string, content: string, hash: string | null) {
+export function applyContent(tabId: string, content: string, hash: string | null) {
   const list = get(tabs);
   const idx = list.findIndex((t) => t.id === tabId);
   if (idx === -1) return;
@@ -192,11 +195,14 @@ export async function resolveConflictKeepMine(): Promise<void> {
   }
 }
 
+/** Names given in this session. Writing a copy replaces one of the same name, and the names only count seconds. */
+const givenNames = new Set<string>();
+
 function conflictCopyName(filename: string): string {
-  const stem = filename.replace(/\.txt$/, "");
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${stem}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.txt`;
+  const there = new Set(get(conflictCopies).map((c) => c.name));
+  const name = freeConflictCopyName(filename, (n) => givenNames.has(n) || there.has(n));
+  givenNames.add(name);
+  return name;
 }
 
 /** Saves `content` as a conflict copy for `filename` and shows a toast. Resolves to false when that failed. */
@@ -204,6 +210,7 @@ export async function saveConflictCopy(filename: string, content: string): Promi
   const name = conflictCopyName(filename);
   try {
     await api.writeConflictCopy(name, content);
+    void refreshConflictCopies();
     showToast(get(t)("toast.drift.savedAs", { name }));
     return true;
   } catch {
@@ -235,6 +242,7 @@ export async function resolveConflictSaveCopy(): Promise<void> {
   const name = conflictCopyName(c.filename);
   try {
     await api.writeConflictCopy(name, tab.content);
+    void refreshConflictCopies();
     invalidateDiskNotesCache();
     scheduleCloudPush();
     void ensureLoaded();

@@ -103,6 +103,7 @@
           <tbody>
             <tr><td>Settings</td><td><code>%APPDATA%\com.chrononote.app\config.json</code></td></tr>
             <tr><td>Unsaved scratchpads</td><td><code>%APPDATA%\com.chrononote.app\.scratchpads-drafts.json</code></td></tr>
+            <tr><td>Daily backups</td><td><code>%LOCALAPPDATA%\com.chrononote.app\backups\</code></td></tr>
             <tr><td>Logs (today only <code>update.log</code>)</td><td><code>%LOCALAPPDATA%\com.chrononote.app\logs\</code></td></tr>
             <tr><td>The app itself (installed per user)</td><td><code>%LOCALAPPDATA%\ChronoNote</code></td></tr>
           </tbody>
@@ -114,6 +115,7 @@
       <h2 id="backup-h">Backing up</h2>
       <div class="prose">
         <p>Copy the notes folder. That is the whole backup: any backup tool, an external drive, OneDrive, Dropbox or git works, with no export step. Settings are optional to keep; ChronoNote starts fine without them.</p>
+        <p>The desktop app also writes one backup file (<code>.zip</code>) a day, outside the notes folder: in ChronoNote's own data folder on the computer, and in a second folder if you choose one in Settings → Notes &amp; Sync → Backup. Windows opens the file without ChronoNote.</p>
       </div>
     </section>
 

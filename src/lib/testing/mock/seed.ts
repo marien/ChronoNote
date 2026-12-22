@@ -5,7 +5,7 @@ import {
   removedTitlesForDate as removedTitlesForDateShared,
 } from "../../agendaTitles";
 import type { ColorMode, FileMetadata, LanguageMode, PeekConfig, StartupTabMode, TabSession, ThemeMode } from "../../types";
-import type { TabLabelStyle } from "../../generated/tauri-types";
+import type { BackupStatus, TabLabelStyle } from "../../generated/tauri-types";
 import type { CommandArgs, CommandReturn, TauriCommands } from "../../tauriCommands";
 import { normalizeNoteText } from "../../noteText";
 
@@ -62,6 +62,14 @@ export interface MockSeed {
   calendarAutoAdd?: boolean;
   /** Mirrors `AppConfig.minutesName`, empty by default. */
   minutesName?: string;
+  /** §551: the daily backup. `backupStatus` is what the last run found; `backups` the files there are. */
+  backupSecondDir?: string;
+  backupStatus?: Partial<BackupStatus>;
+  backups?: MockBackup[];
+  /** Files `check_notes` and `run_backup` report as unreadable. */
+  unreadable?: string[];
+  /** §552: `.chrononote-conflicts/`, name -> text. */
+  conflictCopies?: Record<string, string>;
   fontSize?: number;
   lineHeight?: number;
   pureBlack?: boolean;
@@ -134,6 +142,11 @@ export interface MockSeed {
   versions?: Record<string, MockVersionEntry[]>;
 }
 
+export interface MockBackup {
+  savedMs: number;
+  notes: Record<string, string>;
+}
+
 export interface MockTrashEntry {
   name: string;
   originalFilename: string;
@@ -174,6 +187,8 @@ export const MUTATING_COMMANDS = new Set([
   "restore_from_trash",
   "restore_version",
   "write_conflict_copy",
+  "trash_conflict_copy",
+  "restore_from_backup",
   "write_phone_ledger",
   "write_unsaved_notes",
   "write_saved_searches",

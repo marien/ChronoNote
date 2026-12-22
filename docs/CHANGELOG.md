@@ -573,3 +573,5 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §548 Failed saves are tried again, and typing is saved while it continues
 - §549 Text that could not be saved is never lost: recovery file and a question before closing
 - §550 A OneDrive sync can be interrupted at any moment
+- §551 A daily backup, checked, with a restore
+- §552 Health: a quiet check, and the conflict copies get a window

@@ -71,6 +71,14 @@
   let suppressTabFocusRing = $state(false);
   settingsInitialTab.set(null);
 
+  // §552: a tab asked for while Settings is open already (the status bar's health item).
+  $effect(() => {
+    const asked = $settingsInitialTab;
+    if (asked === null) return;
+    activeSettingsTab = asked;
+    settingsInitialTab.set(null);
+  });
+
   onMount(() => {
     if (page && !openedOnNotesFolder) {
       suppressTabFocusRing = true;

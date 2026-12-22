@@ -58,7 +58,7 @@ pub(super) fn read_note_at(root: &Path, filename: &str) -> Result<Option<String>
 /// notes folder, hidden, and invisible to `list_note_files_at` /
 /// `read_all_notes_at` because `is_valid_note_filename` rejects both the
 /// directory name and the timestamped `.txt` files it holds.
-const CONFLICTS_DIRNAME: &str = ".chrononote-conflicts";
+pub(super) const CONFLICTS_DIRNAME: &str = ".chrononote-conflicts";
 
 /// Prefix on the error returned by `write_note_at` when an `expected_hash`
 /// guard fails — the note on disk is no longer what the caller last saw.
@@ -174,7 +174,7 @@ pub(super) fn read_note_with_metadata_at(root: &Path, filename: &str) -> Result<
 /// Validates a conflict-copy filename from the frontend: a plain basename
 /// ending `.txt`, no path separators or `..`. The timestamped name is
 /// built frontend-side (it owns the local clock); this is the guard.
-fn is_valid_conflict_filename(name: &str) -> bool {
+pub(super) fn is_valid_conflict_filename(name: &str) -> bool {
     name.ends_with(".txt")
         && !name.is_empty()
         && name.len() <= 128
@@ -371,7 +371,8 @@ pub(super) fn read_all_notes_at(root: &Path) -> Result<Vec<(String, String)>, St
         match fs::read_to_string(root.join(&f)) {
             Ok(content) => out.push((f, normalize_note_text(&content).into_owned())),
             // Left out rather than reported as empty: callers treat each entry as the note's real text.
-            Err(e) => eprintln!("chrononote: skipped unreadable note {f}: {e}"),
+            // `check_notes` names it on the Health page (§552).
+            Err(e) => crate::applog::write("WARN", &format!("skipped unreadable note {f}: {e}")),
         }
     }
     Ok(out)
@@ -896,7 +897,7 @@ mod tests {
     }
 
     #[test]
-    fn restore_refuses_when_note_has_text() {
+    fn restoring_over_a_note_with_text_makes_a_conflict_copy() {
         let dir = tempdir().unwrap();
         let root = dir.path();
         let filename = "2026-10-10.txt";
@@ -910,12 +911,11 @@ mod tests {
         // Create the note again with text
         write_note_at(root, filename, "New existing text", None).unwrap();
 
-        let err = restore_from_trash_at(root, trash_name).unwrap_err();
-        assert_eq!(err, "note-exists");
-
-        // The trash item should still be in trash
-        let trash_still = list_trash_at(root).unwrap();
-        assert_eq!(trash_still.len(), 1);
+        let copy = restore_from_trash_at(root, trash_name).unwrap();
+        assert!(copy.starts_with("2026-10-10-") && is_valid_conflict_filename(&copy), "{copy}");
+        assert_eq!(fs::read_to_string(root.join(CONFLICTS_DIRNAME).join(&copy)).unwrap(), "Original text");
+        assert_eq!(read_note_at(root, filename).unwrap().unwrap(), "New existing text");
+        assert!(list_trash_at(root).unwrap().is_empty());
     }
 
     #[test]

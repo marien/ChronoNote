@@ -53,6 +53,7 @@ import { phoneCompanionActive } from "./phoneCompanion";
 import { applyPhoneChangesNow } from "./phoneInboxUi";
 import { openDueDatePicker } from "./dueDateCommands";
 import { openMeetingHistory } from "./history";
+import { openHealth } from "./health";
 import { openWeekReview } from "./weekReview";
 import { knownPeople, openPersonView } from "./personView";
 import { openRenameModal, renameTargetsForCursor } from "./renameEverywhere";
@@ -566,6 +567,16 @@ function commandItems(): PaletteItem[] {
       group: "Help",
       run: openAbout,
     },
+    ...(get(backendKind) === "demo"
+      ? []
+      : [
+          {
+            id: "cmd-health",
+            label: translate("commandPalette.health", undefined),
+            group: "Help" as const,
+            run: openHealth,
+          },
+        ]),
     {
       id: "cmd-check-updates",
       label: translate("commandPalette.checkForUpdates", undefined),
