@@ -20,7 +20,7 @@ pub(super) fn write_phone_outbox_at(root: &Path, content: &str) -> Result<(), St
 /// The phone's requests are a few lines of JSON; anything bigger is not from the phone app.
 const MAX_PHONE_INBOX_BYTES: u64 = 1024 * 1024;
 
-const SAVED_SEARCHES_FILENAME: &str = ".chrononote-searches.txt";
+pub(super) const SAVED_SEARCHES_FILENAME: &str = ".chrononote-searches.txt";
 const MAX_SAVED_SEARCHES_BYTES: u64 = 64 * 1024;
 
 pub(super) fn read_saved_searches_at(root: &Path) -> Result<Option<String>, String> {

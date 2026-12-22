@@ -244,6 +244,57 @@ async fn read_all_notes(app: AppHandle) -> Result<Vec<(String, String)>, String>
         .map_err(|e| e.to_string())?
 }
 
+// §551/§552: backup and health. All on the blocking pool: they read every note, or a USB stick.
+#[tauri::command]
+async fn run_backup(app: AppHandle, force: bool) -> Result<storage::BackupStatus, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::run_backup(&app, force)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn backup_status(app: AppHandle) -> Result<storage::BackupStatus, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::backup_status(&app)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn list_backups(app: AppHandle) -> Result<Vec<storage::BackupFile>, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::list_backups(&app)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn compare_backup(app: AppHandle, path: String) -> Result<storage::BackupComparison, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::compare_backup(&app, &path)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn read_backup_note(path: String, filename: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::read_backup_note(&path, &filename)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn restore_from_backup(app: AppHandle, path: String, filenames: Vec<String>) -> Result<storage::BackupRestoreResult, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::restore_from_backup(&app, &path, &filenames)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn check_notes(app: AppHandle) -> Result<storage::NotesCheck, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::check_notes(&app)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn list_conflict_copies(app: AppHandle) -> Result<Vec<storage::ConflictCopy>, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::list_conflict_copies(&app)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn read_conflict_copy(app: AppHandle, name: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::read_conflict_copy(&app, &name)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn trash_conflict_copy(app: AppHandle, name: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || storage::trash_conflict_copy(&app, &name)).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 async fn read_tab_session(app: AppHandle) -> Result<Option<storage::TabSession>, String> {
     tauri::async_runtime::spawn_blocking(move || storage::read_tab_session(&app))
@@ -515,6 +566,16 @@ pub fn run() {
             read_unsaved_notes,
             write_unsaved_notes,
             read_all_notes,
+            run_backup,
+            backup_status,
+            list_backups,
+            compare_backup,
+            read_backup_note,
+            restore_from_backup,
+            check_notes,
+            list_conflict_copies,
+            read_conflict_copy,
+            trash_conflict_copy,
             read_tab_session,
             write_tab_session,
             import_notes_bundle,

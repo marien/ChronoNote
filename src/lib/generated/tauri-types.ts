@@ -20,9 +20,9 @@ export type PeekConfig = { lines: number, opacity: number, opacityHover: number,
 
 export type FileMetadata = { exists: boolean, contentHash: string | null, sizeBytes: number | null, modifiedMs: number | null };
 
-export type AppConfig = { schemaVersion: number, notesDir: string, colorMode: ColorMode, themeMode: ThemeMode, wordWrap: boolean, spellCheck: boolean, spellLanguages: Array<string> | null, readableLineLength: boolean, recentNotesDirs: Array<string>, autoCheckUpdates: boolean, lastSeenVersion: string | null, calendarSyncEnabled: boolean, fontSize: number, lineHeight: number, pureBlack: boolean, languageMode: LanguageMode, onboardingCompleted: boolean, startupTabMode: StartupTabMode, peek: PeekConfig, occurrenceHint: boolean, statusBarVisible: boolean, tabLabelStyle: TabLabelStyle, historyPaneShare: number, actionsPaneShare: number, earlyUpdates: boolean, phoneCompanion: boolean, calendarAutoAdd: boolean, minutesName: string };
+export type AppConfig = { schemaVersion: number, notesDir: string, colorMode: ColorMode, themeMode: ThemeMode, wordWrap: boolean, spellCheck: boolean, spellLanguages: Array<string> | null, readableLineLength: boolean, recentNotesDirs: Array<string>, autoCheckUpdates: boolean, lastSeenVersion: string | null, calendarSyncEnabled: boolean, fontSize: number, lineHeight: number, pureBlack: boolean, languageMode: LanguageMode, onboardingCompleted: boolean, startupTabMode: StartupTabMode, peek: PeekConfig, occurrenceHint: boolean, statusBarVisible: boolean, tabLabelStyle: TabLabelStyle, historyPaneShare: number, actionsPaneShare: number, earlyUpdates: boolean, phoneCompanion: boolean, calendarAutoAdd: boolean, minutesName: string, backupSecondDir: string };
 
-export type ConfigPatch = { colorMode?: ColorMode, themeMode?: ThemeMode, languageMode?: LanguageMode, startupTabMode?: StartupTabMode, wordWrap?: boolean, spellCheck?: boolean, spellLanguages?: Array<string>, readableLineLength?: boolean, autoCheckUpdates?: boolean, calendarSyncEnabled?: boolean, fontSize?: number, lineHeight?: number, occurrenceHint?: boolean, statusBarVisible?: boolean, tabLabelStyle?: TabLabelStyle, historyPaneShare?: number, actionsPaneShare?: number, pureBlack?: boolean, peek?: PeekConfig, lastSeenVersion?: string, onboardingCompleted?: boolean, earlyUpdates?: boolean, phoneCompanion?: boolean, calendarAutoAdd?: boolean, minutesName?: string };
+export type ConfigPatch = { colorMode?: ColorMode, themeMode?: ThemeMode, languageMode?: LanguageMode, startupTabMode?: StartupTabMode, wordWrap?: boolean, spellCheck?: boolean, spellLanguages?: Array<string>, readableLineLength?: boolean, autoCheckUpdates?: boolean, calendarSyncEnabled?: boolean, fontSize?: number, lineHeight?: number, occurrenceHint?: boolean, statusBarVisible?: boolean, tabLabelStyle?: TabLabelStyle, historyPaneShare?: number, actionsPaneShare?: number, pureBlack?: boolean, peek?: PeekConfig, lastSeenVersion?: string, onboardingCompleted?: boolean, earlyUpdates?: boolean, phoneCompanion?: boolean, calendarAutoAdd?: boolean, minutesName?: string, backupSecondDir?: string };
 
 export type TabSession = { schemaVersion: number, openTabs: Array<string>, activeTab: string | null, lastOpenedDate?: string | null, autoAddedMeetings?: { [key in string]: Array<string> } | null };
 
@@ -35,6 +35,22 @@ export type ImportResult = { imported: number, skipped: number };
 export type TrashItem = { name: string, originalFilename: string, deletedMs: number, preview: string };
 
 export type NoteVersion = { name: string, savedMs: number, sizeBytes: number };
+
+export type BackupStatus = { checkedMs: number | null, sinceMs: number | null, noteCount: number, unreadable: Array<string>, error: string | null, secondMs: number | null, secondError: string | null };
+
+export type BackupFile = { path: string, savedMs: number, sizeBytes: number, secondOnly: boolean };
+
+export type BackupDifferenceKind = "missing" | "different" | "unreadable";
+
+export type BackupDifference = { filename: string, kind: BackupDifferenceKind, linesNow: number, linesThen: number };
+
+export type BackupComparison = { noteCount: number, differences: Array<BackupDifference>, onlyNow: number };
+
+export type BackupRestoreResult = { restored: Array<string>, failed: Array<string> };
+
+export type NotesCheck = { noteCount: number, unreadable: Array<string>, agendaMs: number | null };
+
+export type ConflictCopy = { name: string, filename: string, savedMs: number, firstLine: string };
 
 export type AgendaDetails = { start: string, end: string, title: string, joinUrl: string | null, attendees: Array<string> };
 

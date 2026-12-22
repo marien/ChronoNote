@@ -42,6 +42,10 @@ sha2 = "0.11"
 # from the `#[derive(TS)]` types (§98). Only the derive macro is used at
 # compile time; nothing ts-rs ships in the release binary.
 ts-rs = { version = "12", features = ["no-serde-warnings"] }
+# §551: the daily backup is a plain zip. `zip` leaves the choice of a compressor to us; the default one of `flate2` is
+# pure Rust and already in the tree.
+flate2 = "1"
+zip = { version = "9.10.0", default-features = false, features = ["deflate-flate2"] }
 
 [profile.release]
 panic = "abort"
