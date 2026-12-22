@@ -1058,7 +1058,7 @@ Desktop only, off by default: Settings → Notes & Sync → "Phone companion". W
 - **Second folder** (`backupSecondDir`, empty = none): `<folder>/ChronoNote backup/<notes folder>-<id>/`. When it can't be reached, the copy follows at a later run.
 - **Kept:** 30 days (and at least the newest 30 files), then the newest of each month for a year, then the newest of each year. No clean-up while a note can't be read.
 - **No backup** is made when the notes folder is missing, when no note can be read, or when it has no notes while there are earlier backups (whatever else is in it); Settings says so.
-- A damaged backup file is never copied to the second folder, and is replaced by the good copy there.
+- A backup file that can no longer be unpacked is not copied to the second folder. When its size differs from the copy there, that good copy replaces it.
 - **Unreadable** is: the file can't be opened, is not UTF-8, or holds only zero bytes.
 - **Restore** (Settings → Notes & Sync → Backup) lists the notes that are missing, different or unreadable now. Only missing ones are ticked at first. The current text becomes an earlier version (an unreadable file is set aside), unsaved text of an open tab becomes a conflict copy; when that fails, the note is left alone. Notes that are not in the backup stay. **Open a backup file…** takes any such `.zip`.
 

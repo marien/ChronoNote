@@ -12,6 +12,7 @@
  * `boot.ts` wires the two triggers. */
 import { get } from "svelte/store";
 import * as api from "./tauriApi";
+import { freeConflictCopyName } from "./conflictCopyName";
 import { refreshConflictCopies } from "./conflictCopies";
 import {
   activeTabId,
@@ -20,6 +21,7 @@ import {
   getTabCleanHash,
   markTabClean,
   clearTabCleanHash,
+  conflictCopies,
   modal,
   showToast,
   tabs,
@@ -193,11 +195,14 @@ export async function resolveConflictKeepMine(): Promise<void> {
   }
 }
 
+/** Names given in this session. Writing a copy replaces one of the same name, and the names only count seconds. */
+const givenNames = new Set<string>();
+
 function conflictCopyName(filename: string): string {
-  const stem = filename.replace(/\.txt$/, "");
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${stem}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.txt`;
+  const there = new Set(get(conflictCopies).map((c) => c.name));
+  const name = freeConflictCopyName(filename, (n) => givenNames.has(n) || there.has(n));
+  givenNames.add(name);
+  return name;
 }
 
 /** Saves `content` as a conflict copy for `filename` and shows a toast. Resolves to false when that failed. */

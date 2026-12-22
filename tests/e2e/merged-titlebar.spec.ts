@@ -121,7 +121,7 @@ test.describe("status bar — notes folder name (§merged-titlebar)", () => {
       "aria-selected",
       "true",
     );
-    await expect(settings.getByRole("button", { name: "Browse…" })).toBeFocused();
+    await expect(settings.getByRole("button", { name: "Browse…", exact: true })).toBeFocused();
   });
 
   test("#71: a plain Ctrl+, open still starts on the default first tab", async ({ page }) => {

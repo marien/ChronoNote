@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { putLinesOver } from "./conflictCopies";
-import { firstLineOf, noteOfConflictCopy } from "./conflictCopyName";
+import { firstLineOf, freeConflictCopyName, noteOfConflictCopy } from "./conflictCopyName";
 import { diffLines } from "./lineDiff";
 
 describe("putting lines of a conflict copy over into the note (§552)", () => {
@@ -44,6 +44,17 @@ describe("putting lines of a conflict copy over into the note (§552)", () => {
 });
 
 describe("names of conflict copies", () => {
+  it("two copies in one second get two names, also around midnight", () => {
+    const given = new Set<string>();
+    const at = new Date(2026, 11, 22, 23, 59, 59);
+    const next = () => {
+      const name = freeConflictCopyName("2026-12-22.txt", (n) => given.has(n), at);
+      given.add(name);
+      return name;
+    };
+    expect([next(), next()]).toEqual(["2026-12-22-235959.txt", "2026-12-22-000000.txt"]);
+  });
+
   it("gives the note, and refuses anything that is not a copy's name", () => {
     expect(noteOfConflictCopy("2026-09-07-143022.txt")).toBe("2026-09-07.txt");
     for (const bad of ["notes.txt", "../2026-09-07.txt", "2026-09-07-1.md", "2026-09-07/x.txt"]) {

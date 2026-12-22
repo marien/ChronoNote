@@ -109,6 +109,13 @@
   }
 </script>
 
+<!-- Also when the focus is no longer in the window (a click beside it): the app closes windows on Escape itself. -->
+<svelte:window
+  onkeydowncapture={(e) => {
+    if (e.key === "Escape" && restoring) e.stopPropagation();
+  }}
+/>
+
 <div class="overlay" role="presentation" use:closeOnOutsideClick={close}>
   <div
     class="modal-card restore-card dialog-card"
