@@ -536,4 +536,48 @@
   .cp-none:focus-visible {
     outline: 2px solid var(--accent);
   }
+
+  /* P1: on the phone a sheet with days of 44 px to touch, like the other calendar. */
+  @media (max-width: 600px) and (pointer: coarse) {
+    .compact-picker {
+      background: var(--surface-overlay);
+      backdrop-filter: none;
+      border-radius: 16px 16px 0 0;
+      padding: 12px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      font-size: var(--type-list);
+      animation: sheet-in var(--motion-slow) var(--ease-decelerate);
+    }
+    .cp-input {
+      height: 44px;
+    }
+    .cp-nav {
+      width: 48px;
+      height: 48px;
+    }
+    .cp-weekdays,
+    .cp-grid {
+      grid-template-columns: 28px repeat(7, 1fr);
+      gap: 0;
+    }
+    .cp-grid {
+      grid-auto-rows: 44px;
+      align-items: center;
+    }
+    .cp-day {
+      width: 36px;
+      height: 36px;
+      justify-self: center;
+      border-radius: 50%;
+    }
+    .cp-day::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+    }
+    .cp-today,
+    .cp-none {
+      min-height: 44px;
+      padding: 0 12px;
+    }
+  }
 </style>

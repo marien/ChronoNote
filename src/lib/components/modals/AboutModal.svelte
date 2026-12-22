@@ -4,6 +4,7 @@
   import { focusTrap } from "../../actions/focusTrap";
   import { sheetSwipe } from "../../actions/sheetSwipe";
   import PaneHeader from "../PaneHeader.svelte";
+  import { isMobile } from "../../controller";
   import { t } from "../../i18n";
   import AboutPanel from "../AboutPanel.svelte";
 </script>
@@ -14,8 +15,10 @@
     <div class="settings-section">
       <AboutPanel />
     </div>
-    <div class="modal-footer" style="justify-content: flex-end;">
-      <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
-    </div>
+    {#if !$isMobile}
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+      </div>
+    {/if}
   </div>
 </div>

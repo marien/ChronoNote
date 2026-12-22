@@ -329,7 +329,7 @@ kbd {
 
 .settings-range-slider {
   width: 100%;
-  accent-color: var(--glyph-open-color);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 

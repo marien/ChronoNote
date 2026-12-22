@@ -130,8 +130,8 @@
                 value={takeOverMode}
                 onChange={(v) => onTakeOverModeChange(v as "whole" | "action-only" | "agenda")}
               />
-              {#each usableDestinations as dest}
-                <button type="button" class="btn main" onclick={() => onTakeOver(dest)}>{dest.label}</button>
+              {#each usableDestinations as dest, i}
+                <button type="button" class="btn" class:main={i === 0} onclick={() => onTakeOver(dest)}>{dest.label}</button>
               {/each}
               <span class="history-takeover-hint">
                 {takeOverMode === "agenda" ? $t("history.takeover.agendaHint") : $t("history.takeover.hint")}

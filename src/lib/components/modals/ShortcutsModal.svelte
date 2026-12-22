@@ -5,6 +5,9 @@
   import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
   import { focusScrollableList, scrollableListKeys } from "../../actions/focusScrollableList";
   import PaneHeader from "../PaneHeader.svelte";
+  import { get } from "svelte/store";
+  import { isMobile } from "../../controller";
+  import { symbolsFirst } from "../../phoneKeyboard";
   import { t } from "../../i18n";
   import { DRAWER_ROWS, SHORTCUT_LABEL_KEYS, formatShortcut } from "../../shortcuts";
 
@@ -43,7 +46,7 @@
   // static text.
   const consequenceActionHint = $derived(formatShortcut("setActionOpen").replace(/1$/, "1-4"));
 
-  let shortcutsTab = $state<"shortcuts" | "glyphs">("shortcuts");
+  let shortcutsTab = $state<"shortcuts" | "glyphs">(get(symbolsFirst) ? "glyphs" : "shortcuts");
 </script>
 
 <!-- #47: side-by-side columns instead of one long scrolling list, so the
@@ -175,8 +178,10 @@
         </div>
       </div>
     </div>
-    <div class="modal-footer" style="justify-content: flex-end;">
-      <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
-    </div>
+    {#if !$isMobile}
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+      </div>
+    {/if}
   </div>
 </div>

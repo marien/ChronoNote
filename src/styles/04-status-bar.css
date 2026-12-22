@@ -1,5 +1,5 @@
 /* Sync-conflict resolve screen (SyncConflictsModal.svelte). */
-.conflict-view-tabs {
+.segmented.conflict-view-tabs {
   display: none;
   margin: 0 12px 8px;
 }
@@ -22,7 +22,7 @@
   flex-wrap: wrap;
 }
 @media (max-width: 520px) {
-  .conflict-view-tabs {
+  .segmented.conflict-view-tabs {
     display: flex;
   }
   .conflict-versions {

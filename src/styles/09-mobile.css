@@ -14,27 +14,6 @@ body {
 
 /* §194 Area 6.2: Consolidated coarse pointer hit-target ergonomics */
 @media (pointer: coarse) {
-  .drawer-tab-close {
-    position: relative;
-  }
-  .drawer-tab-close::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .cal-day::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: 36px;
-    min-height: 36px;
-  }
   #top-bar .icon-btn {
     min-width: 38px;
     height: 38px;
@@ -104,8 +83,8 @@ body {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 40px;
-  height: 40px;
+  min-height: 44px;
+  height: 44px;
   padding: 0;
   background: var(--surface-raised);
   border: 1px solid var(--edge-strong);
@@ -205,8 +184,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(2px);
+  background: var(--scrim);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -222,7 +200,7 @@ body {
   max-height: 85dvh;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  overflow: hidden;
   box-shadow: var(--shadow-dialog);
 }
 
@@ -237,7 +215,7 @@ body {
     max-width: 100%;
     margin: 0;
     border-radius: 16px 16px 0 0;
-    padding: 0 16px env(safe-area-inset-bottom, 16px);
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
     box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
     animation: sheet-in var(--motion-slow) var(--ease-decelerate);
     max-height: 92dvh;
@@ -290,77 +268,27 @@ body {
     display: none;
   }
 }
-.drawer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--edge-strong);
-}
-.drawer-title-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.drawer-title {
-  font-size: var(--type-body);
-  font-weight: 600;
-  color: var(--text);
-}
-.drawer-count {
-  font-size: var(--type-caption);
-  font-weight: 600;
-  background: var(--surface-raised);
-  padding: 2px 6px;
-  border-radius: 10px;
-  color: var(--muted);
-}
-.drawer-close-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  background: transparent;
-  border: none;
-  border-radius: 50%;
-  color: var(--muted);
-  cursor: pointer;
-}
-.drawer-close-btn:active {
-  background: var(--surface-raised);
-}
+/* P2: a list like any other, with 48 px rows and the one selected row (C3). */
 .drawer-tab-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   overflow-y: auto;
-  max-height: 50vh;
-  max-height: 50dvh;
-  margin-bottom: 14px;
-  padding-right: 2px;
+  flex: 0 1 auto;
+  min-height: 0;
 }
 .drawer-tab-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  min-height: 44px;
-  background: var(--surface-raised);
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  padding: 0 0 0 16px;
+  height: 48px;
+  box-sizing: border-box;
   color: var(--text);
   font-size: var(--type-list);
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-/* Same scheme as the tab bar (.tab): the active tab is the canvas surface with the
-   accent edge, and past/today/future tint the icon the same way (#68). */
 .drawer-tab-item.active {
-  background: var(--surface-canvas);
-  color: var(--text);
+  background: var(--row-selected);
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--accent);
 }
@@ -381,19 +309,6 @@ body {
 .drawer-tab-item.future .drawer-tab-icon {
   opacity: 1;
   color: var(--state-ok);
-}
-/* #96: mirrors `.tab.active.past`/`.tab.active.future` (the desktop top
-   bar's own fix) — `.drawer-tab-item.active`'s left accent stripe
-   (above) defaults to `--tab-active-border`, the same color `.today`
-   already uses, so a selected today-tab needs no override. A selected
-   past/future tab's stripe is brought in line with its own icon's color
-   above, instead of always showing the "today" accent regardless of
-   which tab is actually active. */
-.drawer-tab-item.active.past {
-  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--muted) 45%, transparent);
-}
-.drawer-tab-item.active.future {
-  box-shadow: inset 3px 0 0 var(--state-ok);
 }
 .drawer-group-divider {
   height: 1px;
@@ -439,28 +354,26 @@ body {
   border-radius: var(--radius-control);
   background: var(--surface-overlay);
   color: var(--text);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 .drawer-tab-close {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 48px;
+  height: 48px;
   background: transparent;
   border: none;
-  border-radius: var(--radius-control);
   color: var(--muted);
   cursor: pointer;
 }
 .drawer-tab-close:active {
-  background: rgba(255, 255, 255, 0.1);
   color: var(--text);
 }
 .drawer-actions {
   display: flex;
   gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--edge-soft);
 }
 .drawer-actions .btn {
   flex: 1;
@@ -472,3 +385,110 @@ body {
   to { opacity: 1; }
 }
 
+/* P1: on a phone everything is at least 44 px to touch. A control drawn smaller has an invisible `::after` around it;
+   the gaps between such controls are at least as large as what sticks out, so no two areas overlap. */
+@media (max-width: 600px) and (pointer: coarse) {
+  .pane-header {
+    height: 52px;
+    padding: 0 4px 0 16px;
+    gap: 0;
+  }
+  .pane-header-title {
+    margin-right: 8px;
+  }
+  .pane-header .icon-btn,
+  .modal-input-wrap .modal-close-btn,
+  .modal-input-wrap .modal-star-btn,
+  .week-review-footer .icon-btn {
+    width: 48px;
+    height: 48px;
+  }
+  .pane-header .icon-btn::after,
+  .modal-input-wrap .modal-close-btn::after,
+  .modal-input-wrap .modal-star-btn::after,
+  .week-review-footer .icon-btn::after {
+    display: none;
+  }
+  .modal-input-wrap:not(.pane-header):has(> .modal-close-btn) {
+    padding: 0 4px 0 12px;
+  }
+  .modal-input-wrap > .modal-input {
+    min-height: 44px;
+  }
+  .btn {
+    min-height: 44px;
+  }
+  .segmented-option,
+  .filter-chip,
+  .palette-chip,
+  .search-chip.search-chip {
+    position: relative;
+    min-height: 36px;
+    box-sizing: border-box;
+  }
+  .segmented-option::after,
+  .filter-chip::after,
+  .palette-chip::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+  .actions-header-row-2.actions-header-row-2,
+  .palette-legend,
+  .search-chips-row {
+    row-gap: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .segmented.conflict-picker,
+  .segmented.segmented-grid {
+    row-gap: 10px;
+  }
+  .search-chip .chip-remove-btn,
+  .search-chip .saved-search-run-btn {
+    min-width: 28px;
+    height: 44px;
+    margin: -5px 0;
+  }
+  .modal-item {
+    min-height: 44px;
+  }
+  .settings-select,
+  .s-row .settings-input {
+    min-height: 44px;
+  }
+  .settings-range-slider {
+    height: 44px;
+  }
+  .s-control .icon-btn.icon-only {
+    width: 44px;
+    height: 44px;
+  }
+  .settings-section {
+    padding-bottom: 16px;
+  }
+  .week-review-toggles .toggle-switch,
+  .earlier-link {
+    min-height: 44px;
+  }
+  .earlier.earlier {
+    margin: 0 12px;
+  }
+  .history-occ-strip.history-occ-strip {
+    padding: 0 10px;
+  }
+  .history-occ-tab.history-occ-tab {
+    height: 44px;
+  }
+  .more-actions-item {
+    min-height: 48px;
+    padding: 0 16px;
+  }
+  /* The due-date picker is a sheet too: its own drawing at larger steps. */
+  .compact-picker {
+    left: 0 !important;
+    right: 0;
+    top: auto !important;
+    bottom: 0;
+  }
+}

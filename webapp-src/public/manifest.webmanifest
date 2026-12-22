@@ -8,8 +8,8 @@
   "display_override": ["window-controls-overlay", "standalone"],
   "launch_handler": { "client_mode": "focus-existing" },
   "orientation": "any",
-  "background_color": "#1e1e1e",
-  "theme_color": "#1e1e1e",
+  "background_color": "#252526",
+  "theme_color": "#252526",
   "icons": [
     { "src": "icons/icon-256.png?v=__WEBAPP_VERSION__", "sizes": "256x256", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png?v=__WEBAPP_VERSION__", "sizes": "512x512", "type": "image/png", "purpose": "any" },

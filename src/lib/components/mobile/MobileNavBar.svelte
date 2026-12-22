@@ -143,10 +143,11 @@
     position: absolute;
     top: -4px;
     right: 4px;
-    min-width: 16px;
-    height: 16px;
+    min-width: 18px;
+    height: 18px;
     padding: 0 4px;
-    border-radius: 8px;
+    box-sizing: border-box;
+    border-radius: 9px;
     background: var(--surface-raised);
     border: 1px solid var(--edge-strong);
     color: var(--text);

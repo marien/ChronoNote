@@ -84,6 +84,7 @@
     font: inherit;
     padding: 0;
     margin: 0;
+    min-height: 24px;
     cursor: pointer;
   }
 

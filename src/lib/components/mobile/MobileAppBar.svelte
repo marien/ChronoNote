@@ -15,6 +15,7 @@
   import CloudStatusButton from "../CloudStatusButton.svelte";
   import { parseISODateLocal, todayISO } from "../../date";
   import { locale, t } from "../../i18n";
+  import { symbolsFirst } from "../../phoneKeyboard";
   import { adjacentNoteDate, relativeDay } from "../../phoneNav";
 
   let moreOpen = $state(false);
@@ -215,12 +216,12 @@
         <span>{$t("shortcuts.newScratchpad.label")}</span>
       </button>
       <button type="button" class="more-actions-item" role="menuitem" onclick={handleToggleZen}>
-        <Icon name="edit" size={14} />
+        <Icon name="zen" size={14} />
         <span>{$t("shortcuts.toggleZenMode.label")}</span>
       </button>
       <button type="button" class="more-actions-item" role="menuitem" onclick={handleShortcuts}>
         <Icon name="keyboard" size={14} />
-        <span>{$t("shortcuts.modal.title")}</span>
+        <span>{$symbolsFirst ? $t("shortcuts.modal.tab.glyphs") : $t("shortcuts.modal.title")}</span>
       </button>
       <div class="more-actions-sep" role="separator"></div>
       <button type="button" class="more-actions-item" role="menuitem" onclick={handleSettings}>
@@ -279,10 +280,11 @@
     position: absolute;
     top: 4px;
     right: 4px;
-    min-width: 16px;
-    height: 16px;
+    min-width: 18px;
+    height: 18px;
     padding: 0 4px;
-    border-radius: 8px;
+    box-sizing: border-box;
+    border-radius: 9px;
     background: var(--surface-raised);
     border: 1px solid var(--edge-strong);
     font-size: var(--type-caption);

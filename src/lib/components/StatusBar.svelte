@@ -654,6 +654,7 @@
   border: none;
   padding: 0;
   margin: 0;
+  min-height: 24px;
   color: var(--status-fg);
   font-size: inherit;
   font-weight: 600;
@@ -677,11 +678,14 @@
 
 .status-help {
   background: transparent;
-  border: 1px solid var(--border);
   color: var(--status-fg);
   border-radius: var(--radius-control);
-  width: 16px;
-  height: 16px;
+  /* S2: drawn 16 px, 24 px to click (the transparent border is part of the target). */
+  width: 24px;
+  height: 24px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px var(--border);
   line-height: 1;
   font-size: var(--type-caption);
   cursor: pointer;
@@ -693,8 +697,12 @@
 
 .status-help:hover {
   background: var(--surface-raised);
-  border-color: var(--muted);
+  background-clip: padding-box;
 }
 
-
+/* The zones clip what sticks out, so the focus ring is drawn inside. */
+#status-bar :global(button:focus-visible) {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--text);
+}
 </style>

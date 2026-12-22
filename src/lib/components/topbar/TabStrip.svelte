@@ -514,7 +514,7 @@
   box-shadow: inset 0 2px 0 var(--accent);
 }
 
-/* #96: `.tab.mobile-active-tab.active`'s top border (above) defaults to `--tab-active-border`,
+/* #96: `.tab.mobile-active-tab.active`'s top border (above) is the accent,
    the same color `.tab.today .tab-icon` already uses — so a selected
    today-tab needs no override. A selected past/future tab's border is
    brought in line with its own icon's color above, instead of always

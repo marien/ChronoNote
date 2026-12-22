@@ -559,19 +559,19 @@
   font-weight: 600;
 }
 
-/* Today: filled --selected-bg circle with --selected-fg text */
+/* Today: a filled circle */
 .cal-day.today {
   background: var(--accent-fill);
   color: var(--on-accent);
   font-weight: 600;
 }
 
-/* Target/selected: 2px --selected-bg ring */
+/* Target/selected: a 2px ring */
 .cal-day.target {
   box-shadow: inset 0 0 0 2px var(--accent-fill);
 }
 
-/* Both today and selected: fill plus an inner --selected-fg 1px ring */
+/* Both today and selected: the fill plus an inner 1px ring */
 .cal-day.today.target {
   background: var(--accent-fill);
   color: var(--on-accent);
@@ -605,5 +605,46 @@
 .cal-hint {
   color: var(--muted);
   font-size: var(--type-caption);
+}
+
+/* P1: 44 px to touch on the phone; a day is a cell of a seventh of the width, its circle 36 px. */
+@media (max-width: 600px) and (pointer: coarse) {
+  .datepicker-pop {
+    background: var(--surface-overlay);
+    backdrop-filter: none;
+  }
+  .datepicker-jump {
+    height: 44px;
+  }
+  .cal-nav {
+    width: 48px;
+    height: 48px;
+  }
+  .cal-weekdays,
+  .cal-grid {
+    grid-template-columns: 28px repeat(7, 1fr);
+    gap: 0;
+  }
+  .cal-grid {
+    grid-auto-rows: 44px;
+    align-items: center;
+  }
+  .cal-day {
+    width: 36px;
+    height: 36px;
+    justify-self: center;
+  }
+  .cal-day::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+  .cal-week-num {
+    height: 44px;
+  }
+  .cal-foot .cal-today-btn {
+    min-height: 44px;
+    padding: 0 12px;
+  }
 }
 </style>

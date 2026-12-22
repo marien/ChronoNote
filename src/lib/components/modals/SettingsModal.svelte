@@ -6,6 +6,7 @@
   import { sheetSwipe } from "../../actions/sheetSwipe";
   import {
     backendKind,
+    isMobile,
     oneDriveAccount,
     oneDriveFolder,
     oneDriveFolderPickerOpen,
@@ -179,9 +180,11 @@
       <div class="settings-section" role="tabpanel">
         {@render tabContent()}
       </div>
-      <div class="modal-footer s-footer">
-        <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
-      </div>
+      {#if !$isMobile}
+        <div class="modal-footer s-footer">
+          <button class="btn" onclick={controller.closeAllModals}>{$t("common.close")}</button>
+        </div>
+      {/if}
     </div>
   </div>
 {/if}
@@ -252,8 +255,8 @@
      widths: a long translation ("Notities & sync") must never overflow its tab. */
   .settings-tab {
     flex: 1 1 auto;
-    padding: 7px 6px;
-    font-size: var(--type-caption);
+    padding: 7px 10px;
+    min-height: 48px;
     text-align: center;
   }
 }

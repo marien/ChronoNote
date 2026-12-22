@@ -35,7 +35,6 @@
     visibleWindow,
     withTops,
     type PlacedRow,
-    MODAL_ITEM_ROW_HEIGHT,
     MODAL_HEADER_ROW_HEIGHT,
     ACTION_ITEM_ROW_HEIGHT,
     ACTION_ITEM_ROW_HEIGHT_MOBILE,

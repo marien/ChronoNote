@@ -278,7 +278,7 @@
 
 .spell-language-checkbox {
   cursor: pointer;
-  accent-color: var(--glyph-open-color);
+  accent-color: var(--accent);
 }
 
 .spell-language-checkbox:disabled {

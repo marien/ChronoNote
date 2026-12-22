@@ -105,6 +105,8 @@
     top: auto !important;
     width: 100% !important;
     max-width: 100% !important;
+    background: var(--surface-overlay);
+    backdrop-filter: none;
     margin: 0;
     border-radius: 16px 16px 0 0 !important;
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -394,7 +396,7 @@ textarea.modal-input.import-textarea {
   cursor: not-allowed;
 }
 .actions-header-row-2.is-mobile .filter-chip {
-  min-height: 32px;
+  min-height: 36px;
   padding: 5px 11px;
 }
 @media (pointer: coarse) {
@@ -904,7 +906,7 @@ textarea.modal-input.import-textarea {
 
 /* §433: Earlier-weeks line in Week Review */
 .earlier {
-  margin: 0 12px 8px;
+  margin: 0 12px 4px;
   font-family: var(--font-ui);
   font-size: var(--type-caption);
   color: var(--muted);
@@ -916,7 +918,8 @@ textarea.modal-input.import-textarea {
   font: inherit;
   color: inherit;
   cursor: pointer;
-  display: inline;
+  display: inline-block;
+  min-height: 24px;
 }
 .earlier-link u {
   text-decoration-color: var(--edge-strong);
@@ -1096,7 +1099,7 @@ textarea.modal-input.import-textarea {
 /* #47: the shortcuts and the symbols side by side, each its own
    independently-scrolling, fixed-height pane, instead of one long list
    where seeing the symbols meant scrolling past every shortcut first. */
-.shortcuts-mobile-tabs {
+.segmented.shortcuts-mobile-tabs {
   display: none;
   flex-shrink: 0;
   margin: 8px 12px;
@@ -1119,7 +1122,7 @@ textarea.modal-input.import-textarea {
   border-left: 1px solid var(--edge-soft);
 }
 @media (max-width: 680px) {
-  .shortcuts-mobile-tabs {
+  .segmented.shortcuts-mobile-tabs {
     display: flex;
   }
   .shortcuts-body {
