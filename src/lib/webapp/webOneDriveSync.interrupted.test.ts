@@ -20,6 +20,8 @@ const signIn = (engine: WebOneDriveSyncEngine) =>
 class FakeDrive {
   files = new Map<string, { id: string; etag: string; content: string; seq: number }>();
   seq = 0;
+  /** Ids the next listing reports as deleted. */
+  gone: string[] = [];
   failDownloads = new Set<string>();
   loseUploadAnswer = new Set<string>();
   put(name: string, content: string) {
@@ -31,7 +33,10 @@ class FakeDrive {
       getFolderDelta: async (_t: string, _f: string, link?: string) => {
         const since = link ? Number(link) : 0;
         return {
-          changes: [...this.files].filter(([, f]) => f.seq > since).map(([name, f]) => ({ id: f.id, name, etag: f.etag, isDeleted: false })),
+          changes: [
+            ...[...this.files].filter(([, f]) => f.seq > since).map(([name, f]) => ({ id: f.id, name, etag: f.etag, isDeleted: false })),
+            ...this.gone.splice(0).map((id) => ({ id, isDeleted: true })),
+          ],
           deltaLink: String(this.seq),
         };
       },
@@ -134,6 +139,39 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     await engine.syncNow();
     await engine.syncNow();
     expect(local(A)).toBe("one\ntwo\nthree\n");
+  });
+
+  it("the upload arrives without an answer, and another device adds a line before the next sync (§554)", async () => {
+    await type(A, "one\nphone\n");
+    drive.loseUploadAnswer.add(A);
+    expect((await engine.syncNow()).success).toBe(false);
+    drive.loseUploadAnswer.clear();
+    drive.put(A, "one\nlaptop\nphone\n");
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local(A)).toBe("one\nlaptop\nphone\n");
+    expect(drive.files.get(A)!.content).toBe("one\nlaptop\nphone\n");
+  });
+
+  it("a sync conflict ends when the note is deleted in OneDrive: the text here goes back up (§554)", async () => {
+    await type(A, "mine\n");
+    drive.put(A, "theirs\n");
+    await engine.syncNow();
+    expect((await engine.listConflicts()).map((c) => c.name)).toEqual([A]);
+    drive.files.delete(A);
+    drive.gone = [`id-${A}`];
+    await engine.syncNow();
+    expect(await engine.listConflicts()).toEqual([]);
+    expect(drive.files.get(A)?.content).toBe("mine\n");
+  });
+
+  it("a cleared note stays empty when OneDrive only gives it a new version tag (§554)", async () => {
+    await type(A, "");
+    drive.put(A, "one\n");
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local(A) ?? "").toBe("");
+    expect(drive.files.get(A)?.content ?? "").toBe("");
   });
 
   it("app killed after an upload, before the bookkeeping is saved; user types on; sync again", async () => {

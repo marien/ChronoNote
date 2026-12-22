@@ -141,17 +141,19 @@ export function onedriveGetConflicts(backend: MockBackend): CommandReturn<"onedr
 
 export function onedriveResolveConflict(
   backend: MockBackend,
-  { name, resolution }: CommandArgs<"onedrive_resolve_conflict">,
+  { name, resolution, shown }: CommandArgs<"onedrive_resolve_conflict">,
 ): CommandReturn<"onedrive_resolve_conflict"> {
   const remote = backend.oneDriveConflicts.get(name);
   if (remote === undefined) throw new Error(`${name} has no sync conflict to resolve`);
   const notes = backend.dir().notes;
+  if (shown && (shown.remote !== remote || shown.local !== (notes.get(name) ?? ""))) return false;
   if (resolution === "theirs") notes.set(name, remote);
   else if (resolution === "both") {
     notes.set(name, `${(notes.get(name) ?? "").trimEnd()}\n\n--- other version (sync conflict) ---\n${remote}`);
   } else if (resolution !== "mine") throw new Error(`Unknown resolution: ${resolution}`);
   backend.oneDriveConflicts.delete(name);
   backend.persist();
+  return true;
 }
 
 export function onedriveGetSyncStatus(): CommandReturn<"onedrive_get_sync_status"> {

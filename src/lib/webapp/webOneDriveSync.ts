@@ -13,7 +13,7 @@ import type {
   SyncStatus,
 } from "../types";
 import type { SyncConflictResolution } from "../tauriCommands";
-import { IDB_META_KEYS, IDB_STORES, idbClear, idbDelete, idbGet, idbGetAllEntries, idbPut, idbTransaction } from "./idb";
+import { IDB_META_KEYS, IDB_STORES, idbClear, idbDelete, idbGet, idbGetAllEntries, idbPut, idbTransaction, type IdbWriter } from "./idb";
 import {
   DEFAULT_CLIENT_ID,
   DEFAULT_TENANT,
@@ -27,7 +27,7 @@ import {
   type StoredAuth,
 } from "./webOneDriveAuth";
 import { DeltaResyncRequiredError, OneDriveClient } from "./oneDriveClient";
-import { joinNewNotes, merge3 } from "./lineMerge";
+import { joinNewNotes, merge3, withSentLines } from "./lineMerge";
 import { describeApiError, toAppError } from "../apiError";
 import { normalizeNoteText } from "../noteText";
 
@@ -43,13 +43,18 @@ export interface PendingConflict {
   remoteEtag: string;
 }
 
+export interface SentText {
+  hash: string;
+  text: string;
+}
+
 export interface SyncCache {
   deltaLink?: string;
   files: Record<string, FileCacheEntry>;
   conflicts: Record<string, PendingConflict>;
-  /** §550: hashes of texts on their way to OneDrive, noted before the upload. When one of them turns up there, it is
-   * our own text (the answer to the upload was lost), not somebody else's change. */
-  uploads?: Record<string, string[]>;
+  /** §550: texts on their way to OneDrive, noted before the upload. When one of them turns up there, it is our own
+   * text (the answer to the upload was lost), not somebody else's change. */
+  uploads?: Record<string, SentText[]>;
   /** §550: notes that disappeared from OneDrive in one large removal, kept here until the user decides. */
   heldRemovals?: string[];
 }
@@ -459,16 +464,18 @@ export class WebOneDriveSyncEngine {
   }
 
   async recordLocalDelete(name: string): Promise<void> {
-    if (!isSyncableFile(name)) return;
-    const folder = await this.getFolder();
-    if (!folder) return;
+    const record = await this.localDeleteRecorder(name);
+    if (record) await idbTransaction(await this.getDb(), [IDB_STORES.META], record);
+  }
 
-    const db = await this.getDb();
-    const tombstones = (await idbGet<string[]>(db, IDB_STORES.META, IDB_META_KEYS.ONEDRIVE_TOMBSTONES)) ?? [];
-    if (!tombstones.includes(name)) {
-      tombstones.push(name);
-      await idbPut(db, IDB_STORES.META, IDB_META_KEYS.ONEDRIVE_TOMBSTONES, tombstones);
-    }
+  /** Records the deletion inside the transaction that deletes the note. `null`: nothing to record. */
+  async localDeleteRecorder(name: string): Promise<((w: IdbWriter) => Promise<void>) | null> {
+    if (!isSyncableFile(name) || !(await this.getFolder())) return null;
+    return async (w) => {
+      const tombstones = (await w.get<string[]>(IDB_STORES.META, IDB_META_KEYS.ONEDRIVE_TOMBSTONES)) ?? [];
+      if (tombstones.includes(name)) return;
+      await w.put(IDB_STORES.META, IDB_META_KEYS.ONEDRIVE_TOMBSTONES, [...tombstones, name]);
+    };
   }
 
   private defaultCache(): SyncCache {
@@ -595,7 +602,12 @@ export class WebOneDriveSyncEngine {
     return result;
   }
 
-  async resolveConflict(name: string, resolution: SyncConflictResolution): Promise<void> {
+  /** `shown`: the texts the user chose between. False, and nothing done, when one of them is another text by now. */
+  async resolveConflict(
+    name: string,
+    resolution: SyncConflictResolution,
+    shown?: { local: string; remote: string },
+  ): Promise<boolean> {
     if (this.isSyncing) {
       // Thrown directly (not wrapped in an `Error`) so it round-trips through
       // `describeApiError` exactly like a real Tauri command rejection would.
@@ -611,6 +623,7 @@ export class WebOneDriveSyncEngine {
 
     const localNote = await idbGet<StoredNote>(db, IDB_STORES.NOTES_CLOUD, name);
     const localContent = localNote?.content ?? "";
+    if (shown && (shown.local !== localContent || shown.remote !== pending.remoteContent)) return false;
     const bases = await this.loadBases();
 
     // §413 (spec §6.6): the OneDrive text that "mine" overwrites on the next push is kept as an earlier version.
@@ -618,6 +631,8 @@ export class WebOneDriveSyncEngine {
 
     let text: string | undefined;
     if (resolution === "theirs") text = pending.remoteContent;
+    // The note was cleared and closed here, so its file is gone: "mine" means empty, also in OneDrive (§554).
+    else if (resolution === "mine" && !localNote) text = "";
     else if (resolution === "both") text = `${localContent}\n\n---\n# OneDrive version\n\n${pending.remoteContent}`;
     const hash = text === undefined ? undefined : await computeSha256Hex(text);
 
@@ -645,7 +660,7 @@ export class WebOneDriveSyncEngine {
       bases,
     );
     // The note changed while the choice was being stored: the choice was about another text, so ask again.
-    if (moved.length > 0) throw oneDriveSyncBusy();
+    return moved.length === 0;
   }
 
   /**
@@ -819,19 +834,19 @@ export class WebOneDriveSyncEngine {
       // Finished notes are stored in small groups, each with its record: often enough that an interruption costs
       // little, seldom enough that a first download of years of notes stays fast.
       let steps: SyncStep[] = [];
-      let lastFlush = Date.now();
+      let lastFlush = performance.now();
       let anyMoved = false;
       flush = async () => {
         const batch = steps;
         steps = [];
-        lastFlush = Date.now();
+        lastFlush = performance.now();
         const moved = new Set(await this.commit(batch, cache, bases));
         if (moved.size > 0) anyMoved = true;
         for (const s of batch) if (s.note !== undefined && !moved.has(s.name)) changed.add(s.name);
       };
       const add = async (step: SyncStep): Promise<void> => {
         steps.push(step);
-        if (steps.length >= COMMIT_EVERY_STEPS || Date.now() - lastFlush >= COMMIT_EVERY_MS) await flush();
+        if (steps.length >= COMMIT_EVERY_STEPS || performance.now() - lastFlush >= COMMIT_EVERY_MS) await flush();
       };
       const settle = (name: string, entry: FileCacheEntry, base: string) => (c: SyncCache, b: Record<string, string>) => {
         b[name] = base;
@@ -896,7 +911,7 @@ export class WebOneDriveSyncEngine {
 
         // Our own earlier upload, of which the answer never arrived: what is here now was typed on top of it.
         const sentFromHere = cache.uploads?.[filename];
-        if (localNote && sentFromHere?.includes(remoteHash)) {
+        if (localNote && sentFromHere?.some((s) => s.hash === remoteHash)) {
           await add({ name: filename, record: settle(filename, rebased, remoteContent) });
           continue;
         }
@@ -908,17 +923,19 @@ export class WebOneDriveSyncEngine {
           record: settle(filename, rebased, remoteContent),
         });
         const localText = localNote?.content ?? "";
-        if (classifyRemoteChange(localHash, cached, remoteHash) === "writeLocal" || localText.trim() === "") {
+        const baseContent = bases[filename];
+        // Empty because it was only opened here, unlike one the user cleared after a sync (§554): that is a change.
+        const neverFilled = localText.trim() === "" && !(cached && baseContent !== undefined);
+        if (classifyRemoteChange(localHash, cached, remoteHash) === "writeLocal" || neverFilled) {
           await add(writeLocal(remoteContent, remoteHash));
           continue;
         }
 
-        const baseContent = bases[filename];
         const mergeResult =
           filename === ".chrononote-searches.txt"
             ? { type: "clean" as const, content: unionSavedSearchLines(localText, remoteContent) }
             : cached && baseContent !== undefined
-              ? merge3(baseContent, localText, remoteContent)
+              ? merge3(withSentLines(baseContent, (sentFromHere ?? []).map((s) => s.text), remoteContent), localText, remoteContent)
               : !cached && sentFromHere
                 ? joinNewNotes(localText, remoteContent) // written here and elsewhere before either was synced
                 : { type: "conflict" as const };
@@ -940,6 +957,7 @@ export class WebOneDriveSyncEngine {
         const cached = cache.files[name];
         if (localNote && !(cached && cached.localHash === localNote.contentHash)) {
           delete cache.files[name]; // edited here since: it goes back up as a new file
+          delete cache.conflicts[name]; // and there is no other version left to choose (§554)
           held.delete(name);
         } else {
           removeHere.push({
@@ -947,6 +965,7 @@ export class WebOneDriveSyncEngine {
             ...(localNote ? { note: null, expected: localNote.contentHash } : {}),
             record: (c, b) => {
               delete c.files[name];
+              delete c.conflicts[name];
               delete b[name];
             },
           });
@@ -979,7 +998,8 @@ export class WebOneDriveSyncEngine {
       if (toUpload.length > 0) {
         const uploads = (cache.uploads ??= {});
         for (const [filename, note] of toUpload) {
-          uploads[filename] = [...(uploads[filename] ?? []).filter((h) => h !== note.contentHash), note.contentHash].slice(-5);
+          const earlier = (uploads[filename] ?? []).filter((s) => s.hash !== note.contentHash);
+          uploads[filename] = [...earlier, { hash: note.contentHash, text: note.content }].slice(-5);
         }
       }
       await this.saveCache(cache);

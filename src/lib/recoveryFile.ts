@@ -21,12 +21,14 @@ export function hasRecoveryText(): boolean {
   return current !== NOTHING;
 }
 
-/** Makes the file hold exactly these notes. Resolves to false when it could not be written. Writes run in order. */
-export function keepForRecovery(notes: UnsavedNote[]): Promise<boolean> {
+/** Makes the file hold exactly these notes. Resolves to false when it could not be written. Writes run in order; `now`:
+ * without waiting for the one before, for a page that is about to close (§554). */
+export function keepForRecovery(notes: UnsavedNote[], { now = false } = {}): Promise<boolean> {
   const raw = JSON.stringify(notes);
   if (raw === current) return last;
   current = raw;
-  last = last.then(async () => {
+  const before = last;
+  const write = async () => {
     try {
       await api.writeUnsavedNotes(raw);
       return true;
@@ -35,7 +37,8 @@ export function keepForRecovery(notes: UnsavedNote[]): Promise<boolean> {
       logWarn(`Could not keep unsaved text for recovery: ${e}`);
       return false;
     }
-  });
+  };
+  last = now ? Promise.all([write(), before]).then(([stored]) => stored) : before.then(write);
   return last;
 }
 

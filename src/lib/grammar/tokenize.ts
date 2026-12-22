@@ -105,6 +105,7 @@ export function tokenAfterArrow(line: string, tokens: readonly Token[], arrowInd
 }
 
 export function getLineActionParts(line: string, tokens: readonly Token[]): ActionPart[] {
+  if (tokens.length === 0) return [];
   interface Part {
     from: number;
     to: number;
@@ -206,8 +207,29 @@ function pushBulletAfterEmphasis(tokens: Token[], line: string, scanFrom: number
   return scanFrom + bullet[0].length;
 }
 
-export function tokenizeLine(line: string, options?: TokenizeOptions): Token[] {
-  if (options?.title) return [];
+const NO_TOKENS: readonly Token[] = [];
+
+/** §553: the lines read last, in two halves: when the new half is full it becomes the old one. While typing, a few parts
+ * of the app look at the whole note after every key press, and all its lines but one are the same as a moment ago. */
+const REMEMBERED_LINES = 10_000;
+let recent = new Map<string, readonly Token[]>();
+let older = new Map<string, readonly Token[]>();
+
+/** The tokens of one line. Shared between callers, so never changed. */
+export function tokenizeLine(line: string, options?: TokenizeOptions): readonly Token[] {
+  if (options?.title) return NO_TOKENS;
+  const known = recent.get(line);
+  if (known) return known;
+  const tokens = older.get(line) ?? readTokens(line);
+  if (recent.size >= REMEMBERED_LINES) {
+    older = recent;
+    recent = new Map();
+  }
+  recent.set(line, tokens);
+  return tokens;
+}
+
+function readTokens(line: string): Token[] {
   const tokens: Token[] = [];
   let scanFrom = 0;
 
@@ -409,7 +431,7 @@ export function tokenizeLine(line: string, options?: TokenizeOptions): Token[] {
 }
 
 /** Tokenizes line `lineIdx` of a split note, treating a non-blank title line above `===` or `---` as plain text. */
-export function tokenizeNoteLine(lines: readonly string[], lineIdx: number): Token[] {
+export function tokenizeNoteLine(lines: readonly string[], lineIdx: number): readonly Token[] {
   const line = lines[lineIdx] ?? "";
   return tokenizeLine(line, { title: isTitleLine(line, lines[lineIdx + 1]) });
 }
@@ -418,7 +440,7 @@ export function tokenizeNoteLine(lines: readonly string[], lineIdx: number): Tok
 export function tokenizeDocLine(
   doc: { lines: number; line(n: number): { text: string } },
   line: { number: number; text: string },
-): Token[] {
+): readonly Token[] {
   const nextText = line.number < doc.lines ? doc.line(line.number + 1).text : undefined;
   return tokenizeLine(line.text, { title: isTitleLine(line.text, nextText) });
 }

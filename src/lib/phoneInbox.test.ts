@@ -21,6 +21,7 @@ const apiMock = vi.hoisted(() => ({
     disk.files[name] = content;
     return { exists: true, contentHash: null, sizeBytes: null, modifiedMs: null };
   }),
+  getFileMetadata: vi.fn(async (name: string) => ({ exists: name in disk.files, contentHash: null, sizeBytes: null, modifiedMs: null })),
   readNote: vi.fn(async (name: string): Promise<string | null> => disk.files[name] ?? null),
   readAllNotes: vi.fn(async (): Promise<[string, string][]> => Object.entries(disk.files)),
   readAgendaForDate: vi.fn(async (_date: string): Promise<string[]> => []),

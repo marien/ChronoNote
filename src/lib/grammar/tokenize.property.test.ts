@@ -33,7 +33,7 @@ const realisticLineArb = fc
   })
   .map(({ indent, prefix, content, inline }) => `${indent}${prefix}${content}${inline}`);
 
-function assertTokenInvariants(line: string, tokens: Token[]) {
+function assertTokenInvariants(line: string, tokens: readonly Token[]) {
   // Documented invariant: tokens represent matched semantic grammar elements (glyphs/decorations),
   // not an exhaustive partition of every character of the line (prose between tokens is not tokenized).
   const leadingIndent = line.match(/^\s*/)?.[0].length ?? 0;

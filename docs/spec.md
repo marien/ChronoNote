@@ -1028,6 +1028,9 @@ and the text is kept as a conflict copy (§6.4). The web app cannot hold its
 window open; the browser asks before leaving. A note opened again before its
 earlier text was saved shows that text. When a note's file was deleted
 elsewhere, it is written again only if the note had unsaved changes.
+A save that was reported as failed but did reach the file counts as the
+app's own (§554): no question, and typing goes on top of it. A web page
+that closes right after typing keeps the text in `localStorage` at once.
 
 ### 6.4 External-Change / Conflict Detection
 Switching to a tab, or the app regaining OS focus, checks whether that
@@ -1040,6 +1043,9 @@ by hand. Closing a tab with unsaved changes uses the same check (§465): if
 the file changed on disk meanwhile, the disk version stays and the tab's
 text is kept as a conflict copy ("Saved your version as …"). A save that
 was still running when the tab closed counts as the tab's own.
+A choice between two versions, on disk or in OneDrive, applies only to the
+two texts that were shown; when one of them changed since, nothing is
+replaced and the question comes back with the new text (§554).
 
 ### 6.5 Recently Deleted Notes
 Notes deleted with content are moved to a hidden `.chrononote-trash/` subfolder for 30 days and can be restored from Settings. When the note has text again, it stays, and the trashed text becomes a conflict copy (§6.9). When an emptied note with earlier versions is deleted, its newest version text is moved to `.chrononote-trash/`. Trash items older than 30 days are removed by a background clean-up.
@@ -1067,6 +1073,7 @@ Desktop only, off by default: Settings → Notes & Sync → "Phone companion". W
 - **Lines:** Notes (every note is read), Saving (30 days: failed saves, each failure counted once however often it is retried, and the slowest save), Conflict copies, then on the desktop Backup and, with calendar sync on, Calendar; in the web app OneDrive (when connected) and whether the browser promised to keep the storage.
 - **Status bar:** one item, only when needed, for the first of: notes that can't be read, no backup for over 3 days (judged after this session's own attempt), conflict copies. Its tooltip lists all; a click opens Health.
 - **Conflict copies:** the copy next to the note as it is now. **Put over** inserts that run of highlighted lines behind the last line before it that both have; lines of the note are never removed. **Move to trash** puts the copy in Recently Deleted.
+- **Second files of the OneDrive program** (§554, desktop): a file `YYYY-MM-DD-<name>.txt` in the notes folder, next to its day, is what OneDrive makes when two computers changed a note. It is listed as a conflict copy of that day and is part of the backup.
 
 ---
 

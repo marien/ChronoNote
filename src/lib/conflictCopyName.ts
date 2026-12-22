@@ -8,6 +8,13 @@ export function noteOfConflictCopy(name: string): string | null {
   return isValidNoteFilename(filename) ? filename : null;
 }
 
+/** `2026-09-07-LAPTOP.txt` in the notes folder itself: made by the OneDrive program when a note changed on two computers,
+ * with the name of the computer whose version it is (§554). Mirrors `synced_copy_of` in `conflicts.rs`, which also knows
+ * this computer's own name. */
+export function noteOfSyncedCopy(name: string): string | null {
+  return /^.{10}-[A-Z0-9-]*[A-Z][A-Z0-9-]*\.txt$/.test(name) ? noteOfConflictCopy(name) : null;
+}
+
 /** A free name for a copy of `filename` made now. */
 export function freeConflictCopyName(filename: string, taken: (name: string) => boolean, now = new Date()): string {
   for (let at = now.getTime(); ; at += 1000) {

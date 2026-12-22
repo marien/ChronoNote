@@ -103,4 +103,6 @@ export function wireHealth(): void {
   });
   first = false;
   setInterval(() => void dailyRun(), EVERY_MS);
+  // The OneDrive program can add one of its own while ChronoNote is in the background (§554).
+  if (get(backendKind) === "desktop") window.addEventListener("focus", () => void refreshConflictCopies());
 }

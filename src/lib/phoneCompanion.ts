@@ -242,7 +242,7 @@ let warnedUpdate = false;
 /** The outbox was written this session and that is HEARTBEAT_MS ago or more. (Before its first write, or after a
  * failed one, its content counts as unwritten, so the next run writes it anyway.) */
 function heartbeatDue(): boolean {
-  return lastOutboxWriteTime !== null && Date.now() - lastOutboxWriteTime >= HEARTBEAT_MS;
+  return lastOutboxWriteTime !== null && Math.abs(Date.now() - lastOutboxWriteTime) >= HEARTBEAT_MS; // also after the clock was set back (§554)
 }
 let warnedOutbox = false;
 /** The window's notes as last read from disk (null: no such file). The folder-wide cache is read once per session,

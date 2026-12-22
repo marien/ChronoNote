@@ -107,6 +107,30 @@ export function joinNewNotes(local: string, remote: string): MergeResult {
   return merge3("", local, remote);
 }
 
+/** The common ancestor for a merge when the answer to an upload was lost (§554): `base` is the text from before that
+ * upload, and `remote` may or may not have been written on top of it. Lines a sent text added count as shared when
+ * `remote` added them at the same place too. Without that they look like the same addition made twice, and are doubled.
+ * The place matters: the same short line under another topic is somebody else's, and would take this one with it. */
+export function withSentLines(base: string, sent: string[], remote: string): string {
+  const lines = splitLines(base);
+  const theirs = splitLines(remote);
+  for (const text of sent) {
+    const ours = hunks(lines, splitLines(text));
+    const other = hunks(lines, theirs);
+    if (!ours || !other) return base;
+    for (const h of ours.reverse()) {
+      const there = other.filter((o) => o.start <= h.end && o.end >= h.start).flatMap((o) => o.lines);
+      const arrived = h.lines.filter((l) => {
+        const i = there.indexOf(l);
+        if (i !== -1) there.splice(i, 1);
+        return i !== -1;
+      });
+      lines.splice(h.end, 0, ...arrived);
+    }
+  }
+  return lines.join("");
+}
+
 export function merge3(base: string, local: string, remote: string): MergeResult {
   const b = splitLines(base);
   const hl = hunks(b, splitLines(local));

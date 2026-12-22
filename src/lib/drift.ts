@@ -20,7 +20,6 @@ import {
   editorApi,
   getTabCleanHash,
   markTabClean,
-  clearTabCleanHash,
   conflictCopies,
   modal,
   showToast,
@@ -30,9 +29,13 @@ import {
   cancelScheduledSave,
   invalidateDiskNotesCache,
   isKeptAsCopy,
+  isOwnFailedWrite,
+  isTextOfDeletedFile,
+  markFileDeleted,
   markKeptAsCopy,
   scheduleCloudPush,
   scheduleSave,
+  settleTab,
 } from "./persistence";
 import { ensureLoaded } from "./notesIndex";
 import { EMPTY_CONTENT_HASH, sha256Hex } from "./hash";
@@ -51,6 +54,7 @@ export function applyContent(tabId: string, content: string, hash: string | null
   next[idx] = { ...next[idx], content };
   tabs.set(next);
   if (hash) markTabClean(tabId, hash);
+  settleTab(next[idx]); // an earlier save of this tab that failed no longer matters (§554)
   if (tabId === get(activeTabId) && editorApi) editorApi.setContent(content, { outside: true });
 }
 
@@ -71,6 +75,11 @@ function driftTarget(): { id: string; filename: string; content: string; clean: 
   const clean = getTabCleanHash(id);
   if (!clean) return null;
   return { id, filename: tab.filename, content: tab.content, clean };
+}
+
+function scheduleTab(tabId: string): void {
+  const tab = get(tabs).find((x) => x.id === tabId);
+  if (tab) scheduleSave(tab);
 }
 
 /** The core of the drift check — run for the active tab on the triggers
@@ -102,7 +111,16 @@ export async function checkActiveTabForDrift(): Promise<void> {
     const now = driftTarget();
     if (!now || now.id !== start.id || now.clean !== start.clean) return;
 
-    if (diskHash === now.clean) return; // Case A — disk matches our baseline
+    if (diskHash === now.clean) {
+      // Case A — disk matches our baseline. Text that was refused because of another version in between, and is in a
+      // conflict copy since, can go into its file after all (§554).
+      const tab = get(tabs).find((x) => x.id === now.id);
+      if (tab && isKeptAsCopy(tab)) {
+        settleTab(tab);
+        scheduleSave(tab);
+      }
+      return;
+    }
 
     // A tab for a note that never existed carries the empty-content baseline;
     // the file still not existing is "nothing changed", not a deletion.
@@ -110,20 +128,24 @@ export async function checkActiveTabForDrift(): Promise<void> {
 
     if (diskHash === null) {
       // File deleted on disk. Either way — local edits or not — keep the
-      // tab's content. Without edits: drop the baseline so it acts like a fresh
-      // unsaved note, and let the next save re-create the file. With edits (§549):
-      // that save is planned now, for a file that must still not exist.
+      // tab's content, as a note that has no file yet: the next save re-creates it, unless it is back by then (§554;
+      // without any baseline that save would overwrite it). With edits (§549) that save is planned now.
       const edited = (await sha256Hex(now.content)) !== now.clean;
       const after = driftTarget();
       if (!after || after.id !== now.id || after.clean !== now.clean) return;
-      if (edited || after.content !== now.content) {
-        markTabClean(now.id, EMPTY_CONTENT_HASH);
-        const tab = get(tabs).find((x) => x.id === now.id);
-        if (tab) scheduleSave(tab);
-      } else {
-        clearTabCleanHash(now.id);
-      }
+      markTabClean(now.id, EMPTY_CONTENT_HASH);
+      if (edited || after.content !== now.content) scheduleTab(now.id);
+      else markFileDeleted(now);
       showToast(get(t)("toast.drift.deletedOnDisk", { filename: now.filename }));
+      return;
+    }
+
+    const own = await isOwnFailedWrite(now.filename, diskHash);
+    if (driftTarget()?.id !== now.id || driftTarget()?.clean !== now.clean) return;
+    if (own) {
+      // Our own save, reported as failed, is what the file has now (§554): what was typed since goes on top of it.
+      markTabClean(now.id, diskHash);
+      scheduleTab(now.id);
       return;
     }
 
@@ -133,10 +155,15 @@ export async function checkActiveTabForDrift(): Promise<void> {
     // save (new baseline), or an edit since we read `now.content`.
     if (!after || after.id !== now.id || after.clean !== now.clean || after.content !== now.content) return;
 
-    if (mine === now.clean) {
+    if (mine === now.clean || isTextOfDeletedFile(now)) {
       // Case B — no local edits, disk moved. Silent reload.
       const { content } = await api.readNoteWithMetadata(now.filename);
-      if (driftTarget()?.id !== now.id) return;
+      const still = driftTarget();
+      if (still?.id !== now.id) return;
+      if (still.content !== now.content || still.clean !== now.clean) {
+        recheckQueued = true; // typed in or saved during the read (§554): decide again, with that text
+        return;
+      }
       applyContent(now.id, content ?? "", diskHash);
       showToast(get(t)("toast.drift.reloadedChanged", { filename: now.filename }));
       return;
@@ -146,8 +173,15 @@ export async function checkActiveTabForDrift(): Promise<void> {
     // autosave so it can't overwrite the disk version while the user
     // decides, then ask.
     cancelScheduledSave(now.id);
-    const { content } = await api.readNoteWithMetadata(now.filename);
-    if (driftTarget()?.id !== now.id) return;
+    const content = await api.readNoteWithMetadata(now.filename).then((r) => r.content, () => undefined);
+    const still = driftTarget();
+    if (content === undefined || still?.id !== now.id || still.clean !== now.clean) {
+      // No question on screen, so the save it stopped is still needed (§554). Another baseline: a save of this tab
+      // landed during the read, so the file has our own text and there is nothing to ask.
+      scheduleTab(now.id);
+      if (still) recheckQueued = true;
+      return;
+    }
     conflictInfo.set({ tabId: now.id, filename: now.filename, diskContent: content ?? "", diskHash });
     modal.set("conflict");
   } finally {
@@ -185,12 +219,14 @@ export async function resolveConflictKeepMine(): Promise<void> {
     // change since then re-opens the prompt instead of being clobbered.
     const meta = await api.writeNote(c.filename, tab.content, c.diskHash, { keepVersion: true });
     markTabClean(c.tabId, meta.contentHash);
+    settleTab(tab);
     invalidateDiskNotesCache();
     scheduleCloudPush();
     void ensureLoaded();
     showToast(get(t)("toast.drift.keptYourVersion", { filename: c.filename }));
   } catch {
     showToast(get(t)("toast.drift.changedAgain", { filename: c.filename }));
+    scheduleTab(c.tabId); // still not in the file, also when the disk refused it: the question comes back (§554)
     await checkActiveTabForDrift();
   }
 }
@@ -237,19 +273,20 @@ export async function resolveConflictSaveCopy(): Promise<void> {
   const c = get(conflictInfo);
   endConflict();
   if (!c) return;
-  const tab = get(tabs).find((t) => t.id === c.tabId);
-  if (!tab) return;
-  const name = conflictCopyName(c.filename);
-  try {
-    await api.writeConflictCopy(name, tab.content);
-    void refreshConflictCopies();
-    invalidateDiskNotesCache();
-    scheduleCloudPush();
-    void ensureLoaded();
-    showToast(get(t)("toast.drift.savedAs", { name }));
-  } catch {
-    showToast(get(t)("toast.drift.couldntSaveCopy", undefined));
-    return;
+  const text = () => get(tabs).find((t) => t.id === c.tabId)?.content;
+  // Once more when typing went on during that (§554): the tab gets the file's text below.
+  for (let kept: string | undefined; text() !== kept; ) {
+    const mine = text();
+    if (mine === undefined) return;
+    if (!(await saveConflictCopy(c.filename, mine))) {
+      scheduleTab(c.tabId); // refused, as the file is still another version: the question comes back
+      return;
+    }
+    kept = mine;
   }
+  cancelScheduledSave(c.tabId);
+  invalidateDiskNotesCache();
+  scheduleCloudPush();
+  void ensureLoaded();
   applyContent(c.tabId, c.diskContent, c.diskHash);
 }

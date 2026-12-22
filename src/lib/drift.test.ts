@@ -646,8 +646,8 @@ describe("conflict resolution and drift detection (§94, §291, §292, spec §6.
       const currentTab = get(tabs).find((t) => t.id === tabId);
       expect(currentTab?.content).toBe(initial);
 
-      // Baseline is dropped
-      expect(getTabCleanHash(tabId)).toBeUndefined();
+      // Baseline is that of a note without a file
+      expect(getTabCleanHash(tabId)).toBe(EMPTY_CONTENT_HASH);
 
       // Toast notification is displayed
       expect(get(toastMessage)).toContain(FILE);
@@ -667,9 +667,9 @@ describe("conflict resolution and drift detection (§94, §291, §292, spec §6.
       // File deleted on disk
       backend.deleteNote(FILE);
       await checkActiveTabForDrift();
-      expect(getTabCleanHash(tabId)).toBeUndefined();
+      expect(getTabCleanHash(tabId)).toBe(EMPTY_CONTENT_HASH);
 
-      // Next save writes without expectedHash and re-creates the file
+      // Next save re-creates the file
       await writeNoteAndInvalidateCache(FILE, initial, { kind: "tabBaseline" });
 
       const onDisk = await invoke("read_note", { filename: FILE });
@@ -678,6 +678,34 @@ describe("conflict resolution and drift detection (§94, §291, §292, spec §6.
       // Baseline is re-established
       const newHash = await sha256Hex(initial);
       expect(getTabCleanHash(tabId)).toBe(newHash);
+    });
+  });
+
+  describe("Deleted on disk, and back again (§554)", () => {
+    async function deletedWhileOpen() {
+      const meta = await invoke("write_note", { filename: FILE, content: "old\n", expectedHash: null });
+      tabs.set([makeTab({ id: "t", filename: FILE, content: "old\n" })]);
+      activeTabId.set("t");
+      markTabClean("t", meta.contentHash!);
+      backend.deleteNote(FILE);
+      await checkActiveTabForDrift();
+      backend.setNote(FILE, "from the phone\n");
+    }
+
+    it("the open tab shows the new file when nothing was typed", async () => {
+      await deletedWhileOpen();
+      await checkActiveTabForDrift();
+      expect(get(modal)).toBe("none");
+      expect(get(tabs)[0].content).toBe("from the phone\n");
+    });
+
+    it("asks when something was typed, and a save does not overwrite the new file", async () => {
+      await deletedWhileOpen();
+      tabs.set([makeTab({ id: "t", filename: FILE, content: "old\ntyped\n" })]);
+      await expect(writeNoteAndInvalidateCache(FILE, "old\ntyped\n", { kind: "tabBaseline" })).rejects.toThrow("conflict");
+      await checkActiveTabForDrift();
+      expect(get(modal)).toBe("conflict");
+      expect(await invoke("read_note", { filename: FILE })).toBe("from the phone\n");
     });
   });
 
@@ -753,6 +781,37 @@ describe("conflict resolution and drift detection (§94, §291, §292, spec §6.
 
 
   // §412: the mock used to keep a version before its compare-and-swap check (storage.rs checks first); fixed.
+  describe("typing while the app is busy with the file (§554)", () => {
+    it("a silent reload does not replace a line typed while the file was being read", async () => {
+      const meta = await invoke("write_note", { filename: FILE, content: "start\n", expectedHash: null });
+      tabs.set([makeTab({ id: "t", filename: FILE, content: "start\n" })]);
+      activeTabId.set("t");
+      markTabClean("t", meta.contentHash!);
+      backend.setNote(FILE, "start\nfrom the laptop\n");
+      const read = apiMock.readNoteWithMetadata.getMockImplementation()!;
+      apiMock.readNoteWithMetadata.mockImplementationOnce(async (filename) => {
+        const result = await read(filename);
+        tabs.update((all) => all.map((x) => ({ ...x, content: "start\ntyped\n" })));
+        return result;
+      });
+      await checkActiveTabForDrift();
+      await vi.waitFor(() => expect(get(modal)).toBe("conflict"));
+      expect(get(tabs)[0].content).toBe("start\ntyped\n");
+    });
+
+    it("Save mine as a copy also keeps what was typed while the copy was written", async () => {
+      await setupConflictState({ localContent: "mine\n" });
+      const write = apiMock.writeConflictCopy.getMockImplementation()!;
+      apiMock.writeConflictCopy.mockImplementationOnce(async (name, content) => {
+        tabs.update((all) => all.map((x) => ({ ...x, content: "mine\nand more\n" })));
+        return write(name, content);
+      });
+      await resolveConflictSaveCopy();
+      expect(apiMock.writeConflictCopy.mock.calls.map((c) => c[1])).toEqual(["mine\n", "mine\nand more\n"]);
+      expect(get(tabs)[0].content).toBe("external edit on disk\n");
+    });
+  });
+
   describe("a refused Keep my version", () => {
     it("does not archive an earlier version if Keep my version fails CAS because the file changed a third time", async () => {
       const filename = FILE;

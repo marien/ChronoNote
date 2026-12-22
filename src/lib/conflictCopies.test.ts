@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { putLinesOver } from "./conflictCopies";
-import { firstLineOf, freeConflictCopyName, noteOfConflictCopy } from "./conflictCopyName";
+import { firstLineOf, freeConflictCopyName, noteOfConflictCopy, noteOfSyncedCopy } from "./conflictCopyName";
 import { diffLines } from "./lineDiff";
 
 describe("putting lines of a conflict copy over into the note (§552)", () => {
@@ -61,5 +61,14 @@ describe("names of conflict copies", () => {
       expect(noteOfConflictCopy(bad), bad).toBeNull();
     }
     expect(firstLineOf("\n  \n  # Call \nmore")).toBe("# Call");
+  });
+});
+
+describe("second files of the OneDrive program (§554)", () => {
+  it("carry a computer's name in capitals after the date", () => {
+    expect(noteOfSyncedCopy("2026-12-03-LAPTOP-4F2K.txt")).toBe("2026-12-03.txt");
+    for (const name of ["2026-12-03.txt", "2026-12-03-notes.txt", "2026-12-03-101010.txt", "LAPTOP.txt"]) {
+      expect(noteOfSyncedCopy(name), name).toBeNull();
+    }
   });
 });

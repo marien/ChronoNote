@@ -50,7 +50,7 @@ function formatErrorWithStack(err: unknown, fallbackMsg?: string): string {
 
 function notifyUnexpectedError() {
   const now = Date.now();
-  if (now - lastErrorToastTime >= 60000) {
+  if (Math.abs(now - lastErrorToastTime) >= 60000) {
     lastErrorToastTime = now;
     showToast(get(t)("toast.unexpectedError", undefined));
   }

@@ -12,6 +12,7 @@ use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use chrono::{Datelike, Local, NaiveDateTime, TimeZone, Timelike};
 use ts_rs::TS;
+use super::conflicts::synced_copy_of;
 use super::disk::{NOTE_LOCK, atomic_write, quarantine_corrupt_file, resolve_workspace_path};
 use super::notes::{CONFLICTS_DIRNAME, is_valid_conflict_filename, is_valid_note_filename, normalize_note_text};
 use super::phone::{SAVED_SEARCHES_FILENAME, per_folder_path_at};
@@ -155,6 +156,8 @@ fn scan_at(root: &Path, keep: bool) -> Result<Scan, String> {
         let Some(name) = entry.file_name().to_str().map(String::from) else { continue };
         if is_valid_note_filename(&name) || name == SAVED_SEARCHES_FILENAME {
             paths.push((name, entry.path()));
+        } else if synced_copy_of(&name).is_some() {
+            paths.push((format!("{CONFLICTS_DIRNAME}/{name}"), entry.path()));
         }
     }
     match fs::read_dir(root.join(CONFLICTS_DIRNAME)) {
