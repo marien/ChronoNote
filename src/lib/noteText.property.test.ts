@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { normalizeNoteText } from "./noteText";
 
 const realisticNoteTextArb = fc
@@ -36,8 +36,8 @@ const textWithBomAndCrArb = fc
   });
 
 describe("normalizeNoteText properties (fast-check)", () => {
-  it("is idempotent (100 runs)", () => {
-    fc.assert(
+  it("is idempotent (100 runs)", async () => {
+    await fc.assert(
       fc.property(textWithBomAndCrArb, (text) => {
         const once = normalizeNoteText(text);
         const twice = normalizeNoteText(once);
@@ -47,8 +47,8 @@ describe("normalizeNoteText properties (fast-check)", () => {
     );
   });
 
-  it("output has no \\r (100 runs)", () => {
-    fc.assert(
+  it("output has no \\r (100 runs)", async () => {
+    await fc.assert(
       fc.property(textWithBomAndCrArb, (text) => {
         const normalized = normalizeNoteText(text);
         expect(normalized.includes("\r")).toBe(false);
@@ -57,8 +57,8 @@ describe("normalizeNoteText properties (fast-check)", () => {
     );
   });
 
-  it("output has no leading BOM (100 runs)", () => {
-    fc.assert(
+  it("output has no leading BOM (100 runs)", async () => {
+    await fc.assert(
       fc.property(textWithBomAndCrArb, (text) => {
         const normalized = normalizeNoteText(text);
         expect(normalized.startsWith("\uFEFF")).toBe(false);
@@ -67,8 +67,8 @@ describe("normalizeNoteText properties (fast-check)", () => {
     );
   });
 
-  it("normalising a text with CRLF equals normalising it with LF (100 runs)", () => {
-    fc.assert(
+  it("normalising a text with CRLF equals normalising it with LF (100 runs)", async () => {
+    await fc.assert(
       fc.property(textWithBomAndCrArb, (text) => {
         const withCrlf = text.replace(/\r?\n/g, "\r\n");
         const withLf = text.replace(/\r?\n/g, "\n");

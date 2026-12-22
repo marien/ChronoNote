@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { tokenizeLine, type Token } from "./tokenize";
 
 const realisticLineArb = fc
@@ -147,8 +147,8 @@ function assertTokenInvariants(line: string, tokens: readonly Token[]) {
 }
 
 describe("tokenizeLine properties (fast-check)", () => {
-  it("never throws and preserves documented invariants for arbitrary unicode strings (500 runs)", () => {
-    fc.assert(
+  it("never throws and preserves documented invariants for arbitrary unicode strings (500 runs)", async () => {
+    await fc.assert(
       fc.property(fc.string(), (line: string) => {
         const tokens = tokenizeLine(line);
         assertTokenInvariants(line, tokens);
@@ -157,8 +157,8 @@ describe("tokenizeLine properties (fast-check)", () => {
     );
   });
 
-  it("never throws and preserves documented invariants for strings with tabs, \\r, control chars (500 runs)", () => {
-    fc.assert(
+  it("never throws and preserves documented invariants for strings with tabs, \\r, control chars (500 runs)", async () => {
+    await fc.assert(
       fc.property(
         fc.string({
           unit: fc.constantFrom(" ", "\t", "\r", "\n", "#", "v", ">", "x", "o", ".", ",", "-", "*", "!", "=", ">", "@", "(", ")", "a", "1", "☕", "\0", "z"),
@@ -172,8 +172,8 @@ describe("tokenizeLine properties (fast-check)", () => {
     );
   });
 
-  it("never throws and preserves documented invariants for very long lines (500 runs)", () => {
-    fc.assert(
+  it("never throws and preserves documented invariants for very long lines (500 runs)", async () => {
+    await fc.assert(
       fc.property(
         fc.string({
           unit: fc.constantFrom("a", " ", "#", "=>", "@", "(", ")", "\t", "\r", "1"),
@@ -189,8 +189,8 @@ describe("tokenizeLine properties (fast-check)", () => {
     );
   });
 
-  it("never throws and preserves documented invariants for realistic note lines (500 runs)", () => {
-    fc.assert(
+  it("never throws and preserves documented invariants for realistic note lines (500 runs)", async () => {
+    await fc.assert(
       fc.property(realisticLineArb, (line: string) => {
         const tokens = tokenizeLine(line);
         assertTokenInvariants(line, tokens);
@@ -199,7 +199,7 @@ describe("tokenizeLine properties (fast-check)", () => {
     );
   });
 
-  it("tokens stay sorted by from and never overlap on random lines that contain by: (500 runs)", () => {
+  it("tokens stay sorted by from and never overlap on random lines that contain by: (500 runs)", async () => {
     const linesWithByArb = fc
       .record({
         indent: fc.constantFrom("", " ", "  "),
@@ -230,7 +230,7 @@ describe("tokenizeLine properties (fast-check)", () => {
       })
       .map(({ indent, prefix, pre, by, post, follow }) => `${indent}${prefix}${pre} ${by} ${post}${follow}`);
 
-    fc.assert(
+    await fc.assert(
       fc.property(linesWithByArb, (line: string) => {
         const tokens = tokenizeLine(line);
         assertTokenInvariants(line, tokens);

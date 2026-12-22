@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { deleteLine, moveLineDown, moveLineUp } from "@codemirror/commands";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { createTestEditor } from "./testing/testEditor";
 
@@ -424,8 +424,8 @@ function lineStartOffset(lines: string[], lineIdx: number): number {
 
 // 30 s: about 2 s alone, but 5-11 s beside a browser suite and coder runs (2026-11-15).
 describe("Numbered list properties (docs/spec.md §2.4)", { timeout: 30_000 }, () => {
-  it("keeps numbering consecutive, dotted prefixes matched, and text intact on Tab / Shift-Tab / Enter / Backspace / deleteLine / moveLine", () => {
-    fc.assert(
+  it("keeps numbering consecutive, dotted prefixes matched, and text intact on Tab / Shift-Tab / Enter / Backspace / deleteLine / moveLine", async () => {
+    await fc.assert(
       fc.property(
         generatedListDocArb,
         fc.constantFrom<
@@ -525,8 +525,8 @@ describe("Numbered list properties (docs/spec.md §2.4)", { timeout: 30_000 }, (
     }
   });
 
-  it("handles two-step operation sequences (including selection Tab/Shift-Tab and same-indent bullets)", () => {
-    fc.assert(
+  it("handles two-step operation sequences (including selection Tab/Shift-Tab and same-indent bullets)", async () => {
+    await fc.assert(
       fc.property(
         generatedListDocArb,
         fc.nat(100),

@@ -584,3 +584,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §559 The phone: large enough to tap, one kind of sheet
 - §560 Blue buttons on the website
 - §561 A new icon
+- §562 Dependency batch: Tauri 2.13.1, Svelte 5.61, fast-check 5
