@@ -43,7 +43,7 @@ test("typing is saved to the file on disk", async () => {
 /** T1 (§556): the note is drawn in the font the style asks for, not in WebView2's own `monospace`. Asked of the browser
  * itself, since the computed style only says what was requested. */
 test("the note is drawn in the app's own font", async () => {
-  const page = (globalThis as any).__page as Page;
+  const page = (globalThis as unknown as { __page: Page }).__page;
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("DOM.enable");
   await cdp.send("CSS.enable");
