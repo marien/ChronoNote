@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { renumberLists } from "../numberedLists";
 import { createTestEditor, type TestEditor } from "../testing/testEditor";
@@ -145,8 +145,8 @@ const actionArb: fc.Arbitrary<RandomAction> = fc.oneof(
 );
 
 describe("Random typing against the real editor", { timeout: 60_000 }, () => {
-  it("preserves selection bounds, LF-only text, full undo, and renumber stability across random sequences", () => {
-    fc.assert(
+  it("preserves selection bounds, LF-only text, full undo, and renumber stability across random sequences", async () => {
+    await fc.assert(
       fc.property(
         startDocArb,
         fc.nat(10_000),

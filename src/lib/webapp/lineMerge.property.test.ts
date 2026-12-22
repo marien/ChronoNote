@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { merge3 } from "./lineMerge";
 
 const realisticLineArb = fc.oneof(
@@ -27,8 +27,8 @@ const noteTextArb = fc
   .map((lines) => (lines.length === 0 ? "" : lines.map((l) => (l.endsWith("\n") ? l : `${l}\n`)).join("")));
 
 describe("merge3 properties (fast-check)", () => {
-  it("merge3(a, a, b) gives b without conflict (100 runs)", () => {
-    fc.assert(
+  it("merge3(a, a, b) gives b without conflict (100 runs)", async () => {
+    await fc.assert(
       fc.property(noteTextArb, noteTextArb, (a, b) => {
         const result = merge3(a, a, b);
         expect(result).toEqual({ type: "clean", content: b });
@@ -37,8 +37,8 @@ describe("merge3 properties (fast-check)", () => {
     );
   });
 
-  it("merge3(a, b, a) gives b without conflict (100 runs)", () => {
-    fc.assert(
+  it("merge3(a, b, a) gives b without conflict (100 runs)", async () => {
+    await fc.assert(
       fc.property(noteTextArb, noteTextArb, (a, b) => {
         const result = merge3(a, b, a);
         expect(result).toEqual({ type: "clean", content: b });
@@ -47,8 +47,8 @@ describe("merge3 properties (fast-check)", () => {
     );
   });
 
-  it("merge3(a, b, b) gives b without conflict (100 runs)", () => {
-    fc.assert(
+  it("merge3(a, b, b) gives b without conflict (100 runs)", async () => {
+    await fc.assert(
       fc.property(noteTextArb, noteTextArb, (a, b) => {
         const result = merge3(a, b, b);
         expect(result).toEqual({ type: "clean", content: b });
@@ -57,8 +57,8 @@ describe("merge3 properties (fast-check)", () => {
     );
   });
 
-  it("merges different, far apart lines without conflict, keeping both changes (100 runs)", () => {
-    fc.assert(
+  it("merges different, far apart lines without conflict, keeping both changes (100 runs)", async () => {
+    await fc.assert(
       fc.property(
         fc.array(realisticLineArb, { minLength: 6, maxLength: 16 }),
         fc.string({ minLength: 1, maxLength: 15 }),
@@ -100,10 +100,10 @@ describe("merge3 properties (fast-check)", () => {
     );
   });
 
-  it("two additions at one spot: every line of both is there, a shared beginning once (300 runs)", () => {
+  it("two additions at one spot: every line of both is there, a shared beginning once (300 runs)", async () => {
     const line = fc.stringMatching(/^[a-z]{1,3}$/).map((x) => `${x}\n`);
     const lines = fc.array(line, { maxLength: 6 });
-    fc.assert(
+    await fc.assert(
       fc.property(lines, lines, lines, (shared, mine, theirs) => {
         const base = "= A\n= B\n";
         const put = (x: string[]) => `= A\n${x.join("")}= B\n`;

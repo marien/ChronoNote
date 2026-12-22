@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { countOpenActionsInText, deferOpenActionsInText } from "./paste";
 
 const realisticNoteTextArb = fc
@@ -25,8 +25,8 @@ const realisticNoteTextArb = fc
 const generalTextArb = fc.oneof(fc.string(), realisticNoteTextArb);
 
 describe("deferOpenActionsInText properties (fast-check)", () => {
-  it("is idempotent after one application (100 runs)", () => {
-    fc.assert(
+  it("is idempotent after one application (100 runs)", async () => {
+    await fc.assert(
       fc.property(generalTextArb, (text) => {
         const once = deferOpenActionsInText(text);
         const twice = deferOpenActionsInText(once);
@@ -36,8 +36,8 @@ describe("deferOpenActionsInText properties (fast-check)", () => {
     );
   });
 
-  it("the number of lines is unchanged (100 runs)", () => {
-    fc.assert(
+  it("the number of lines is unchanged (100 runs)", async () => {
+    await fc.assert(
       fc.property(generalTextArb, (text) => {
         const deferred = deferOpenActionsInText(text);
         expect(deferred.split("\n").length).toBe(text.split("\n").length);
@@ -46,8 +46,8 @@ describe("deferOpenActionsInText properties (fast-check)", () => {
     );
   });
 
-  it("a text without open actions is unchanged (100 runs)", () => {
-    fc.assert(
+  it("a text without open actions is unchanged (100 runs)", async () => {
+    await fc.assert(
       fc.property(generalTextArb, (text) => {
         if (countOpenActionsInText(text) === 0) {
           expect(deferOpenActionsInText(text)).toBe(text);
@@ -57,8 +57,8 @@ describe("deferOpenActionsInText properties (fast-check)", () => {
     );
   });
 
-  it("only documented forms (# to > and o to ,) change (100 runs)", () => {
-    fc.assert(
+  it("only documented forms (# to > and o to ,) change (100 runs)", async () => {
+    await fc.assert(
       fc.property(generalTextArb, (text) => {
         const deferred = deferOpenActionsInText(text);
 

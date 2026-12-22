@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll, vi } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { get } from "svelte/store";
 
 /** R1 / S1: the notes index is the old rule, after every event. The old rule: a note with an open non-scratchpad tab
@@ -233,7 +233,7 @@ function checkIndex(index: NotesIndex, model: Model, where: string) {
 describe("the notes index equals today's rule after every event", { timeout: 30_000 }, () => {
   it("holds for random disks and random event sequences", async () => {
     await fc.assert(
-      fc.asyncProperty(scenarioArb, async ({ initial, events }) => {
+      fc.property(scenarioArb, async ({ initial, events }) => {
         const started = performance.now();
         // a fresh session
         flags.deleteConflict = false;

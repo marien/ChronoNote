@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { parseNumberedItem, renumberAfterInsert, type NumberedItem } from "./tokens";
 
 const numberedItemArb = fc
@@ -34,8 +34,8 @@ const arbitraryLineArb = fc.oneof(
 );
 
 describe("renumberAfterInsert properties (fast-check)", () => {
-  it("never changes a line that is not a numbered list item (100 runs)", () => {
-    fc.assert(
+  it("never changes a line that is not a numbered list item (100 runs)", async () => {
+    await fc.assert(
       fc.property(fc.array(arbitraryLineArb, { minLength: 0, maxLength: 25 }), numberedItemArb, (following, item) => {
         const rewrites = renumberAfterInsert(following, item);
 
@@ -68,8 +68,8 @@ describe("renumberAfterInsert properties (fast-check)", () => {
     );
   });
 
-  it("bumps contiguous colliding siblings by one and leaves non-colliding items untouched (100 runs)", () => {
-    fc.assert(
+  it("bumps contiguous colliding siblings by one and leaves non-colliding items untouched (100 runs)", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 20 }), // start number for inserted item
         fc.integer({ min: 1, max: 8 }), // number of colliding consecutive following items
@@ -105,8 +105,8 @@ describe("renumberAfterInsert properties (fast-check)", () => {
     );
   });
 
-  it("stops walk at blank lines and shallower indentations (100 runs)", () => {
-    fc.assert(
+  it("stops walk at blank lines and shallower indentations (100 runs)", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 10 }),
         fc.constantFrom("." as const, ")" as const),

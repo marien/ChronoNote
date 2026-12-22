@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { sha256Hex } from "./hash";
 import { normalizeNoteText } from "./noteText";
 import { installIdbStub } from "./testing/idbStub";
@@ -101,7 +101,7 @@ const typedCharArb = fc.constantFrom("a", "Z", "5", " ", "\t", "!", "\u0301", "\
 describe("round trip of file bytes properties (fast-check)", { timeout: 30_000 }, () => {
   it("normalisation matches storage.rs rules across MockBackend (150 runs)", async () => {
     await fc.assert(
-      fc.asyncProperty(rawNoteFileArb(true), async (raw) => {
+      fc.property(rawNoteFileArb(true), async (raw) => {
         const expected = expectedNormalized(raw);
         expect(normalizeNoteText(raw)).toBe(expected);
 
@@ -126,7 +126,7 @@ describe("round trip of file bytes properties (fast-check)", { timeout: 30_000 }
     installIdbStub();
     const web = new WebBackend("0.0.0");
     await fc.assert(
-      fc.asyncProperty(rawNoteFileArb(true), async (raw) => {
+      fc.property(rawNoteFileArb(true), async (raw) => {
         const expected = expectedNormalized(raw);
         sessionStorage.clear();
         const mock = new MockBackend({ notes: { [FILENAME]: raw } });
@@ -148,7 +148,7 @@ describe("round trip of file bytes properties (fast-check)", { timeout: 30_000 }
 
   it("open -> editor (type nothing) -> save -> reload preserves normalised bytes and leaves clean LF files byte-identical (150 runs)", async () => {
     await fc.assert(
-      fc.asyncProperty(rawNoteFileArb(true), async (raw) => {
+      fc.property(rawNoteFileArb(true), async (raw) => {
         const expected = expectedNormalized(raw);
         sessionStorage.clear();
         const mock = new MockBackend({ notes: { [FILENAME]: raw } });
@@ -180,7 +180,7 @@ describe("round trip of file bytes properties (fast-check)", { timeout: 30_000 }
 
   it("open -> type one character at a random code-point boundary -> save -> reload adds only that character (150 runs)", async () => {
     await fc.assert(
-      fc.asyncProperty(rawNoteFileArb(false), fc.nat(), typedCharArb, async (raw, posSeed, ch) => {
+      fc.property(rawNoteFileArb(false), fc.nat(), typedCharArb, async (raw, posSeed, ch) => {
         const expectedBefore = expectedNormalized(raw);
         sessionStorage.clear();
         const mock = new MockBackend({ notes: { [FILENAME]: raw } });

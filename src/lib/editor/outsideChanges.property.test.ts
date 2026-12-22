@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { ChangeSet, EditorSelection, Transaction } from "@codemirror/state";
 import { editorChanges } from "./editorChanges";
 import { createTestEditor, type TestEditor } from "../testing/testEditor";
@@ -181,8 +181,8 @@ function applyEditOp(doc: string, op: OutsideEditOp): string {
 }
 
 describe("outside changes properties (fast-check)", () => {
-  it("produces valid non-splitting changes, exact new text, valid mapped caret, and Ctrl+Z never undoes it (250 runs)", () => {
-    fc.assert(
+  it("produces valid non-splitting changes, exact new text, valid mapped caret, and Ctrl+Z never undoes it (250 runs)", async () => {
+    await fc.assert(
       fc.property(
         docArb,
         fc.nat(),
@@ -232,9 +232,9 @@ describe("outside changes properties (fast-check)", () => {
     );
   });
 
-  it("keeps the caret on the exact same text when edits occur on other lines or on one side of the target (200 runs)", () => {
+  it("keeps the caret on the exact same text when edits occur on other lines or on one side of the target (200 runs)", async () => {
     const targetWord = "ANCHOR\uD83D\uDCC5WORD";
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(lineArb, { minLength: 1, maxLength: 4 }),
         fc.array(lineArb, { minLength: 1, maxLength: 4 }),
@@ -280,8 +280,8 @@ describe("outside changes properties (fast-check)", () => {
     );
   });
 
-  it("Ctrl+Z undoes an earlier user edit while keeping a subsequent outside edit (150 runs)", () => {
-    fc.assert(
+  it("Ctrl+Z undoes an earlier user edit while keeping a subsequent outside edit (150 runs)", async () => {
+    await fc.assert(
       fc.property(
         fc.array(lineArb, { minLength: 2, maxLength: 6 }),
         fc.constantFrom("X", "hello", "\uD83D\uDE00"),
