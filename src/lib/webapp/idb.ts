@@ -30,6 +30,7 @@ export const IDB_META_KEYS = {
   ONEDRIVE_ADVANCED: "onedrive_advanced",
   ONEDRIVE_STATUS: "onedrive_status",
   ONEDRIVE_TEXT_FORMAT: "onedrive_text_format",
+  TRASH: "trash",
 } as const;
 
 export function openDb(name: string, version: number, storeNames: string[]): Promise<IDBDatabase> {
@@ -58,20 +59,54 @@ export function idbGet<T>(db: IDBDatabase, store: string, key: IDBValidKey): Pro
   });
 }
 
-export function idbPut(db: IDBDatabase, store: string, key: IDBValidKey, value: unknown): Promise<void> {
+export interface IdbWriter {
+  get<T>(store: string, key: IDBValidKey): Promise<T | undefined>;
+  put(store: string, key: IDBValidKey, value: unknown): Promise<void>;
+  delete(store: string, key: IDBValidKey): Promise<void>;
+  clear(store: string): Promise<void>;
+}
+
+/** Runs `work` in one write transaction over `stores`: everything it writes is stored, or nothing is, also when the
+ * browser stops halfway (§550). Resolves once the data is on disk (`strict`; a request's own `success` comes earlier,
+ * before the transaction can still fail). `work` may only wait for the writer's own calls: IndexedDB ends the
+ * transaction as soon as nothing in it is running. */
+export function idbTransaction<T>(db: IDBDatabase, stores: string[], work: (w: IdbWriter) => Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
-    const req = tx(db, store, "readwrite").put(value, key);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error ?? new Error(`IndexedDB put failed: ${store}/${String(key)}`));
+    const t = db.transaction(stores, "readwrite", { durability: "strict" });
+    let result: T;
+    let failure: unknown;
+    const done = <R>(req: IDBRequest): Promise<R> =>
+      new Promise((ok, fail) => {
+        req.onsuccess = () => ok(req.result as R);
+        req.onerror = () => fail(req.error);
+      });
+    t.oncomplete = () => (failure === undefined ? resolve(result) : reject(failure));
+    t.onabort = () => reject(failure ?? t.error ?? new Error(`IndexedDB write failed: ${stores.join(", ")}`));
+    work({
+      get: (store, key) => done(t.objectStore(store).get(key)),
+      put: (store, key, value) => done(t.objectStore(store).put(value, key)),
+      delete: (store, key) => done(t.objectStore(store).delete(key)),
+      clear: (store) => done(t.objectStore(store).clear()),
+    }).then(
+      (r) => (result = r),
+      (e) => {
+        failure = e ?? new Error("IndexedDB write failed");
+        try {
+          t.abort();
+        } catch {
+          reject(failure); // already over
+        }
+      },
+    );
   });
 }
 
+export function idbPut(db: IDBDatabase, store: string, key: IDBValidKey, value: unknown): Promise<void> {
+  return idbTransaction(db, [store], (w) => w.put(store, key, value));
+}
+
 export function idbDelete(db: IDBDatabase, store: string, key: IDBValidKey): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const req = tx(db, store, "readwrite").delete(key);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error ?? new Error(`IndexedDB delete failed: ${store}/${String(key)}`));
-  });
+  return idbTransaction(db, [store], (w) => w.delete(store, key));
 }
 
 export function idbGetAllKeys(db: IDBDatabase, store: string): Promise<IDBValidKey[]> {
@@ -106,9 +141,5 @@ export function idbGetAllEntries<T>(db: IDBDatabase, store: string): Promise<[ID
 }
 
 export function idbClear(db: IDBDatabase, store: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const req = tx(db, store, "readwrite").clear();
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error ?? new Error(`IndexedDB clear failed: ${store}`));
-  });
+  return idbTransaction(db, [store], (w) => w.clear(store));
 }

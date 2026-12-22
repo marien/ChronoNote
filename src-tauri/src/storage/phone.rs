@@ -69,8 +69,13 @@ pub(super) fn read_phone_inbox_at(root: &Path) -> Result<Option<String>, String>
 /// first 16 hex digits of the SHA-256 of the folder's path), outside OneDrive on purpose: a second
 /// machine syncing the same notes must not inherit what this one handled.
 fn phone_ledger_path_at(data_dir: &Path, notes_dir: &Path) -> PathBuf {
+    per_folder_path_at(data_dir, "phone-companion", notes_dir)
+}
+
+/// `<data dir>/<kind>/<key>.json`, with the first 16 hex digits of the SHA-256 of the notes folder's path as the key.
+pub(super) fn per_folder_path_at(data_dir: &Path, kind: &str, notes_dir: &Path) -> PathBuf {
     let key = hash_bytes(notes_dir.to_string_lossy().as_bytes());
-    data_dir.join("phone-companion").join(format!("{}.json", &key[..16]))
+    data_dir.join(kind).join(format!("{}.json", &key[..16]))
 }
 
 pub(super) fn read_phone_ledger_at(data_dir: &Path, notes_dir: &Path) -> Result<Option<String>, String> {

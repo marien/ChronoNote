@@ -2,7 +2,9 @@
   import {
     backendKind,
     dismissedInfoBars,
+    heldRemovals,
     justUpdatedToVersion,
+    modal,
     oneDriveSignInExpired,
     syncConflicts,
     updateAvailableVersion,
@@ -21,6 +23,7 @@
         backendKind: $backendKind,
         syncConflictsCount: $syncConflicts.length,
         phoneConflictsCount: $phoneConflicts.length,
+        heldRemovalsCount: $heldRemovals.length,
         oneDriveSignInExpired: $oneDriveSignInExpired,
         updateStatus: $updateStatus,
         updateAvailableVersion: $updateAvailableVersion,
@@ -28,6 +31,7 @@
         callbacks: {
           openSyncConflicts: controller.openSyncConflicts,
           openPhoneChanges,
+          openHeldRemovals: () => modal.set("heldRemovals"),
           signInAgain: controller.signInAgain,
           openAbout: controller.openAbout,
           openJustUpdatedReleaseNotes: controller.openJustUpdatedReleaseNotes,
@@ -36,6 +40,7 @@
         translate: {
           conflictsText: (count: number) => $t("statusBar.conflicts.count", { count }),
           phoneConflictsText: (count: number) => $t("infoBar.phoneConflicts", { count }),
+          heldRemovalsText: (count: number) => $t("infoBar.heldRemovals", { count }),
           resolveLabel: () => $t("infoBar.resolve"),
           reviewLabel: () => $t("infoBar.review"),
           signInExpiredText: () => $t("infoBar.signInExpired"),

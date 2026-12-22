@@ -77,6 +77,9 @@ export interface TauriCommands {
   /** Phone companion: the ledger of handled requests, in the app's data dir per notes folder (not in OneDrive). */
   read_phone_ledger: { args: NoArgs; returns: string | null };
   write_phone_ledger: { args: { content: string }; returns: void };
+  /** §549: text that could not be saved, in the app's data dir per notes folder (web app: localStorage). */
+  read_unsaved_notes: { args: NoArgs; returns: string | null };
+  write_unsaved_notes: { args: { content: string }; returns: void };
   read_tab_session: { args: NoArgs; returns: TabSession | null };
   write_tab_session: {
     args: {
@@ -189,6 +192,9 @@ export interface TauriCommands {
     args: NoArgs;
     returns: Record<string, string>;
   };
+  /** §550: notes of a large removal in OneDrive that waits for the user. */
+  web_held_removals: { args: NoArgs; returns: string[] };
+  web_resolve_removals: { args: { remove: boolean }; returns: void };
   web_check_browser_notes: {
     args: NoArgs;
     returns: { count: number; filenames: string[] };

@@ -8,7 +8,7 @@
  * (which is itself a caller). */
 import { get } from "svelte/store";
 import * as api from "./tauriApi";
-import { dismissedInfoBars, oneDriveAccount, oneDriveConnecting, oneDriveFolder, oneDriveSignInExpired, oneDriveSyncing, showToast, syncConflicts, syncHealthPopoverOpen } from "./stores";
+import { backendKind, dismissedInfoBars, heldRemovals, oneDriveAccount, oneDriveConnecting, oneDriveFolder, oneDriveSignInExpired, oneDriveSyncing, showToast, syncConflicts, syncHealthPopoverOpen } from "./stores";
 import { openSettingsOnNotesFolder } from "./menu";
 import { SIGN_IN_EXPIRED_MESSAGE } from "./signInExpired";
 import { checkActiveTabForDrift } from "./drift";
@@ -46,6 +46,10 @@ export async function refreshSyncConflicts(): Promise<void> {
     const prev = get(syncConflicts);
     // Skip identical results so the status chip doesn't re-render every poll.
     if (JSON.stringify(prev) !== JSON.stringify(next)) syncConflicts.set(next);
+    if (get(backendKind) === "web") {
+      const removals = await api.webHeldRemovals();
+      if (JSON.stringify(get(heldRemovals)) !== JSON.stringify(removals)) heldRemovals.set(removals);
+    }
   } catch {
     /* not on a backend that has this (or transient) — leave as is */
   }

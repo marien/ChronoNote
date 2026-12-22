@@ -666,6 +666,24 @@ export const pl = {
   "unsavedScratchpads.confirmDiscardQuit": () => "Odrzuć i wyjdź",
   "unsavedScratchpads.confirmDiscardSwitch": () => "Odrzuć i przełącz",
 
+  "unsavedNotes.title": () => "Jeszcze niezapisane",
+  "unsavedNotes.lead": () => "ChronoNote nie zapisał najnowszego tekstu z:",
+  "unsavedNotes.kept": () => "Tekst jest przechowywany na tym urządzeniu i wróci do notatki przy następnym uruchomieniu.",
+  "unsavedNotes.notKept": () => "Tekstu nie udało się przechować także na tym urządzeniu. Najpierw zapisz kopię.",
+  "unsavedNotes.stillFailing": ({ count }) => `Nadal niezapisane (ponowne próby: ${count}).`,
+  "unsavedNotes.retry": () => "Spróbuj ponownie",
+  "unsavedNotes.saveCopy": () => "Zapisz kopię…",
+  "unsavedNotes.closeAnyway": () => "Zamknij mimo to",
+  "unsavedNotes.updateAnyway": () => "Aktualizuj mimo to",
+  "unsavedNotes.switchAnyway": () => "Przełącz mimo to",
+
+  "infoBar.heldRemovals": ({ count }) => `Brak ${count} notatek w OneDrive`,
+  "heldRemovals.title": () => "Usunięte z OneDrive",
+  "heldRemovals.lead": () => "Tych notatek nie ma już w OneDrive. Nadal są na tym urządzeniu.",
+  "heldRemovals.more": ({ count }) => `i jeszcze ${count}`,
+  "heldRemovals.keep": () => "Zachowaj",
+  "heldRemovals.remove": () => "Przenieś do kosza",
+
   "droppedNotes.ariaLabel": () => "Różnice w upuszczonych notatkach",
   "droppedNotes.hasNoteHint.before": () => "Masz już notatkę na dzień",
   "droppedNotes.hasNoteHint.after": () =>
@@ -856,6 +874,7 @@ export const pl = {
   "toast.boot.failedToSave.statusBarVisible": () =>
     "Nie udało się zapisać ustawienia paska stanu",
   "toast.boot.failedToSave.tabLabelStyle": () => "Nie udało się zapisać ustawienia etykiet kart",
+  "toast.boot.unsavedPutBack": ({ filenames }) => `Niezapisany tekst z ostatniego razu jest znowu w ${filenames}`,
   "toast.boot.couldntOpenNotes": ({ filenames }) => `Nie udało się otworzyć tych notatek, więc pozostają zamknięte: ${filenames}`,
   "toast.calendarSync.noMeetingsOn": ({ date }) => `Brak spotkań w dniu ${date}.`,
   "toast.calendarSync.synced": () => "Kalendarz zsynchronizowany.",

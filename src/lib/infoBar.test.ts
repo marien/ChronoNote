@@ -6,12 +6,14 @@ function createMockState(overrides: Partial<InfoBarState> = {}): InfoBarState {
     backendKind: "desktop",
     syncConflictsCount: 0,
     phoneConflictsCount: 0,
+    heldRemovalsCount: 0,
     oneDriveSignInExpired: false,
     updateStatus: "idle",
     updateAvailableVersion: null,
     justUpdatedToVersion: null,
     callbacks: {
       openSyncConflicts: vi.fn(),
+      openHeldRemovals: vi.fn(),
       openPhoneChanges: vi.fn(),
       signInAgain: vi.fn(),
       openAbout: vi.fn(),
@@ -20,6 +22,7 @@ function createMockState(overrides: Partial<InfoBarState> = {}): InfoBarState {
     },
     translate: {
       conflictsText: (count: number) => `${count} sync conflicts`,
+      heldRemovalsText: (count: number) => `${count} removed`,
       phoneConflictsText: (count: number) => `${count} phone conflicts`,
       resolveLabel: () => "Resolve",
       reviewLabel: () => "Review",
@@ -35,6 +38,12 @@ function createMockState(overrides: Partial<InfoBarState> = {}): InfoBarState {
 }
 
 describe("pickInfoBar", () => {
+  it("shows a held removal below sync conflicts and above phone conflicts (§550)", () => {
+    const state = createMockState({ heldRemovalsCount: 12, phoneConflictsCount: 1 });
+    expect(pickInfoBar(state, new Set())).toMatchObject({ key: "held-removals:12", severity: "warning", text: "12 removed" });
+    expect(pickInfoBar({ ...state, syncConflictsCount: 1 }, new Set())?.key).toBe("conflicts:1");
+  });
+
   it("returns null when no notifications are pending", () => {
     const state = createMockState();
     expect(pickInfoBar(state, new Set())).toBeNull();

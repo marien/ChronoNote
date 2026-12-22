@@ -251,6 +251,14 @@ export function writePhoneLedger(content: string): Promise<void> {
   return invoke("write_phone_ledger", { content });
 }
 
+export function readUnsavedNotes(): Promise<string | null> {
+  return invoke("read_unsaved_notes", {});
+}
+
+export function writeUnsavedNotes(content: string): Promise<void> {
+  return invoke("write_unsaved_notes", { content });
+}
+
 export function readAllNotes(): Promise<[string, string][]> {
   return invoke("read_all_notes", {});
 }
@@ -421,6 +429,14 @@ export function saveScratchpadDrafts(drafts: Record<string, string>): Promise<vo
 
 export function loadScratchpadDrafts(): Promise<Record<string, string>> {
   return invoke("load_scratchpad_drafts", {});
+}
+
+export function webHeldRemovals(): Promise<string[]> {
+  return invoke("web_held_removals", {});
+}
+
+export function webResolveRemovals(remove: boolean): Promise<void> {
+  return invoke("web_resolve_removals", { remove });
 }
 
 export function webCheckBrowserNotes(): Promise<{ count: number; filenames: string[] }> {

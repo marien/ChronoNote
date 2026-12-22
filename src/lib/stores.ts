@@ -44,6 +44,8 @@ export type ModalKind =
   | "shortcuts"
   | "about"
   | "unsavedScratchpads"
+  // §549: text that could not be saved, asked about before closing, updating or switching folders.
+  | "unsavedNotes"
   | "conflict"
   | "commandPalette"
   // #56: the top bar's collapsed-action overflow popover — same
@@ -54,6 +56,8 @@ export type ModalKind =
   // OneDrive sync: notes whose local and cloud versions couldn't be
   // merged automatically, waiting on the user's choice.
   | "syncConflicts"
+  // §550: many notes disappeared from OneDrive at once; remove them here too?
+  | "heldRemovals"
   | "phoneChanges"
   // A dropped YYYY-MM-DD.txt that differs from the note already there: the user picks what to keep.
   | "droppedNotes"
@@ -687,6 +691,9 @@ export function clearAllTabCleanHashes() {
 /** §94: the conflict currently awaiting the user's decision, or `null`.
  * Set when the drift check finds the active tab both dirty *and* changed
  * on disk; drives `ConflictModal`. */
+/** §550: notes of a large removal in OneDrive that waits for the user (web app). */
+export const heldRemovals = writable<string[]>([]);
+
 export const conflictInfo = writable<{
   tabId: string;
   filename: string;

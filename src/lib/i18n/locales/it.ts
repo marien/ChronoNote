@@ -658,6 +658,24 @@ export const it = {
   "unsavedScratchpads.confirmDiscardQuit": () => "Elimina ed esci",
   "unsavedScratchpads.confirmDiscardSwitch": () => "Elimina e cambia",
 
+  "unsavedNotes.title": () => "Non ancora salvato",
+  "unsavedNotes.lead": () => "ChronoNote non è riuscito a salvare l'ultimo testo di:",
+  "unsavedNotes.kept": () => "Il testo è conservato su questo dispositivo e tornerà nella nota al prossimo avvio.",
+  "unsavedNotes.notKept": () => "Non è stato possibile conservare il testo nemmeno su questo dispositivo. Salva prima una copia.",
+  "unsavedNotes.stillFailing": ({ count }) => `Ancora non salvato (nuovi tentativi: ${count}).`,
+  "unsavedNotes.retry": () => "Riprova",
+  "unsavedNotes.saveCopy": () => "Salva una copia…",
+  "unsavedNotes.closeAnyway": () => "Chiudi comunque",
+  "unsavedNotes.updateAnyway": () => "Aggiorna comunque",
+  "unsavedNotes.switchAnyway": () => "Cambia comunque",
+
+  "infoBar.heldRemovals": ({ count }) => `${count} note mancanti in OneDrive`,
+  "heldRemovals.title": () => "Rimosse da OneDrive",
+  "heldRemovals.lead": () => "Queste note non sono più in OneDrive. Sono ancora su questo dispositivo.",
+  "heldRemovals.more": ({ count }) => `e altre ${count}`,
+  "heldRemovals.keep": () => "Conservale",
+  "heldRemovals.remove": () => "Sposta nel cestino",
+
   "droppedNotes.ariaLabel": () => "Le note rilasciate differiscono",
   "droppedNotes.hasNoteHint.before": () => "Hai già una nota per",
   "droppedNotes.hasNoteHint.after": () =>
@@ -846,6 +864,7 @@ export const it = {
     "Impossibile salvare la preferenza della barra di stato",
   "toast.boot.failedToSave.tabLabelStyle": () =>
     "Impossibile salvare la preferenza delle etichette delle schede",
+  "toast.boot.unsavedPutBack": ({ filenames }) => `Il testo non salvato dell'ultima volta è di nuovo in ${filenames}`,
   "toast.boot.couldntOpenNotes": ({ filenames }) => `Impossibile aprire queste note, quindi restano chiuse: ${filenames}`,
   "toast.calendarSync.noMeetingsOn": ({ date }) => `Nessuna riunione il ${date}.`,
   "toast.calendarSync.synced": () => "Calendario sincronizzato.",

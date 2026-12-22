@@ -213,6 +213,20 @@ async fn read_phone_ledger(app: AppHandle) -> Result<Option<String>, String> {
 }
 
 #[tauri::command]
+async fn read_unsaved_notes(app: AppHandle) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || storage::read_unsaved_notes(&app))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn write_unsaved_notes(app: AppHandle, content: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || storage::write_unsaved_notes(&app, &content))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 async fn write_phone_ledger(app: AppHandle, content: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || storage::write_phone_ledger(&app, &content))
         .await
@@ -498,6 +512,8 @@ pub fn run() {
             write_saved_searches,
             read_phone_ledger,
             write_phone_ledger,
+            read_unsaved_notes,
+            write_unsaved_notes,
             read_all_notes,
             read_tab_session,
             write_tab_session,

@@ -148,6 +148,8 @@ export function parseTypeScriptCommands(filePath: string): Map<string, string[]>
 
 // Commands implemented only by the browser backend (webBackend.ts / IndexedDB + Graph API), not in Rust.
 const WEB_ONLY = new Set([
+  "web_held_removals",
+  "web_resolve_removals",
   "onedrive_login",
   "onedrive_logout",
   "onedrive_get_account",

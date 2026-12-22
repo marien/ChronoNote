@@ -660,6 +660,24 @@ export const fr = {
   "unsavedScratchpads.confirmDiscardQuit": () => "Supprimer & quitter",
   "unsavedScratchpads.confirmDiscardSwitch": () => "Supprimer & changer",
 
+  "unsavedNotes.title": () => "Pas encore enregistré",
+  "unsavedNotes.lead": () => "ChronoNote n'a pas pu enregistrer le dernier texte de :",
+  "unsavedNotes.kept": () => "Le texte est conservé sur cet appareil et sera remis dans la note au prochain démarrage.",
+  "unsavedNotes.notKept": () => "Le texte n'a pas pu être conservé sur cet appareil non plus. Enregistrez d'abord une copie.",
+  "unsavedNotes.stillFailing": ({ count }) => `Toujours pas enregistré (${count} nouvelles tentatives).`,
+  "unsavedNotes.retry": () => "Réessayer",
+  "unsavedNotes.saveCopy": () => "Enregistrer une copie…",
+  "unsavedNotes.closeAnyway": () => "Fermer quand même",
+  "unsavedNotes.updateAnyway": () => "Mettre à jour quand même",
+  "unsavedNotes.switchAnyway": () => "Changer quand même",
+
+  "infoBar.heldRemovals": ({ count }) => `${count} notes absentes de OneDrive`,
+  "heldRemovals.title": () => "Supprimées de OneDrive",
+  "heldRemovals.lead": () => "Ces notes ne sont plus dans OneDrive. Elles sont encore sur cet appareil.",
+  "heldRemovals.more": ({ count }) => `et ${count} autres`,
+  "heldRemovals.keep": () => "Les garder",
+  "heldRemovals.remove": () => "Mettre à la corbeille",
+
   "droppedNotes.ariaLabel": () => "Différences dans les notes déposées",
   "droppedNotes.hasNoteHint.before": () => "Vous avez déjà une note pour le",
   "droppedNotes.hasNoteHint.after": () =>
@@ -849,6 +867,7 @@ export const fr = {
     "Échec de l'enregistrement de la préférence de barre d'état",
   "toast.boot.failedToSave.tabLabelStyle": () =>
     "Échec de l’enregistrement du style des libellés d’onglets",
+  "toast.boot.unsavedPutBack": ({ filenames }) => `Le texte non enregistré de la dernière fois est de retour dans ${filenames}`,
   "toast.boot.couldntOpenNotes": ({ filenames }) => `Impossible d'ouvrir ces notes ; elles restent fermées : ${filenames}`,
   "toast.calendarSync.noMeetingsOn": ({ date }) => `Aucune réunion le ${date}.`,
   "toast.calendarSync.synced": () => "Calendrier synchronisé.",

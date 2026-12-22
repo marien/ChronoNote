@@ -643,6 +643,26 @@ export type TranslationParams = {
   "unsavedScratchpads.confirmDiscardQuit": undefined;
   "unsavedScratchpads.confirmDiscardSwitch": undefined;
 
+  // §549: text that could not be saved (`UnsavedNotesModal.svelte`).
+  "unsavedNotes.title": undefined;
+  "unsavedNotes.lead": undefined;
+  "unsavedNotes.kept": undefined;
+  "unsavedNotes.notKept": undefined;
+  "unsavedNotes.stillFailing": { count: number };
+  "unsavedNotes.retry": undefined;
+  "unsavedNotes.saveCopy": undefined;
+  "unsavedNotes.closeAnyway": undefined;
+  "unsavedNotes.updateAnyway": undefined;
+  "unsavedNotes.switchAnyway": undefined;
+
+  // §550: a large removal in OneDrive, held until the user decides (`HeldRemovalsModal.svelte`).
+  "infoBar.heldRemovals": { count: number };
+  "heldRemovals.title": undefined;
+  "heldRemovals.lead": undefined;
+  "heldRemovals.more": { count: number };
+  "heldRemovals.keep": undefined;
+  "heldRemovals.remove": undefined;
+
   // Dropped notes review (`DroppedNotesModal.svelte`, drag-and-drop import).
   "droppedNotes.ariaLabel": undefined;
   "droppedNotes.hasNoteHint.before": undefined;
@@ -843,6 +863,7 @@ export type TranslationParams = {
   "toast.boot.failedToSave.startup": undefined;
   "toast.boot.failedToSave.statusBarVisible": undefined;
   "toast.boot.failedToSave.tabLabelStyle": undefined;
+  "toast.boot.unsavedPutBack": { filenames: string };
   "toast.boot.couldntOpenNotes": { filenames: string };
   "toast.calendarSync.noMeetingsOn": { date: string };
   "toast.calendarSync.synced": undefined;

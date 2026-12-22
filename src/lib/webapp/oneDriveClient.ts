@@ -238,7 +238,8 @@ export class OneDriveClient {
 
   /**
    * Uploads content to a file in the OneDrive folder using Compare-And-Swap (CAS).
-   * If `etag` is provided, sends `If-Match: "{etag}"`.
+   * If `etag` is provided, sends `If-Match: "{etag}"`. Without one the file is new: a file that has appeared under
+   * this name meanwhile is left alone and reported as a conflict (OneDrive's own default is to replace it, §550).
    */
   async uploadFileContent(
     accessToken: string,
@@ -248,7 +249,10 @@ export class OneDriveClient {
     etag?: string | null,
   ): Promise<UploadResult> {
     const encodedFilename = encodeURIComponent(filename);
-    const url = `${GRAPH_BASE_URL}/me/drive/items/${encodeURIComponent(folderId)}:/${encodedFilename}:/content`;
+    const isNew = etag === undefined || etag === null;
+    const url =
+      `${GRAPH_BASE_URL}/me/drive/items/${encodeURIComponent(folderId)}:/${encodedFilename}:/content` +
+      (isNew ? "?@microsoft.graph.conflictBehavior=fail" : "");
 
     const headers: Record<string, string> = {
       ...this.authHeaders(accessToken),
@@ -264,7 +268,7 @@ export class OneDriveClient {
       body: content,
     });
 
-    if (resp.status === 412) {
+    if (resp.status === 412 || (isNew && resp.status === 409)) {
       return { type: "conflict" };
     }
 

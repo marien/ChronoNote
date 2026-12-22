@@ -121,6 +121,7 @@ export interface MockSeed {
   /** OneDrive sync conflicts waiting on the user: the note's name plus the
    * cloud's version of it (the "local" side is whatever the note holds). */
   oneDriveConflicts?: { name: string; remote: string }[];
+  heldRemovals?: string[];
   /** Makes every `onedrive_sync_now` fail with this message until a new sign-in (`onedrive_login`). */
   oneDriveSyncError?: string;
   /** The chosen OneDrive folder. Omitted = a folder is already chosen
@@ -156,6 +157,8 @@ export interface MockDir {
   conflictCopies: Map<string, string>;
   versions: Map<string, MockVersionEntry[]>;
   savedSearches: string | null;
+  /** What `write_unsaved_notes` last wrote for this folder. */
+  unsavedNotes?: string | null;
 }
 
 export const MAX_RECENT = 5;
@@ -172,6 +175,7 @@ export const MUTATING_COMMANDS = new Set([
   "restore_version",
   "write_conflict_copy",
   "write_phone_ledger",
+  "write_unsaved_notes",
   "write_saved_searches",
   "write_tab_session",
   "import_notes_bundle",

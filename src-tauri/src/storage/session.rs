@@ -4,6 +4,7 @@ use std::path::Path;
 use ts_rs::TS;
 use super::config::CONFIG_SCHEMA_VERSION;
 use super::disk::{atomic_write, quarantine_corrupt_file};
+use super::phone::per_folder_path_at;
 
 /// Which tabs were open, and which was active, last time this specific
 /// notes folder was used — spec §34. Deliberately stored *inside* the
@@ -86,6 +87,20 @@ pub(super) fn write_tab_session_at(root: &Path, session: &TabSession) -> Result<
     atomic_write(&path, raw.as_bytes()).map_err(|e| e.to_string())
 }
 
+/// §549: note text that could not be saved, one file per notes folder in the app's data dir: outside the notes folder,
+/// which may be what refuses the save, and outside OneDrive. The frontend owns the format.
+pub(super) fn read_unsaved_notes_at(data_dir: &Path, notes_dir: &Path) -> Result<Option<String>, String> {
+    match fs::read_to_string(per_folder_path_at(data_dir, "unsaved", notes_dir)) {
+        Ok(s) => Ok(Some(s)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+pub(super) fn write_unsaved_notes_at(data_dir: &Path, notes_dir: &Path, content: &str) -> Result<(), String> {
+    atomic_write(&per_folder_path_at(data_dir, "unsaved", notes_dir), content.as_bytes()).map_err(|e| e.to_string())
+}
+
 pub(super) fn read_scratchpad_drafts_at(
     path: &Path,
 ) -> Result<std::collections::HashMap<String, String>, String> {
@@ -120,6 +135,18 @@ mod tests {
     use tempfile::tempdir;
     use crate::storage::config::SCRATCHPAD_DRAFTS_FILENAME;
     use crate::storage::notes::list_note_files_at;
+
+    #[test]
+    fn unsaved_notes_are_kept_per_notes_folder_outside_that_folder() {
+        let data = tempdir().unwrap();
+        let (a, b) = (Path::new("/notes/a"), Path::new("/notes/b"));
+        assert_eq!(read_unsaved_notes_at(data.path(), a).unwrap(), None);
+        write_unsaved_notes_at(data.path(), a, "[1]").unwrap();
+        write_unsaved_notes_at(data.path(), a, "[2]").unwrap();
+        assert_eq!(read_unsaved_notes_at(data.path(), a).unwrap().as_deref(), Some("[2]"));
+        assert_eq!(read_unsaved_notes_at(data.path(), b).unwrap(), None);
+        assert_eq!(fs::read_dir(data.path().join("unsaved")).unwrap().count(), 1);
+    }
 
     // --- tab session ---
 

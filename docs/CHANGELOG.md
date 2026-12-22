@@ -569,3 +569,7 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §544 Dependency batch: Tauri 2.13, windows 0.101, Svelte 5.60
 - §545 Dependency batch: CodeMirror view 6.44.3, Playwright 1.66, serde 1.0.230
 - §546 Pasting: Word's `1.1.` numbers kept (#314), links keep their address as `text (url)` (#320)
+- §547 The web app opens offline, also right after an update
+- §548 Failed saves are tried again, and typing is saved while it continues
+- §549 Text that could not be saved is never lost: recovery file and a question before closing
+- §550 A OneDrive sync can be interrupted at any moment

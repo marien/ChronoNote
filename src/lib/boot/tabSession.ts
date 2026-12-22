@@ -14,6 +14,8 @@ import {
 } from "../stores";
 import { maybeSilentSyncEmptyNote } from "../calendarSyncActions";
 import { t } from "../i18n";
+import { saveConflictCopy } from "../drift";
+import { adoptClosedNote, putBackUnsavedNotes } from "../persistence";
 import { normalizeAutoAddedMeetings } from "../sessionMeetings";
 import type { NoteTab } from "../types";
 
@@ -53,6 +55,12 @@ export async function restoreOrBootstrapTabs() {
     sessionSaveTimer = null;
   }
   try {
+    // §549: before any note is read, so the tabs open with it.
+    const putBack = await putBackUnsavedNotes(saveConflictCopy);
+    if (putBack.length > 0) {
+      const filenames = putBack.map((f) => f.replace(/\.txt$/, "")).join(", ");
+      showToast(get(t)("toast.boot.unsavedPutBack", { filenames }));
+    }
     const todayFilename = todayISO() + ".txt";
     const session = await api.readTabSession();
     autoAddedMeetings.set(normalizeAutoAddedMeetings(session?.autoAddedMeetings));
@@ -166,6 +174,8 @@ export async function restoreOrBootstrapTabs() {
 
     activeTabId.set(finalActive.id);
     if (dropTodayTab) tabs.update((list) => list.filter((x) => x.id !== todayTab.id));
+    // §549: text of an earlier session that still could not be put in its file shows in its tab, not the older file.
+    for (const tab of get(tabs)) adoptClosedNote(tab.id);
     void maybeSilentSyncEmptyNote(finalActive);
   } finally {
     restoringTabs = false;

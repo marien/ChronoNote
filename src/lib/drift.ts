@@ -26,7 +26,10 @@ import {
 import {
   cancelScheduledSave,
   invalidateDiskNotesCache,
+  isKeptAsCopy,
+  markKeptAsCopy,
   scheduleCloudPush,
+  scheduleSave,
 } from "./persistence";
 import { ensureLoaded } from "./notesIndex";
 import { EMPTY_CONTENT_HASH, sha256Hex } from "./hash";
@@ -57,7 +60,8 @@ let recheckQueued = false;
  * fresh — never held across an `await`, since the store can change under
  * us while an IPC is in flight. */
 function driftTarget(): { id: string; filename: string; content: string; clean: string } | null {
-  if (get(modal) === "conflict") return null;
+  // §549: nor while ChronoNote asks about unsaved text; replacing that question would leave it without an answer.
+  if (get(modal) === "conflict" || get(modal) === "unsavedNotes") return null;
   const id = get(activeTabId);
   const tab = get(tabs).find((t) => t.id === id);
   if (!tab || tab.isScratchpad) return null;
@@ -103,9 +107,19 @@ export async function checkActiveTabForDrift(): Promise<void> {
 
     if (diskHash === null) {
       // File deleted on disk. Either way — local edits or not — keep the
-      // tab's content, drop the baseline so it acts like a fresh unsaved
-      // note, and let the next save re-create the file.
-      clearTabCleanHash(now.id);
+      // tab's content. Without edits: drop the baseline so it acts like a fresh
+      // unsaved note, and let the next save re-create the file. With edits (§549):
+      // that save is planned now, for a file that must still not exist.
+      const edited = (await sha256Hex(now.content)) !== now.clean;
+      const after = driftTarget();
+      if (!after || after.id !== now.id || after.clean !== now.clean) return;
+      if (edited || after.content !== now.content) {
+        markTabClean(now.id, EMPTY_CONTENT_HASH);
+        const tab = get(tabs).find((x) => x.id === now.id);
+        if (tab) scheduleSave(tab);
+      } else {
+        clearTabCleanHash(now.id);
+      }
       showToast(get(t)("toast.drift.deletedOnDisk", { filename: now.filename }));
       return;
     }
@@ -185,14 +199,16 @@ function conflictCopyName(filename: string): string {
   return `${stem}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.txt`;
 }
 
-/** Saves `content` as a conflict copy for `filename` and shows a toast. */
-export async function saveConflictCopy(filename: string, content: string): Promise<void> {
+/** Saves `content` as a conflict copy for `filename` and shows a toast. Resolves to false when that failed. */
+export async function saveConflictCopy(filename: string, content: string): Promise<boolean> {
   const name = conflictCopyName(filename);
   try {
     await api.writeConflictCopy(name, content);
     showToast(get(t)("toast.drift.savedAs", { name }));
+    return true;
   } catch {
     showToast(get(t)("toast.drift.couldntSaveCopy", undefined));
+    return false;
   }
 }
 
@@ -207,7 +223,7 @@ export async function handleWriteConflict(filename: string): Promise<void> {
   }
   // Not on screen: keep the user's text as a conflict copy so nothing is lost. The drift check
   // sorts out the tab itself when it is next activated.
-  await saveConflictCopy(filename, tab.content);
+  if (!isKeptAsCopy(tab) && (await saveConflictCopy(filename, tab.content))) markKeptAsCopy(tab.id, tab.content);
 }
 
 export async function resolveConflictSaveCopy(): Promise<void> {

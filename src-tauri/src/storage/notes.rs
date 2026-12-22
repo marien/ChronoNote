@@ -226,7 +226,14 @@ fn write_note_at_time_internal(
             if !curr.trim().is_empty() {
                 let should_keep = keep_version || should_keep_version_at(root, filename, expected_hash, &content, now);
                 if should_keep {
-                    keep_version_at_time(root, filename, &curr, now)?;
+                    if let Err(e) = keep_version_at_time(root, filename, &curr, now) {
+                        // §548: an ordinary save goes on without its earlier version: the new text matters more. A
+                        // write that throws text away on purpose (Keep mine, unguarded, emptied) needs the version.
+                        if keep_version || expected_hash.is_none() || content.trim().is_empty() {
+                            return Err(e);
+                        }
+                        crate::applog::write("WARN", &format!("no earlier version kept for {filename}: {e}"));
+                    }
                 }
             }
         }
@@ -1471,5 +1478,34 @@ mod tests {
         if !failures.is_empty() {
             panic!("Conformance failures ({}):\n{}", failures.len(), failures.join("\n"));
         }
+    }
+
+    #[test]
+    fn a_version_that_cannot_be_kept_does_not_stop_an_ordinary_save_but_stops_a_deliberate_overwrite() {
+        let dir = tempdir().unwrap();
+        let f = "2026-12-01.txt";
+        let first = write_note_at(dir.path(), f, "a", None).unwrap();
+        fs::write(dir.path().join(VERSIONS_DIRNAME), "in the way").unwrap();
+        let second = write_note_at(dir.path(), f, "a and more", first.content_hash.as_deref()).unwrap();
+        assert_eq!(read_note_at(dir.path(), f).unwrap().unwrap(), "a and more");
+        assert!(write_note_at(dir.path(), f, "", second.content_hash.as_deref()).is_err());
+        assert!(write_note_at(dir.path(), f, "b", None).is_err());
+        assert!(write_note_keeping_version_at(dir.path(), f, "b", second.content_hash.as_deref()).is_err());
+        assert_eq!(read_note_at(dir.path(), f).unwrap().unwrap(), "a and more");
+    }
+
+    #[test]
+    fn versions_keep_coming_after_the_clock_moves_back() {
+        let dir = tempdir().unwrap();
+        let f = "2026-12-01.txt";
+        let t0 = chrono::Local.with_ymd_and_hms(2026, 12, 1, 15, 0, 0).unwrap();
+        let mut h = write_note_at_time(dir.path(), f, "v0", None, t0).unwrap().content_hash;
+        h = write_note_at_time(dir.path(), f, "v1", h.as_deref(), t0).unwrap().content_hash;
+        // Six time zones west: 30 saves, one a minute. The 5-minute rule gives one version per 6 minutes.
+        for i in 1..=30 {
+            let t = t0 - chrono::Duration::hours(6) + chrono::Duration::minutes(i);
+            h = write_note_at_time(dir.path(), f, &format!("west {i}"), h.as_deref(), t).unwrap().content_hash;
+        }
+        assert_eq!(list_versions_at(dir.path(), f).unwrap().len(), 1 + 5);
     }
 }

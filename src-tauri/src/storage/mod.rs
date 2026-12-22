@@ -114,6 +114,14 @@ pub fn write_phone_ledger(app: &AppHandle, content: &str) -> Result<(), String> 
     write_phone_ledger_at(&app_data_root(app)?, &notes_root(app)?, content)
 }
 
+pub fn read_unsaved_notes(app: &AppHandle) -> Result<Option<String>, String> {
+    read_unsaved_notes_at(&app_data_root(app)?, &notes_root(app)?)
+}
+
+pub fn write_unsaved_notes(app: &AppHandle, content: &str) -> Result<(), String> {
+    write_unsaved_notes_at(&app_data_root(app)?, &notes_root(app)?, content)
+}
+
 pub fn write_phone_meetings(app: &AppHandle, content: &str) -> Result<(), String> {
     write_phone_meetings_at(&notes_root(app)?, content)
 }

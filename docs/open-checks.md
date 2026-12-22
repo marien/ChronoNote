@@ -8,6 +8,11 @@ then gets a line in its CHANGELOG section) or found broken (it then becomes a fi
 
 | Since | What to check | Where / how | Section |
 |---|---|---|---|
+| 2026-12-22 | On the phone: update the web app, switch to airplane mode, open it: the notes are there | the web app after the release with §547 | §547 |
+| 2026-12-22 | Ordinary days without a "Failed to save note" that stays; the red mark goes away by itself when OneDrive held a file for a moment | a build with §548, desktop | §548 |
+| 2026-12-22 | Make a note's file read-only in Explorer, type in it, close ChronoNote: it asks "Not Saved Yet"; Close anyway, undo read-only, start: the text is back in the note | a build with §549, desktop | §549 |
+| 2026-12-22 | Against the real OneDrive: a note created on the phone while the laptop creates the same day arrives with both texts; delete a note in OneDrive: it is in the phone's trash | the web app after the release with §550 | §550 |
+| 2026-12-22 | New strings of §549-§550 in German, French, Polish, Spanish and Italian need a native speaker's look | `src/lib/i18n/locales/` | none (only the translations wait) |
 | 2026-12-21 | Paste from Word a list with `1.`, `1.1.` and indented `-` items: numbers, sub-numbers and indentation come along (#314); paste a link from a mail or web page: it arrives as `text (url)` (#320) | a build with §546, desktop or web app | §546 |
 | 2026-12-05 | Docked Peek on the laptop screen stays docked when the docking station is connected (also after sleep) and disconnected again; unplugging the strip's own screen still floats it (#301) | work laptop with the dock, a build with §540; Copy diagnostics if not | §540 |
 | 2026-12-08 | `1.) ` numbered items: Enter continues `2.) `, Tab / Shift+Tab nest and un-nest, a `1.)` list keeps its own numbering next to a `1.` list | v0.40.3, desktop or web app | §542 |

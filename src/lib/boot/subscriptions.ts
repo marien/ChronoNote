@@ -19,7 +19,8 @@ import {
   tabs,
   unsavedScratchpadNames,
 } from "../stores";
-import { flushAllPendingSaves, recomputeSaveState } from "../persistence";
+import { flushAllPendingSaves, hasUnsavedNotes, recomputeSaveState } from "../persistence";
+import { confirmNothingUnsaved } from "../unsavedGate";
 import { checkActiveTabForDrift } from "../drift";
 import { refreshAgendaFileExists } from "../calendarSyncActions";
 import { phoneCompanionOnFocus } from "../phoneCompanion";
@@ -136,10 +137,11 @@ export function wireCloseBarrier() {
 }
 
 async function flushThenDestroy() {
+  let go = true;
   try {
-    await flushAllPendingSaves();
+    go = await confirmNothingUnsaved("close");
   } finally {
-    await getCurrentWindow().destroy();
+    if (go) await getCurrentWindow().destroy();
   }
 }
 
@@ -157,6 +159,18 @@ export function wireDriftDetection() {
   activeTabId.subscribe(() => {
     void checkActiveTabForDrift();
   });
+  if (typeof document !== "undefined") {
+    // §548: a phone may close the web app without warning once it is in the background, so save on the way out.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") void flushAllPendingSaves();
+    });
+  }
+  if (typeof window !== "undefined") {
+    // §549: the web app has no window of its own to hold open; the browser asks instead.
+    window.addEventListener("beforeunload", (e) => {
+      if (get(backendKind) === "web" && hasUnsavedNotes()) e.preventDefault();
+    });
+  }
   if (typeof window !== "undefined") {
     window.addEventListener("focus", () => {
       void checkActiveTabForDrift();

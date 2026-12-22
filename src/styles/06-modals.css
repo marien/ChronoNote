@@ -1254,6 +1254,9 @@ textarea.modal-input.import-textarea {
 .dialog-list {
   margin: 8px 0 0 20px;
 }
+.dialog-list:not(:last-child) {
+  margin-bottom: 8px;
+}
 
 .dialog-buttons {
   display: flex;

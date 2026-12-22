@@ -14,7 +14,7 @@ import { get } from "svelte/store";
 import * as api from "./tauriApi";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { Channel } from "@tauri-apps/api/core";
-import { flushAllPendingSaves } from "./persistence";
+import { confirmNothingUnsaved } from "./unsavedGate";
 import { t } from "./i18n";
 import {
   earlyUpdates,
@@ -111,7 +111,10 @@ export async function downloadAndInstallUpdate(): Promise<void> {
   try {
     // The process exits without the window-close barrier once the installer
     // starts, so write out anything still waiting on its autosave first.
-    await flushAllPendingSaves();
+    if (!(await confirmNothingUnsaved("update"))) {
+      updateStatus.set("available");
+      return;
+    }
     await new Promise<void>((resolve, reject) => {
       const channel = new Channel<InstallEvent>();
       channel.onmessage = (e) => {

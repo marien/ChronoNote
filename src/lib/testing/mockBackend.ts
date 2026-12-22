@@ -122,8 +122,10 @@ import {
 import {
   loadScratchpadDrafts,
   readTabSession,
+  readUnsavedNotes,
   saveScratchpadDrafts,
   writeTabSession,
+  writeUnsavedNotes,
 } from "./mock/commands/session";
 import {
   cleanUpVersionsAndTrash,
@@ -196,6 +198,8 @@ export class MockBackend {
   /** note name -> the cloud's version, for `onedrive_get_conflicts`. */
   oneDriveConflicts = new Map<string, string>();
   oneDriveSyncError: string | undefined;
+  /** Notes of a large removal that waits for the user, for `web_held_removals`. */
+  heldRemovals: string[] = [];
   oneDriveFolder: { folderId: string; folderPath: string } | null = { folderId: "folder-2", folderPath: "/Notes" };
   isMinimized: boolean = false;
   trash: MockTrashEntry[] = [];
@@ -342,6 +346,7 @@ export class MockBackend {
         }
       }
     }
+    this.heldRemovals = [...(seed.heldRemovals ?? [])];
     for (const c of seed.oneDriveConflicts ?? []) this.oneDriveConflicts.set(c.name, c.remote);
     this.oneDriveSyncError = seed.oneDriveSyncError;
     if (seed.oneDriveFolder !== undefined) this.oneDriveFolder = seed.oneDriveFolder;
@@ -428,6 +433,7 @@ export class MockBackend {
         [...d.conflictCopies],
         [...d.versions].map(([f, vs]) => [f, vs]),
         d.savedSearches,
+        d.unsavedNotes ?? null,
       ]),
     });
   }
@@ -491,6 +497,7 @@ export class MockBackend {
           [string, string][]?,
           [string, MockVersionEntry[]][]?,
           (string | null)?,
+          (string | null)?,
         ][];
       };
       if (seedId !== undefined && s.seedId !== seedId) return null;
@@ -532,7 +539,7 @@ export class MockBackend {
       b.agendaJson = s.agendaJson;
       b.trash = (s as unknown as { trash?: MockTrashEntry[] }).trash ?? [];
       b.dirs = new Map(
-        s.dirs.map(([path, notes, session, conflicts, versions, savedSearches]) => [
+        s.dirs.map(([path, notes, session, conflicts, versions, savedSearches, unsavedNotes]) => [
           path,
           {
             notes: new Map(notes),
@@ -540,6 +547,7 @@ export class MockBackend {
             conflictCopies: new Map(conflicts ?? []),
             versions: new Map(versions ?? []),
             savedSearches: savedSearches ?? null,
+            unsavedNotes: unsavedNotes ?? null,
           },
         ]),
       );
@@ -840,6 +848,12 @@ export class MockBackend {
     onedrive_set_advanced_config: (args) => onedriveSetAdvancedConfig(this, args),
     save_scratchpad_drafts: (args) => saveScratchpadDrafts(this, args),
     load_scratchpad_drafts: () => loadScratchpadDrafts(this),
+    read_unsaved_notes: () => readUnsavedNotes(this),
+    write_unsaved_notes: (args) => writeUnsavedNotes(this, args),
+    web_held_removals: () => [...this.heldRemovals],
+    web_resolve_removals: () => {
+      this.heldRemovals = [];
+    },
     web_check_browser_notes: () => webCheckBrowserNotes(this),
     web_migrate_browser_notes: () => webMigrateBrowserNotes(this),
     onedrive_prepare_folder_switch: () => onedrivePrepareFolderSwitch(),
