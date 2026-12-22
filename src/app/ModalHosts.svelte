@@ -11,6 +11,8 @@
   import SettingsModal from "../lib/components/modals/SettingsModal.svelte";
   import ShortcutsModal from "../lib/components/modals/ShortcutsModal.svelte";
   import AboutModal from "../lib/components/modals/AboutModal.svelte";
+  import HeldRemovalsModal from "../lib/components/modals/HeldRemovalsModal.svelte";
+  import UnsavedNotesModal from "../lib/components/modals/UnsavedNotesModal.svelte";
   import UnsavedScratchpadsModal from "../lib/components/modals/UnsavedScratchpadsModal.svelte";
   import ConflictModal from "../lib/components/modals/ConflictModal.svelte";
   import CommandPaletteModal from "../lib/components/modals/CommandPaletteModal.svelte";
@@ -80,6 +82,8 @@
   <AboutModal />
 {:else if $modal === "unsavedScratchpads"}
   <UnsavedScratchpadsModal />
+{:else if $modal === "unsavedNotes"}
+  <UnsavedNotesModal />
 {:else if $modal === "conflict"}
   <ConflictModal />
 {:else if $modal === "commandPalette"}
@@ -88,6 +92,8 @@
   <MoreActionsModal />
 {:else if $modal === "syncReview"}
   <CalendarSyncReviewModal />
+{:else if $modal === "heldRemovals"}
+  <HeldRemovalsModal />
 {:else if $modal === "syncConflicts"}
   <SyncConflictsModal />
 {:else if $modal === "phoneChanges"}

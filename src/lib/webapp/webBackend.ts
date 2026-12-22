@@ -45,7 +45,7 @@ import type { CommandArgs, CommandReturn, TauriCommand, TauriCommands } from "..
 import { isValidNoteFilename } from "../noteFilename";
 import { normalizeNoteText } from "../noteText";
 import { pruneAutoAddedMeetings } from "../sessionMeetings";
-import { IDB_META_KEYS, IDB_STORES, idbClear, idbDelete, idbGet, idbGetAllEntries, idbGetAllKeys, idbPut, openDb } from "./idb";
+import { IDB_META_KEYS, IDB_STORES, idbClear, idbDelete, idbGet, idbGetAllEntries, idbGetAllKeys, idbPut, idbTransaction, openDb } from "./idb";
 import { WebOneDriveSyncEngine, type SyncCache } from "./webOneDriveSync";
 import { merge3 } from "./lineMerge";
 
@@ -109,6 +109,19 @@ interface StoredConfig {
 async function sha256Hex(text: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+let askedToKeepStorage = false;
+/** §547: by default a browser may clear a site's storage when the device runs low. Asked once per session, on the first
+ * saved note (not at load: a browser may show a question). A refusal changes nothing. */
+async function askToKeepStorage(): Promise<void> {
+  if (askedToKeepStorage || typeof navigator === "undefined" || !navigator.storage?.persist) return;
+  askedToKeepStorage = true;
+  try {
+    if (!(await navigator.storage.persisted())) await navigator.storage.persist();
+  } catch {
+    // Not available here: storage stays as it was.
+  }
 }
 
 function metadataOf(note: StoredNote | undefined): FileMetadata {
@@ -525,12 +538,26 @@ export class WebBackend {
       // After the compare-and-swap, as in storage.rs: a refused write keeps no version.
       if (current && current.content.trim().length > 0) {
         if (keepVersion || (await this.shouldKeepVersion(filename, content, expectedHash ?? null))) {
-          await this.keepVersion(filename, current.content);
+          try {
+            await this.keepVersion(filename, current.content);
+          } catch (e) {
+            // §548, as in storage.rs: only a write that throws text away on purpose needs its earlier version.
+            if (keepVersion || typeof expectedHash !== "string" || content.trim() === "") throw e;
+            console.warn(`No earlier version kept for ${filename}`, e);
+          }
         }
       }
       const text = normalizeNoteText(content);
       const note: StoredNote = { content: text, contentHash: await sha256Hex(text), modifiedMs: Date.now() };
-      await idbPut(db, store, filename, note);
+      await idbTransaction(db, [store], async (w) => {
+        // Compared again in the step that writes: a sync can have stored a newer text since the check above (§550).
+        const now = await w.get<StoredNote>(store, filename);
+        if (typeof expectedHash === "string" && now?.contentHash !== current?.contentHash) {
+          throw new Error(`conflict: note changed on disk: ${filename}`);
+        }
+        await w.put(store, filename, note);
+      });
+      void askToKeepStorage();
       return metadataOf(note);
     },
 
@@ -546,26 +573,29 @@ export class WebBackend {
         if (current.contentHash !== expectedHash) throw new Error(`conflict: note changed on disk: ${filename}`);
       }
       const text = current ? normalizeNoteText(current.content) : "";
+      let trashed: string | null = null;
       if (!current || text.trim().length === 0) {
         const vers = (await idbGet<StoredVersionEntry[]>(db, STORE_META, `versions:${filename}`)) ?? [];
         if (vers.length > 0) {
           const newest = vers[0];
           const versionText = normalizeNoteText(newest.content);
           if (versionText.trim().length > 0) {
-            const trash = (await idbGet<{ filename: string; content: string; deletedMs: number }[]>(db, STORE_META, "trash")) ?? [];
-            trash.push({ filename, content: versionText, deletedMs: Date.now() });
-            await idbPut(db, STORE_META, "trash", trash);
+            trashed = versionText;
           }
         }
-        if (current) {
-          await idbDelete(db, store, filename);
-        }
       } else {
-        const trash = (await idbGet<{ filename: string; content: string; deletedMs: number }[]>(db, STORE_META, "trash")) ?? [];
-        trash.push({ filename, content: text, deletedMs: Date.now() });
-        await idbPut(db, STORE_META, "trash", trash);
-        await idbDelete(db, store, filename);
+        trashed = text;
       }
+      // In one step (§550): never in the trash and still there, or gone without having reached the trash.
+      await idbTransaction(db, [STORE_META, store], async (w) => {
+        const now = await w.get<StoredNote>(store, filename);
+        if (now?.contentHash !== current?.contentHash) throw new Error(`conflict: note changed on disk: ${filename}`);
+        if (trashed !== null) {
+          const trash = (await w.get<{ filename: string; content: string; deletedMs: number }[]>(STORE_META, "trash")) ?? [];
+          await w.put(STORE_META, "trash", [...trash, { filename, content: trashed, deletedMs: Date.now() }]);
+        }
+        if (current) await w.delete(store, filename);
+      });
       if (store === STORE_NOTES_CLOUD) {
         await this.syncEngine.recordLocalDelete(filename);
       }
@@ -629,8 +659,10 @@ export class WebBackend {
       const [item] = trash.splice(idx, 1);
       const text = normalizeNoteText(item.content);
       const note: StoredNote = { content: text, contentHash: await sha256Hex(text), modifiedMs: Date.now() };
-      await idbPut(db, store, orig, note);
-      await idbPut(db, STORE_META, "trash", trash);
+      await idbTransaction(db, [STORE_META, store], async (w) => {
+        await w.put(store, orig, note);
+        await w.put(STORE_META, "trash", trash);
+      });
       return orig;
     },
 
@@ -880,9 +912,16 @@ export class WebBackend {
     onedrive_get_sync_status: () => this.syncEngine.getStatus(),
     onedrive_get_advanced_config: () => this.syncEngine.getAdvancedConfig(),
     onedrive_set_advanced_config: ({ config }) => this.syncEngine.setAdvancedConfig(config),
+    web_held_removals: () => this.syncEngine.listHeldRemovals(),
+    web_resolve_removals: ({ remove }) => this.syncEngine.resolveHeldRemovals(remove),
     save_scratchpad_drafts: async ({ drafts }) => {
       const db = await this.db();
       await idbPut(db, STORE_META, "scratchpad_drafts", drafts);
+    },
+    // Not in IndexedDB: that is what just refused the save.
+    read_unsaved_notes: async () => localStorage.getItem(`chrononote.unsaved.${await this.getActiveNotesStore()}`),
+    write_unsaved_notes: async ({ content }) => {
+      localStorage.setItem(`chrononote.unsaved.${await this.getActiveNotesStore()}`, content);
     },
     load_scratchpad_drafts: async () => {
       const db = await this.db();

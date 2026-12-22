@@ -206,6 +206,9 @@ jobs:
       # pass CI.
       - name: webapp bundle still builds
         run: npm run build:webapp
+      # §547: installs this build in a browser, updates it, and launches it without a network.
+      - name: web app opens offline, also right after an update
+        run: npx playwright install --with-deps chromium && node scripts/check-offline.mjs
       - name: demo bundle still builds
         run: npm run build:demo
 

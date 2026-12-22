@@ -89,6 +89,24 @@ function emit(out: string[], base: string[], pos: { val: number }, h: Hunk): boo
   return true;
 }
 
+function commonPrefix(a: string[], b: string[]): number {
+  let n = 0;
+  while (n < a.length && n < b.length && a[n] === b[n]) n++;
+  return n;
+}
+
+/** Two notes with the same name, written on two devices before either knew of the other. Joined only when the text
+ * after a shared beginning has no line in common: otherwise one may be an edited copy of the other, and joining them
+ * would double lines. */
+export function joinNewNotes(local: string, remote: string): MergeResult {
+  const l = splitLines(local);
+  const r = splitLines(remote);
+  const same = commonPrefix(l, r);
+  const rest = new Set(r.slice(same).filter((x) => x.trim() !== ""));
+  if (l.slice(same).some((x) => rest.has(x))) return { type: 'conflict' };
+  return merge3("", local, remote);
+}
+
 export function merge3(base: string, local: string, remote: string): MergeResult {
   const b = splitLines(base);
   const hl = hunks(b, splitLines(local));
@@ -129,12 +147,14 @@ export function merge3(base: string, local: string, remote: string): MergeResult
         ri++;
         stepOk = emit(out, b, pos, x);
       } else if (x.start === x.end && y.start === y.end && x.start === y.start) {
-        // Both added lines at the same spot: keep both (remote first).
+        // Both added lines at the same spot: keep both (remote first). Lines both additions start with are the same
+        // text that travelled twice (an upload whose answer got lost), so they stay once (§550).
         li++;
         ri++;
+        const same = commonPrefix(x.lines, y.lines);
         stepOk = emit(out, b, pos, y);
         if (stepOk) {
-          stepOk = emit(out, b, pos, x);
+          stepOk = emit(out, b, pos, { ...x, lines: x.lines.slice(same) });
         }
       } else {
         const overlap = x.start < y.end && y.start < x.end;

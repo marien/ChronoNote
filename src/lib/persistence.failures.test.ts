@@ -1,0 +1,239 @@
+// @ts-expect-error node:crypto has no type definitions in browser tsconfig
+import { createHash } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { get } from "svelte/store";
+import { flushAllPendingSaves, forgetUnsavedNotes, persistClosingTab, putBackUnsavedNotes, saveEverything, updateActiveTabContent } from "./persistence";
+import { forgetRecoveryFile } from "./recoveryFile";
+import { confirmNothingUnsaved, leaveUnsaved, retryUnsaved, stayWithUnsaved, unsavedGate } from "./unsavedGate";
+import { sha256Hex } from "./hash";
+import { activeTabId, conflictInfo, markTabClean, modal, saveState, tabs, toastMessage } from "./stores";
+import { MockBackend } from "./testing/mockBackend";
+import type { FileMetadata } from "./types";
+
+let backend: MockBackend;
+const { apiMock } = vi.hoisted(() => ({
+  apiMock: {
+    writeNote: vi.fn((filename: string, content: string, expectedHash?: string | null) =>
+      backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null }) as Promise<FileMetadata>),
+    readNoteWithMetadata: vi.fn(),
+    readNote: vi.fn((filename: string) => backend.invoke("read_note", { filename }) as Promise<string | null>),
+    readUnsavedNotes: vi.fn(() => backend.invoke("read_unsaved_notes", {}) as Promise<string | null>),
+    writeUnsavedNotes: vi.fn((content: string) => backend.invoke("write_unsaved_notes", { content }) as Promise<void>),
+    appendLog: vi.fn().mockResolvedValue(undefined),
+    readAllNotes: vi.fn(),
+    saveScratchpadDrafts: vi.fn().mockResolvedValue(undefined),
+  },
+}));
+vi.mock("./tauriApi", () => apiMock);
+// The real digest answers from another thread, which fake timers do not wait for.
+vi.spyOn(crypto.subtle, "digest").mockImplementation(async (_algorithm, data) =>
+  new Uint8Array(createHash("sha256").update(new Uint8Array(data as ArrayBuffer)).digest()).buffer);
+
+const FILE = "2026-12-01.txt";
+const onDisk = () => backend.invoke("read_note", { filename: FILE }) as Promise<string>;
+
+describe("saves that fail or keep being postponed (§548)", () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    conflictInfo.set(null);
+    tabs.set([]);
+    forgetUnsavedNotes();
+    forgetRecoveryFile();
+    toastMessage.set("");
+    backend = new MockBackend({ notes: {} });
+    const meta = (await backend.invoke("write_note", { filename: FILE, content: "start\n", expectedHash: null })) as FileMetadata;
+    tabs.set([{ id: "t", filename: FILE, content: "start\n", isScratchpad: false }]);
+    activeTabId.set("t");
+    markTabClean("t", meta.contentHash!);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("a save that failed once is tried again when the app closes", async () => {
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    updateActiveTabContent("start\nimportant\n");
+    await vi.waitFor(() => expect(get(saveState)).toBe("error"), { timeout: 3000 });
+    await flushAllPendingSaves(); // what the close barrier runs before destroying the window
+    expect(await onDisk()).toBe("start\nimportant\n");
+  });
+
+  it("a save that failed once is tried again by itself within a minute", async () => {
+    vi.useFakeTimers();
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    updateActiveTabContent("start\nimportant\n");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await onDisk()).toBe("start\nimportant\n");
+  });
+
+  it("30 seconds of typing without a 400 ms pause reaches the disk on the way", async () => {
+    vi.useFakeTimers();
+    let text = "start\n";
+    for (let i = 0; i < 150; i++) {
+      text += "x";
+      updateActiveTabContent(text);
+      await vi.advanceTimersByTimeAsync(200);
+    }
+    // At most 5 seconds of typing may be missing from the file at any moment.
+    expect((await onDisk()).length).toBeGreaterThanOrEqual(text.length - 26);
+  });
+
+  it("waits longer after each failure, shows one message, and clears the mark once saved", async () => {
+    vi.useFakeTimers();
+    const shown: string[] = [];
+    const stop = toastMessage.subscribe((m) => m && shown.push(m));
+    for (let i = 0; i < 3; i++) apiMock.writeNote.mockRejectedValueOnce(new Error("locked"));
+    updateActiveTabContent("start\nimportant\n");
+    await vi.advanceTimersByTimeAsync(400);
+    expect(apiMock.writeNote).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(apiMock.writeNote).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(4900);
+    expect(apiMock.writeNote).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(apiMock.writeNote).toHaveBeenCalledTimes(3);
+    expect(get(saveState)).toBe("error");
+    await vi.advanceTimersByTimeAsync(15_000);
+    await vi.waitFor(() => expect(get(saveState)).toBe("saved"));
+    expect(await onDisk()).toBe("start\nimportant\n");
+    expect(shown).toHaveLength(1);
+    stop();
+  });
+
+  const kept = async () => JSON.parse((await backend.invoke("read_unsaved_notes", {})) as string | null ?? "[]");
+  const locked = () => new Error("locked by another program");
+  /** What a new start of the app has: nothing in memory, only the files. */
+  const restart = () => {
+    tabs.set([]);
+    forgetUnsavedNotes();
+    forgetRecoveryFile();
+  };
+
+  it("keeps unsaved text in the recovery file until it is saved", async () => {
+    vi.useFakeTimers();
+    apiMock.writeNote.mockRejectedValueOnce(locked());
+    const baseline = await sha256Hex("start\n");
+    updateActiveTabContent("start\nimportant\n");
+    await vi.advanceTimersByTimeAsync(450);
+    expect(await kept()).toEqual([{ filename: FILE, content: "start\nimportant\n", baseline }]);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await onDisk()).toBe("start\nimportant\n");
+    expect(await kept()).toEqual([]);
+  });
+
+  it("puts the text back at the next start when the file did not change", async () => {
+    apiMock.writeNote.mockRejectedValue(locked());
+    updateActiveTabContent("start\nimportant\n");
+    await saveEverything();
+    apiMock.writeNote.mockReset().mockImplementation((filename, content, expectedHash) =>
+      backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null }) as Promise<FileMetadata>);
+    restart();
+    const onConflict = vi.fn();
+    expect(await putBackUnsavedNotes(onConflict)).toEqual([FILE]);
+    expect(await onDisk()).toBe("start\nimportant\n");
+    expect(onConflict).not.toHaveBeenCalled();
+    expect(await kept()).toEqual([]);
+  });
+
+  it("keeps the text next to the file when the file changed since, and keeps it for later when that fails too", async () => {
+    const note = { filename: FILE, content: "start\nmine\n", baseline: await sha256Hex("start\n") };
+    await backend.invoke("write_unsaved_notes", { content: JSON.stringify([note]) });
+    await backend.invoke("write_note", { filename: FILE, content: "start\ntheirs\n", expectedHash: null });
+    restart();
+    const onConflict = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
+    expect(await putBackUnsavedNotes(onConflict)).toEqual([]);
+    expect(onConflict).toHaveBeenCalledWith(FILE, "start\nmine\n");
+    expect(await onDisk()).toBe("start\ntheirs\n");
+    expect(await kept()).toEqual([note]);
+    await flushAllPendingSaves(); // the next attempt
+    expect(onConflict).toHaveBeenCalledTimes(2);
+    await vi.waitFor(async () => expect(await kept()).toEqual([]), { timeout: 2000 });
+  });
+
+  it("never overwrites an existing note with text of an unknown version", async () => {
+    await backend.invoke("write_unsaved_notes", { content: JSON.stringify([{ filename: FILE, content: "old\n" }]) });
+    restart();
+    const onConflict = vi.fn().mockResolvedValue(true);
+    await putBackUnsavedNotes(onConflict);
+    expect(await onDisk()).toBe("start\n");
+    expect(onConflict).toHaveBeenCalledWith(FILE, "old\n");
+  });
+
+  it.each(["not json", "{}", '[null, 3, {"filename":"../x.txt","content":"a"}, {"filename":"2026-12-01.txt"}]'])(
+    "a damaged recovery file (%s) is no reason not to start",
+    async (raw) => {
+      await backend.invoke("write_unsaved_notes", { content: raw });
+      restart();
+      expect(await putBackUnsavedNotes(vi.fn())).toEqual([]);
+      expect(await onDisk()).toBe("start\n");
+    },
+  );
+
+  it("a closed tab whose save fails is tried again until it lands", async () => {
+    vi.useFakeTimers();
+    apiMock.writeNote.mockRejectedValueOnce(locked()).mockRejectedValueOnce(locked());
+    tabs.set([]);
+    persistClosingTab(FILE, "start\nclosed\n", await sha256Hex("start\n"), vi.fn());
+    await vi.advanceTimersByTimeAsync(100);
+    expect((await kept())[0].content).toBe("start\nclosed\n");
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(await onDisk()).toBe("start\nclosed\n");
+    expect(await kept()).toEqual([]);
+  });
+
+  describe("the question before leaving", () => {
+    it("is not asked when everything is saved", async () => {
+      updateActiveTabContent("start\nx\n");
+      expect(await confirmNothingUnsaved("close")).toBe(true);
+      expect(await onDisk()).toBe("start\nx\n");
+      expect(get(unsavedGate)).toBeNull();
+    });
+
+    it("saves a changed tab even when no save was planned for it", async () => {
+      tabs.set([{ id: "t", filename: FILE, content: "start\nforgotten\n", isScratchpad: false }]);
+      expect(await confirmNothingUnsaved("close")).toBe(true);
+      expect(await onDisk()).toBe("start\nforgotten\n");
+    });
+
+    it("stays open until a retry works, and then goes on", async () => {
+      apiMock.writeNote.mockRejectedValueOnce(locked()).mockRejectedValueOnce(locked()).mockRejectedValueOnce(locked()).mockRejectedValueOnce(locked());
+      updateActiveTabContent("start\nx\n");
+      const go = confirmNothingUnsaved("close");
+      await vi.waitFor(() => expect(get(modal)).toBe("unsavedNotes"));
+      expect(get(unsavedGate)).toMatchObject({ reason: "close", kept: true, notes: [{ filename: FILE, content: "start\nx\n" }] });
+      expect(await confirmNothingUnsaved("close")).toBe(false); // a second click on the X
+      for (let i = 0; i < 4 && get(unsavedGate); i++) await retryUnsaved();
+      expect(await go).toBe(true);
+      expect(get(modal)).toBe("none");
+      expect(await onDisk()).toBe("start\nx\n");
+    });
+
+    it("says so when the text could not be kept on this device either", async () => {
+      apiMock.writeNote.mockRejectedValue(locked());
+      apiMock.writeUnsavedNotes.mockRejectedValue(new Error("disk full"));
+      updateActiveTabContent("start\nx\n");
+      const go = confirmNothingUnsaved("update");
+      await vi.waitFor(() => expect(get(unsavedGate)?.kept).toBe(false));
+      stayWithUnsaved();
+      expect(await go).toBe(false);
+      expect(get(tabs)[0].content).toBe("start\nx\n");
+      apiMock.writeUnsavedNotes.mockReset().mockImplementation((content) => backend.invoke("write_unsaved_notes", { content }) as Promise<void>);
+      apiMock.writeNote.mockReset().mockImplementation((filename, content, expectedHash) =>
+        backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null }) as Promise<FileMetadata>);
+    });
+
+    it("counts a conflict that is still open, and leaves its dialog open on Cancel", async () => {
+      tabs.set([{ id: "t", filename: FILE, content: "start\nmine\n", isScratchpad: false }]);
+      conflictInfo.set({ tabId: "t", filename: FILE, diskContent: "other\n", diskHash: "h" });
+      modal.set("conflict");
+      const first = confirmNothingUnsaved("close");
+      await vi.waitFor(() => expect(get(modal)).toBe("unsavedNotes"));
+      stayWithUnsaved();
+      expect(await first).toBe(false);
+      expect(get(modal)).toBe("conflict");
+      const second = confirmNothingUnsaved("close");
+      await vi.waitFor(() => expect(get(modal)).toBe("unsavedNotes"));
+      leaveUnsaved();
+      expect(await second).toBe(true);
+      expect((await kept())[0].content).toBe("start\nmine\n");
+    });
+  });
+});

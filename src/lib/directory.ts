@@ -30,7 +30,9 @@ import {
   tabs,
   unsavedScratchpadNames,
 } from "./stores";
-import { flushAllPendingSaves, flushScratchpadDrafts } from "./persistence";
+import { flushScratchpadDrafts, forgetUnsavedNotes } from "./persistence";
+import { forgetRecoveryFile } from "./recoveryFile";
+import { confirmNothingUnsaved } from "./unsavedGate";
 import { clearDiskLayer } from "./notesIndex/diskLayer";
 import { restoreOrBootstrapTabs } from "./boot";
 import { createScratchpadWith, isUnsavedScratchpad } from "./tabs";
@@ -125,8 +127,10 @@ export async function finishFolderSwitch(path: string, pad: FolderSwitchPad) {
 export async function performDirectorySwitch(path: string) {
   // Wait for every pending save: Rust resolves the notes folder per command, so a save landing
   // after set_notes_dir would be written into the new folder.
-  await flushAllPendingSaves();
+  if (!(await confirmNothingUnsaved("switch"))) return;
   const cfg = await api.setNotesDir(path);
+  forgetUnsavedNotes();
+  forgetRecoveryFile();
   notesDir.set(cfg.notesDir);
   recentNotesDirs.set(cfg.recentNotesDirs);
 

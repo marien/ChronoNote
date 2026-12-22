@@ -1,0 +1,64 @@
+/** §549: note text that could not be saved, kept on this computer itself: outside the notes folder (which may be the
+ * very thing that refuses the save) and outside OneDrive. Read back at the next start (`putBackUnsavedNotes`). */
+import * as api from "./tauriApi";
+import { logWarn } from "./appLog";
+import { isValidNoteFilename } from "./noteFilename";
+
+export interface UnsavedNote {
+  filename: string;
+  content: string;
+  /** The hash of the file version this text was typed on; `null` when unknown. */
+  baseline: string | null;
+}
+
+const NOTHING = "[]";
+/** What the file holds as far as this session knows. */
+let current = NOTHING;
+let last: Promise<boolean> = Promise.resolve(true);
+
+/** True while the file holds text, so there is something to bring up to date. */
+export function hasRecoveryText(): boolean {
+  return current !== NOTHING;
+}
+
+/** Makes the file hold exactly these notes. Resolves to false when it could not be written. Writes run in order. */
+export function keepForRecovery(notes: UnsavedNote[]): Promise<boolean> {
+  const raw = JSON.stringify(notes);
+  if (raw === current) return last;
+  current = raw;
+  last = last.then(async () => {
+    try {
+      await api.writeUnsavedNotes(raw);
+      return true;
+    } catch (e) {
+      if (current === raw) current = `failed ${raw}`; // so the next call tries again
+      logWarn(`Could not keep unsaved text for recovery: ${e}`);
+      return false;
+    }
+  });
+  return last;
+}
+
+/** After a switch to another notes folder: its own file is another one. The old folder's file stays as it is. */
+export function forgetRecoveryFile(): void {
+  current = NOTHING;
+}
+
+/** The notes the last session left behind. Anything unreadable counts as nothing. */
+export async function readRecoveryFile(): Promise<UnsavedNote[]> {
+  try {
+    const raw = await api.readUnsavedNotes();
+    if (!raw) return [];
+    current = raw;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((n: Partial<UnsavedNote> | null) =>
+      n && typeof n.filename === "string" && isValidNoteFilename(n.filename) && typeof n.content === "string"
+        ? [{ filename: n.filename, content: n.content, baseline: typeof n.baseline === "string" ? n.baseline : null }]
+        : [],
+    );
+  } catch (e) {
+    logWarn(`Could not read the text kept for recovery: ${e}`);
+    return [];
+  }
+}

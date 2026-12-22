@@ -1008,6 +1008,25 @@ atomic rename) serialized behind a process-wide lock, so two writes to
 the same note racing (autosave vs. a drawer edit, for instance) can
 never interleave or corrupt the file.
 
+Typing without a pause is saved at least every 5 seconds, and the web app
+also saves when it goes to the background (§548). A save that fails is
+tried again by itself after 2, 5, 15 and then every 60 seconds; one message
+is shown for the first failure, and the tab and status bar keep the error
+mark until it lands. This also holds for the text of a tab that was closed
+meanwhile (§549). An ordinary save goes on when only its earlier version
+(§6.6) cannot be kept; a write that throws text away on purpose does not.
+
+**Text that is not in its file yet (§549).** From the first failure on, the
+text is also kept on the device itself, outside the notes folder: the
+desktop app's data folder (`unsaved/`, one file per notes folder), the web
+app's `localStorage`. Before the window closes, an update installs or the
+notes folder changes, ChronoNote saves everything; if a note still is not
+in its file (or a disk conflict waits for a choice) it asks: try again, save
+a copy as a file, go on anyway, or cancel. At the next start the text goes
+into its note when the file has not changed since; otherwise the file stays
+and the text is kept as a conflict copy (§6.4). The web app cannot hold its
+window open; the browser asks before leaving.
+
 ### 6.4 External-Change / Conflict Detection
 Switching to a tab, or the app regaining OS focus, checks whether that
 tab's file changed on disk since it was last read (via a content-hash
@@ -1088,6 +1107,24 @@ The sync reports which notes it wrote, merged or deleted locally, and the
 app re-reads just those into its list of all notes, so the status bar's due
 item and an open Actions view on other notes or all files include notes
 changed elsewhere without opening them (§451).
+
+A sync may be interrupted at any moment (§550). A note and what the sync
+remembers about it are stored in one database transaction, and a note that
+was typed in meanwhile is left alone and handled by the next sync. The hash
+of every text is noted before it is uploaded, so an upload whose answer was
+lost is recognised as the device's own. A new file never replaces one that
+appeared in OneDrive under the same name: the two notes are joined (OneDrive's
+text first) when they share no lines beyond a common beginning, and held as a
+conflict otherwise. When both sides added lines at the same spot, lines both
+additions start with are kept once. A note removed in OneDrive goes to the
+trash on the device. When at least 10 notes and a fifth of all notes disappear
+at once, they stay until the user chooses *Keep them* (they go back to
+OneDrive) or *Move to trash*, from the info bar.
+
+**Offline (§547).** The service worker stores every file of a new version
+before it replaces the previous one; if one cannot be stored, the previous
+version stays. The web app asks the browser once per session not to clear its
+storage.
 
 ### 7.4 Demo Backend
 The same in-memory mock backend the Playwright test suite runs against

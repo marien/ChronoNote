@@ -7,6 +7,7 @@ import { get } from "svelte/store";
 import * as api from "./tauriApi";
 import { checkActiveTabForDrift } from "./drift";
 import { modal, showToast, syncConflicts } from "./stores";
+import { updateNotesInCache } from "./persistence";
 import { refreshSyncConflicts, syncOneDriveNow } from "./oneDriveSync";
 import { t } from "./i18n";
 import { describeApiError } from "./apiError";
@@ -15,6 +16,21 @@ import type { SyncConflictResolution } from "./tauriCommands";
 export async function openSyncConflicts(): Promise<void> {
   await refreshSyncConflicts();
   if (get(syncConflicts).length > 0) modal.set("syncConflicts");
+}
+
+/** §550: many notes disappeared from OneDrive at once. `remove`: to the trash here as well; otherwise the sync that
+ * follows puts them back in OneDrive. */
+export async function resolveHeldRemovals(filenames: string[], remove: boolean): Promise<void> {
+  try {
+    await api.webResolveRemovals(remove);
+    if (remove) await updateNotesInCache(filenames);
+    if (get(modal) === "heldRemovals") modal.set("none");
+  } catch (e) {
+    showToast(describeApiError(e));
+  }
+  await refreshSyncConflicts();
+  void syncOneDriveNow();
+  void checkActiveTabForDrift();
 }
 
 /** Applies the choice, uploads the outcome, and refreshes the open note. */

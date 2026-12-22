@@ -64,20 +64,25 @@ export async function saveExport(options: {
     defaultName = `chrononote-${fromDate}-to-${toDate}.${format}`;
   }
 
+  if (await saveTextFile(defaultName, content, format)) closeExportModal();
+}
+
+/** Saves `content` where the user chooses (web app: as a download). Resolves to false when nothing was saved. */
+export async function saveTextFile(defaultName: string, content: string, format: "md" | "html"): Promise<boolean> {
   if (get(backendKind) === "desktop") {
     try {
       const chosen = await save({
         defaultPath: defaultName,
         filters: [{ name: format === "md" ? "Markdown" : "HTML", extensions: [format] }],
       });
-      if (chosen) {
-        await writeExportFile(chosen, content);
-        const filename = chosen.split(/[/\\]/).pop() ?? chosen;
-        showToast(get(t)("toast.export.saved", { filename }));
-        closeExportModal();
-      }
+      if (!chosen) return false;
+      await writeExportFile(chosen, content);
+      const filename = chosen.split(/[/\\]/).pop() ?? chosen;
+      showToast(get(t)("toast.export.saved", { filename }));
+      return true;
     } catch (e) {
       console.error("Export save failed:", e);
+      return false;
     }
   } else {
     // Web app: download via Blob
@@ -92,7 +97,7 @@ export async function saveExport(options: {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     showToast(get(t)("toast.export.saved", { filename: defaultName }));
-    closeExportModal();
+    return true;
   }
 }
 

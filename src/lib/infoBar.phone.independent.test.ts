@@ -17,12 +17,14 @@ function createPhoneMockState(overrides: Partial<PhoneInfoBarState> = {}): Phone
     backendKind: "desktop",
     syncConflictsCount: 0,
     phoneConflictsCount: 0,
+    heldRemovalsCount: 0,
     oneDriveSignInExpired: false,
     updateStatus: "idle",
     updateAvailableVersion: null,
     justUpdatedToVersion: null,
     callbacks: {
       openSyncConflicts: vi.fn(),
+      openHeldRemovals: vi.fn(),
       signInAgain: vi.fn(),
       openAbout: vi.fn(),
       openJustUpdatedReleaseNotes: vi.fn(),
@@ -31,6 +33,7 @@ function createPhoneMockState(overrides: Partial<PhoneInfoBarState> = {}): Phone
     },
     translate: {
       conflictsText: (count: number) => `${count} sync conflicts`,
+      heldRemovalsText: (count: number) => `${count} removed`,
       resolveLabel: () => "Resolve",
       signInExpiredText: () => "Your OneDrive sign-in has expired. Click to sign in again.",
       signInAgainLabel: () => "Sign in again",

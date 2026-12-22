@@ -99,4 +99,19 @@ describe("merge3 properties (fast-check)", () => {
       { numRuns: 100 },
     );
   });
+
+  it("two additions at one spot: every line of both is there, a shared beginning once (300 runs)", () => {
+    const line = fc.stringMatching(/^[a-z]{1,3}$/).map((x) => `${x}\n`);
+    const lines = fc.array(line, { maxLength: 6 });
+    fc.assert(
+      fc.property(lines, lines, lines, (shared, mine, theirs) => {
+        const base = "= A\n= B\n";
+        const put = (x: string[]) => `= A\n${x.join("")}= B\n`;
+        fc.pre(mine[0] === undefined || theirs[0] === undefined || mine[0] !== theirs[0]);
+        const result = merge3(base, put([...shared, ...mine]), put([...shared, ...theirs]));
+        expect(result).toEqual({ type: "clean", content: put([...shared, ...theirs, ...mine]) });
+      }),
+      { numRuns: 300 },
+    );
+  });
 });

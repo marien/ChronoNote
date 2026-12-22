@@ -185,14 +185,16 @@ function conflictCopyName(filename: string): string {
   return `${stem}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.txt`;
 }
 
-/** Saves `content` as a conflict copy for `filename` and shows a toast. */
-export async function saveConflictCopy(filename: string, content: string): Promise<void> {
+/** Saves `content` as a conflict copy for `filename` and shows a toast. Resolves to false when that failed. */
+export async function saveConflictCopy(filename: string, content: string): Promise<boolean> {
   const name = conflictCopyName(filename);
   try {
     await api.writeConflictCopy(name, content);
     showToast(get(t)("toast.drift.savedAs", { name }));
+    return true;
   } catch {
     showToast(get(t)("toast.drift.couldntSaveCopy", undefined));
+    return false;
   }
 }
 

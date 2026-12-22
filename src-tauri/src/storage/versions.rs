@@ -48,7 +48,9 @@ fn versions_dir_for(root: &Path, filename: &str) -> PathBuf {
     root.join(VERSIONS_DIRNAME).join(note_stem(filename))
 }
 
-fn newest_version_timestamp_at(root: &Path, filename: &str) -> Option<(i64, chrono::NaiveDateTime)> {
+/// The newest version not later than `until_ms`. Later stamps come from a clock or time zone that has since moved back
+/// (the names carry local time); counting them would stop new versions for hours (§548).
+fn newest_version_timestamp_at(root: &Path, filename: &str, until_ms: i64) -> Option<(i64, chrono::NaiveDateTime)> {
     let dir = versions_dir_for(root, filename);
     if !dir.exists() {
         return None;
@@ -58,6 +60,9 @@ fn newest_version_timestamp_at(root: &Path, filename: &str) -> Option<(i64, chro
     for entry in entries.flatten() {
         if let Some(name) = entry.file_name().to_str() {
             if let Some((ms, naive)) = parse_version_filename(name) {
+                if ms > until_ms {
+                    continue;
+                }
                 match &newest {
                     Some((best_ms, _)) if *best_ms >= ms => {}
                     _ => newest = Some((ms, naive)),
@@ -78,7 +83,7 @@ pub fn should_keep_version_at(
     if expected_hash.is_none() || new_content.trim().is_empty() {
         return true;
     }
-    match newest_version_timestamp_at(root, filename) {
+    match newest_version_timestamp_at(root, filename, now.timestamp_millis()) {
         None => true,
         Some((ms, _)) => now.timestamp_millis() - ms > 5 * 60 * 1000,
     }

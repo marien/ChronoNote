@@ -31,6 +31,17 @@ export function saveScratchpadDrafts(
   backend.scratchpadDrafts = { ...drafts };
 }
 
+export function readUnsavedNotes(backend: MockBackend): CommandReturn<"read_unsaved_notes"> {
+  return backend.dir().unsavedNotes ?? null;
+}
+
+export function writeUnsavedNotes(
+  backend: MockBackend,
+  { content }: CommandArgs<"write_unsaved_notes">,
+): CommandReturn<"write_unsaved_notes"> {
+  backend.dir().unsavedNotes = content;
+}
+
 export function loadScratchpadDrafts(backend: MockBackend): CommandReturn<"load_scratchpad_drafts"> {
   return { ...backend.scratchpadDrafts };
 }

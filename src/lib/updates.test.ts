@@ -18,7 +18,8 @@ class FakeChannel {
 }
 const coreMock = { Channel: FakeChannel, invoke: vi.fn() };
 vi.mock("@tauri-apps/api/core", () => coreMock);
-vi.mock("./persistence", () => ({ flushAllPendingSaves: vi.fn().mockResolvedValue(undefined) }));
+const gateMock = vi.hoisted(() => ({ confirmNothingUnsaved: vi.fn().mockResolvedValue(true) }));
+vi.mock("./unsavedGate", () => gateMock);
 
 let updates: typeof import("./updates");
 let stores: typeof import("./stores");

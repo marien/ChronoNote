@@ -1,0 +1,231 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { computeSha256Hex, WebOneDriveSyncEngine } from "./webOneDriveSync";
+import type { OneDriveClient } from "./oneDriveClient";
+import { IDB_META_KEYS } from "./idb";
+import { memoryDb, type MemoryDb } from "../testing/idbStub";
+
+const A = "2026-12-01.txt";
+const B = "2026-12-02.txt";
+
+/** A small stand-in for OneDrive: files with etags, a delta that returns what changed since the link. */
+class FakeDrive {
+  files = new Map<string, { id: string; etag: string; content: string; seq: number }>();
+  seq = 0;
+  failDownloads = new Set<string>();
+  loseUploadAnswer = new Set<string>();
+  put(name: string, content: string) {
+    this.seq++;
+    this.files.set(name, { id: `id-${name}`, etag: `e${this.seq}`, content, seq: this.seq });
+  }
+  client(): OneDriveClient {
+    return {
+      getFolderDelta: async (_t: string, _f: string, link?: string) => {
+        const since = link ? Number(link) : 0;
+        return {
+          changes: [...this.files].filter(([, f]) => f.seq > since).map(([name, f]) => ({ id: f.id, name, etag: f.etag, isDeleted: false })),
+          deltaLink: String(this.seq),
+        };
+      },
+      downloadFileContent: async (_t: string, id: string) => {
+        const [name, f] = [...this.files].find(([, x]) => x.id === id)!;
+        if (this.failDownloads.has(name)) throw new TypeError("Failed to fetch");
+        return f.content;
+      },
+      uploadFileContent: async (_t: string, _f: string, name: string, content: string, etag?: string) => {
+        const cur = this.files.get(name);
+        if (etag == null ? cur : cur?.etag !== etag) return { type: "conflict" };
+        this.put(name, content);
+        if (this.loseUploadAnswer.has(name)) throw new TypeError("Failed to fetch");
+        return { type: "success", id: `id-${name}`, etag: this.files.get(name)!.etag };
+      },
+      deleteItem: vi.fn().mockResolvedValue("deleted"),
+    } as unknown as OneDriveClient;
+  }
+}
+
+describe("a OneDrive sync that is interrupted (§550)", () => {
+  let drive: FakeDrive;
+  let mem: MemoryDb;
+  let engine: WebOneDriveSyncEngine;
+  const local = (n: string) => mem.stores.notes_cloud.get(n)?.content as string;
+  const type = async (n: string, content: string) =>
+    mem.stores.notes_cloud.set(n, { content, contentHash: await computeSha256Hex(content), modifiedMs: 1 });
+
+  beforeEach(async () => {
+    drive = new FakeDrive();
+    mem = memoryDb();
+    engine = new WebOneDriveSyncEngine(async () => mem.db, drive.client());
+    vi.spyOn(engine as any, "getValidAccessToken").mockResolvedValue("tok");
+    await engine.setFolder({ folderId: "f", folderPath: "/N" });
+    drive.put(A, "one\n");
+    drive.put(B, "x\n");
+    expect((await engine.syncNow()).success).toBe(true);
+    expect(local(A)).toBe("one\n");
+  });
+
+  it("control: both sides add a line, no interruption", async () => {
+    await type(A, "one\nphone\n");
+    drive.put(A, "one\nlaptop\n");
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local(A)).toBe("one\nlaptop\nphone\n");
+    expect(drive.files.get(A)!.content).toBe("one\nlaptop\nphone\n");
+  });
+
+  it("connection drops after A merged, while B downloads; then sync again", async () => {
+    await type(A, "one\nphone\n");
+    drive.put(A, "one\nlaptop\n");
+    drive.put(B, "x\ny\n");
+    drive.failDownloads.add(B);
+    expect((await engine.syncNow()).success).toBe(false);
+    drive.failDownloads.clear();
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local(A)).toBe("one\nlaptop\nphone\n");
+  });
+
+  it("the upload arrives but its answer is lost; user types one more line; sync again", async () => {
+    await type(A, "one\ntwo\n");
+    drive.loseUploadAnswer.add(A);
+    expect((await engine.syncNow()).success).toBe(false);
+    drive.loseUploadAnswer.clear();
+    await type(A, "one\ntwo\nthree\n");
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local(A)).toBe("one\ntwo\nthree\n");
+  });
+
+  it("app killed after an upload, before the bookkeeping is saved; user types on; sync again", async () => {
+    await type(A, "one\ntwo\n");
+    const save = vi.spyOn(engine as any, "saveCache").mockImplementation(() => new Promise(() => {}));
+    void engine.syncNow();
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+    engine = new WebOneDriveSyncEngine(async () => mem.db, drive.client());
+    vi.spyOn(engine as any, "getValidAccessToken").mockResolvedValue("tok");
+    await type(A, "one\ntwo\nthree\n");
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local(A)).toBe("one\ntwo\nthree\n");
+  });
+
+  it("the laptop creates today's note between this device's listing and its upload", async () => {
+    const T = "2026-12-22.txt";
+    await type(T, "phone note\n");
+    const c = drive.client() as any;
+    const orig = c.getFolderDelta;
+    c.getFolderDelta = async (...a: any[]) => { const r = await orig(...a); if (!drive.files.has(T)) drive.put(T, "laptop note\n"); return r; };
+    engine = new WebOneDriveSyncEngine(async () => mem.db, c);
+    vi.spyOn(engine as any, "getValidAccessToken").mockResolvedValue("tok");
+    await engine.syncNow();
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(drive.files.get(T)!.content).toBe("laptop note\nphone note\n");
+    expect(local(T)).toBe("laptop note\nphone note\n");
+  });
+
+  /** The app starts again: only what the database holds is left. */
+  const restart = (client = drive.client()) => {
+    engine = new WebOneDriveSyncEngine(async () => mem.db, client);
+    vi.spyOn(engine as any, "getValidAccessToken").mockResolvedValue("tok");
+  };
+
+  it("a changed line, sent without an answer and changed again, is no conflict", async () => {
+    await type(A, "one b\n");
+    drive.loseUploadAnswer.add(A);
+    await engine.syncNow();
+    drive.loseUploadAnswer.clear();
+    restart();
+    await type(A, "one b c\n");
+    await engine.syncNow();
+    expect(await engine.listConflicts()).toEqual([]);
+    expect(drive.files.get(A)!.content).toBe("one b c\n");
+  });
+
+  it("text typed while the sync is busy is never replaced, and the other change still arrives", async () => {
+    drive.put(A, "one\nlaptop\n");
+    const c = drive.client() as any;
+    const down = c.downloadFileContent;
+    c.downloadFileContent = async (...a: any[]) => {
+      const r = await down(...a);
+      if (local(A) === "one\n") setTimeout(() => void type(A, "one\nphone\n"), 0);
+      await new Promise((ok) => setTimeout(ok, 5));
+      return r;
+    };
+    restart(c);
+    await engine.syncNow();
+    expect(local(A)).toContain("phone");
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local(A)).toBe("one\nlaptop\nphone\n");
+    expect(drive.files.get(A)!.content).toBe("one\nlaptop\nphone\n");
+  });
+
+  it("a note deleted during a sync is still deleted in OneDrive by the next one", async () => {
+    await engine.recordLocalDelete(B);
+    mem.stores.notes_cloud.delete(B);
+    const c = drive.client() as any;
+    c.deleteItem = vi.fn(async () => {
+      if (c.deleteItem.mock.calls.length === 1) {
+        await engine.recordLocalDelete(A);
+        mem.stores.notes_cloud.delete(A);
+      }
+      return "deleted";
+    });
+    restart(c);
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(c.deleteItem.mock.calls.map((x: any[]) => x[1])).toEqual([`id-${B}`, `id-${A}`]);
+  });
+
+  it("a few notes gone from OneDrive go to the trash here", async () => {
+    delete mem.stores.meta.get(IDB_META_KEYS.ONEDRIVE_CACHE).deltaLink;
+    drive.files.clear();
+    await engine.syncNow();
+    expect(local(A)).toBeUndefined();
+    expect(mem.stores.meta.get("trash").map((x: any) => [x.filename, x.content])).toEqual([[A, "one\n"], [B, "x\n"]]);
+    expect(await engine.listHeldRemovals()).toEqual([]);
+  });
+
+  describe("a large removal in OneDrive", () => {
+    const names = Array.from({ length: 12 }, (_, i) => `2026-11-${String(i + 10)}.txt`);
+    beforeEach(async () => {
+      for (const n of names) drive.put(n, `${n}\n`);
+      await engine.syncNow();
+      delete mem.stores.meta.get(IDB_META_KEYS.ONEDRIVE_CACHE).deltaLink;
+      for (const n of names) drive.files.delete(n);
+      await engine.syncNow();
+    });
+
+    it("is held: the notes stay, are not uploaded again, and are named", async () => {
+      expect(await engine.listHeldRemovals()).toEqual(names);
+      expect(local(names[0])).toBe(`${names[0]}\n`);
+      await engine.syncNow();
+      expect(drive.files.has(names[0])).toBe(false);
+      expect(await engine.listHeldRemovals()).toEqual(names);
+    });
+
+    it("moves them to the trash on request, except one that was edited since", async () => {
+      await type(names[0], "edited\n");
+      await engine.resolveHeldRemovals(true);
+      expect(local(names[0])).toBe("edited\n");
+      expect(local(names[1])).toBeUndefined();
+      expect(mem.stores.meta.get("trash")).toHaveLength(11);
+      await engine.syncNow();
+      expect(drive.files.get(names[0])!.content).toBe("edited\n");
+      expect(await engine.listHeldRemovals()).toEqual([]);
+    });
+
+    it("puts them back in OneDrive when they are kept", async () => {
+      await engine.resolveHeldRemovals(false);
+      await engine.syncNow();
+      expect(names.every((n) => drive.files.get(n)?.content === `${n}\n`)).toBe(true);
+    });
+
+    it("lets go by itself when they are back in OneDrive", async () => {
+      for (const n of names) drive.put(n, `${n}\n`);
+      await engine.syncNow();
+      expect(await engine.listHeldRemovals()).toEqual([]);
+    });
+  });
+});

@@ -126,7 +126,10 @@
   async function prepareFolderSwitchOrAbort(folderId: string): Promise<boolean> {
     if ($backendKind !== "web") return true;
     try {
-      await controller.flushAllPendingSaves();
+      if ((await controller.saveEverything()).left.length > 0) {
+        showToast($t("oneDrivePicker.toast.couldntSwitchFolders"));
+        return false;
+      }
       const prep = await api.oneDrivePrepareFolderSwitch(folderId);
       if (!prep.ready) {
         showToast(prep.blocked ? describeFolderSwitchBlocked(prep.blocked) : $t("oneDrivePicker.toast.couldntSwitchFolders"));

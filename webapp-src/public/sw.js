@@ -1,7 +1,7 @@
 /** Service worker for ChronoNote Web App PWA.
  *
  * Implements an offline-capable, instant-launch caching strategy:
- * - Pre-caches the core application shell on install (HTML, icons, manifest).
+ * - Pre-caches the whole application on install (HTML, scripts, styles, icons, manifest).
  * - Serves immutable hashed static assets (/assets/) Cache-First for instant 0ms load.
  * - Serves navigation requests (index.html) with a fast network timeout (1.5s),
  *   falling back immediately to the cached shell when offline or on poor connections.
@@ -34,7 +34,13 @@ const PRECACHE_URLS = [
   "./icons/icon-512-maskable.png?v=__WEBAPP_VERSION__",
 ];
 
+// Every script and style of this build, filled in by vite.webapp.config.ts. Without them the first launch after an
+// update had a new page but no scripts when there was no network (§547): `activate` had just deleted the old cache.
+const PRECACHE_ASSETS = [/*__WEBAPP_ASSETS__*/];
+
 self.addEventListener("install", (event) => {
+  // One file that can't be stored fails the whole install: the previous version, with its complete cache, then stays
+  // in charge and the browser tries again later. Only a complete new version may replace it.
   event.waitUntil(
     caches
       .open(CACHE_NAME)
@@ -44,14 +50,15 @@ self.addEventListener("install", (event) => {
         // host could hand back stale bytes even into a brand-new Cache
         // Storage bucket, defeating the versioned CACHE_NAME above.
         Promise.all(
-          PRECACHE_URLS.map((url) => fetch(url, { cache: "reload" }).then((res) => cache.put(url, res))),
+          [...PRECACHE_URLS, ...PRECACHE_ASSETS].map(async (url) => {
+            const res = await fetch(url, { cache: "reload" });
+            if (!res.ok) throw new Error(`precache ${url}: ${res.status}`);
+            await cache.put(url, res);
+          }),
         ),
       )
-      .catch((err) => {
-        console.warn("[SW] Precache failed:", err);
-      }),
+      .then(() => self.skipWaiting()),
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {

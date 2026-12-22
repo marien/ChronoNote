@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin, type ResolvedConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
@@ -35,6 +35,13 @@ function injectVersionPlaceholders(): Plugin {
         const path = resolve(config.root, config.build.outDir, file);
         writeFileSync(path, readFileSync(path, "utf-8").replaceAll("__WEBAPP_VERSION__", appVersion));
       }
+      // §547: the service worker stores every built file before it replaces the previous version.
+      const out = resolve(config.root, config.build.outDir);
+      const assets = readdirSync(resolve(out, "assets")).sort().map((f) => JSON.stringify(`./assets/${f}`));
+      const sw = resolve(out, "sw.js");
+      const source = readFileSync(sw, "utf-8");
+      if (!source.includes("/*__WEBAPP_ASSETS__*/")) throw new Error("sw.js has no place for the asset list");
+      writeFileSync(sw, source.replace("/*__WEBAPP_ASSETS__*/", assets.join(", ")));
     },
   };
 }

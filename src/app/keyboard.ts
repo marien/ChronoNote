@@ -1,5 +1,6 @@
 import { get } from "svelte/store";
 import * as controller from "../lib/controller";
+import { stayWithUnsaved } from "../lib/unsavedGate";
 import {
   backendKind,
   editorApi,
@@ -59,6 +60,9 @@ export function dismissTopOverlayAndReturnTrue(top: Overlay | null, allowModeExi
     case "conflict":
       /* a disk-vs-memory conflict needs an explicit choice — do not dismiss */
       return false;
+    case "unsavedNotes":
+      stayWithUnsaved();
+      return true;
     case "unsavedScratchpads":
       get(scratchpadGateContext) === "close"
         ? controller.cancelAppClose()
