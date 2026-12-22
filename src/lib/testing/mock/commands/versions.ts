@@ -1,3 +1,4 @@
+import { freeConflictCopyName } from "../../../conflictCopyName";
 import type { MockBackend } from "../../mockBackend";
 import type { CommandArgs, CommandReturn } from "../../../tauriCommands";
 import { isValidNoteFilename } from "../../../noteFilename";
@@ -31,14 +32,16 @@ export function restoreFromTrash(
     throw new Error("Invalid trash name");
   }
   const existing = backend.dir().notes.get(orig);
-  if (existing !== undefined && existing.trim().length > 0) {
-    throw new Error("note-exists");
-  }
   const idx = backend.trash.findIndex((item) => item.name === name);
   if (idx === -1) {
     throw new Error(`Trash item not found: ${name}`);
   }
   const [item] = backend.trash.splice(idx, 1);
+  if (existing !== undefined && existing.trim().length > 0) {
+    const copy = freeConflictCopyName(orig, (n) => backend.dir().conflictCopies.has(n));
+    backend.dir().conflictCopies.set(copy, item.content);
+    return copy;
+  }
   backend.dir().notes.set(orig, item.content);
   return orig;
 }

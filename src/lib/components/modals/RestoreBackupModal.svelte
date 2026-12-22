@@ -90,11 +90,16 @@
     }
   }
 
+  /** Not while notes are being put back: the window would be gone, and the result with it. */
+  function close() {
+    if (!restoring) controller.closeAllModals();
+  }
+
   function onKeydown(e: KeyboardEvent) {
     if (e.key !== "Escape") return;
     e.stopPropagation();
     if (compared) void backToList();
-    else controller.closeAllModals();
+    else close();
   }
 
   function size(bytes: number): string {
@@ -104,7 +109,7 @@
   }
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
+<div class="overlay" role="presentation" use:closeOnOutsideClick={close}>
   <div
     class="modal-card restore-card dialog-card"
     role="dialog"
@@ -117,7 +122,7 @@
     <div class="modal-input-wrap modal-title">
       <Icon name="section-history" size={15} />
       <span>{$t("restoreBackup.title")}</span>
-      <button type="button" class="icon-btn modal-close-btn" aria-label={$t("common.closeDialog")} onclick={controller.closeAllModals}>
+      <button type="button" class="icon-btn modal-close-btn" aria-label={$t("common.closeDialog")} onclick={close}>
         <Icon name="close" size={14} />
       </button>
     </div>
@@ -224,10 +229,10 @@
     <div class="restore-footer">
       <div class="settings-hint">{$t("restoreBackup.hint")}</div>
       <div class="restore-buttons">
-        <button type="button" class="icon-btn btn-primary" disabled={selected.length === 0 || restoring} onclick={() => void restore()}>
+        <button type="button" class="icon-btn btn-primary" disabled={selected.length === 0} aria-disabled={restoring} onclick={() => void restore()}>
           {$t("restoreBackup.restore", { count: selected.length })}
         </button>
-        <button type="button" class="icon-btn" onclick={controller.closeAllModals}>{$t("common.cancel")}</button>
+        <button type="button" class="icon-btn" aria-disabled={restoring} onclick={close}>{$t("common.cancel")}</button>
       </div>
     </div>
   </div>

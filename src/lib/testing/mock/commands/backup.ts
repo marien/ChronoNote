@@ -2,7 +2,7 @@
 import type { MockBackend } from "../../mockBackend";
 import type { CommandArgs, CommandReturn } from "../../../tauriCommands";
 import type { BackupDifference, BackupStatus } from "../../../generated/tauri-types";
-import { firstLineOf, noteOfConflictCopy } from "../../../conflictCopyName";
+import { firstLineOf, freeTrashTime, noteOfConflictCopy } from "../../../conflictCopyName";
 import { formatISO } from "../../../date";
 import { normalizeNoteText } from "../../../noteText";
 
@@ -156,7 +156,7 @@ export function trashConflictCopy(
   const content = backend.dir().conflictCopies.get(name);
   if (!filename || content === undefined) throw new Error(`Conflict copy not found: ${name}`);
   backend.dir().conflictCopies.delete(name);
-  const deletedMs = Date.now();
+  const deletedMs = freeTrashTime(filename, backend.trash.map((x) => ({ ...x, filename: x.originalFilename })), Date.now());
   const stamp = new Date(deletedMs).toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
   backend.trash.push({ name: `${stamp}_${filename}`, originalFilename: filename, deletedMs, preview: firstLineOf(content), content });
 }

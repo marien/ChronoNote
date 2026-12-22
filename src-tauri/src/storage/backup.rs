@@ -40,7 +40,7 @@ pub struct BackupStatus {
     pub note_count: u32,
     /// Files the last run could not read (left out of that backup).
     pub unreadable: Vec<String>,
-    /// Why the last run made no backup: `folder-missing`, `folder-empty`, or the system's own message.
+    /// Why the last run made no backup: `folder-missing`, `folder-empty`, `unreadable` (no note could be read), or the system's own message.
     pub error: Option<String>,
     /// When the second folder last held every backup it should.
     pub second_ms: Option<i64>,
@@ -312,13 +312,13 @@ fn to_drop(all: &[NaiveDateTime], now: NaiveDateTime) -> Vec<(NaiveDateTime, Nai
         .collect()
 }
 
-/// Deletes the backups that are not kept, but only where the one standing in for them can really be read.
+/// Deletes the backups that are not kept, but only where the one standing in for them can be read and has notes in it.
 fn clean_up(dir: &Path, now: NaiveDateTime) {
     let mut good: HashMap<NaiveDateTime, bool> = HashMap::new();
     for (old, keeper) in to_drop(&backups_in(dir), now) {
         let ok = *good
             .entry(keeper)
-            .or_insert_with(|| fs::read(dir.join(backup_name(keeper))).is_ok_and(|b| unpack(&b).is_ok()));
+            .or_insert_with(|| fs::read(dir.join(backup_name(keeper))).is_ok_and(|b| unpack(&b).is_ok_and(|e| e.keys().any(|n| is_valid_note_filename(n)))));
         if ok {
             let _ = fs::remove_file(dir.join(backup_name(old)));
         }
@@ -395,12 +395,15 @@ pub(super) fn run_backup_at(
     status.since_ms.get_or_insert(now.timestamp_millis());
 
     if force || status.error.is_some() || !is_today(status.checked_ms, now) {
-        match back_up(&dir, root, now) {
+        let scanned = scan_at(root, true);
+        if let Ok(scan) = &scanned {
+            status.unreadable = scan.unreadable.clone(); // also when no backup comes of it
+        }
+        match scanned.and_then(|scan| back_up(&dir, scan, now)) {
             Ok(scan) => {
                 status.error = None;
                 status.checked_ms = Some(now.timestamp_millis());
                 status.note_count = scan.note_count;
-                status.unreadable = scan.unreadable;
                 // While a note can't be read, an older backup may hold its only good copy.
                 if status.unreadable.is_empty() {
                     clean_up(&dir, now.naive_local());
@@ -426,7 +429,7 @@ pub(super) fn run_backup_at(
         }
         Some(second) if force || status.second_error.is_some() || !is_today(status.second_ms, now) => {
             let target = second_dir_at(second, data_dir, root);
-            match copy_to_second(&dir, second, &target, now.naive_local(), status.unreadable.is_empty()) {
+            match copy_to_second(&dir, second, &target, now.naive_local(), status.error.is_none() && status.unreadable.is_empty()) {
                 Ok(()) => {
                     status.second_ms = Some(now.timestamp_millis());
                     status.second_error = None;
@@ -440,12 +443,15 @@ pub(super) fn run_backup_at(
     status
 }
 
-fn back_up(dir: &Path, root: &Path, now: chrono::DateTime<Local>) -> Result<Scan, String> {
-    let scan = scan_at(root, true)?;
+fn back_up(dir: &Path, scan: Scan, now: chrono::DateTime<Local>) -> Result<Scan, String> {
     let existing = backups_in(dir);
-    if scan.files.is_empty() {
+    // Notes decide, not files: saved searches and conflict copies can outlive every note.
+    if !scan.files.keys().any(|n| is_valid_note_filename(n)) {
+        if scan.unreadable.iter().any(|n| is_valid_note_filename(n)) {
+            return Err("unreadable".into());
+        }
         // A new user has nothing to back up yet. A folder that had notes before is not "nothing to do".
-        return if existing.is_empty() && scan.unreadable.is_empty() { Ok(scan) } else { Err("folder-empty".into()) };
+        return if existing.is_empty() { Ok(scan) } else { Err("folder-empty".into()) };
     }
     fs::create_dir_all(dir).map_err(|e| e.to_string())?;
 
@@ -488,8 +494,18 @@ fn copy_to_second(dir: &Path, second: &Path, target: &Path, now: NaiveDateTime, 
         let name = backup_name(*at);
         let (from, to) = (dir.join(&name), target.join(&name));
         let size = |p: &Path| fs::metadata(p).map(|m| m.len()).ok();
-        if size(&from) != size(&to) {
-            write_checked(target, &name, &fs::read(&from).map_err(|e| e.to_string())?)?;
+        if size(&from) == size(&to) {
+            continue;
+        }
+        let bytes = fs::read(&from).map_err(|e| e.to_string())?;
+        if unpack(&bytes).is_ok() {
+            write_checked(target, &name, &bytes)?;
+            continue;
+        }
+        // Our own file got damaged: never over the good copy, but the other way round.
+        crate::applog::write("WARN", &format!("backup: {name} is damaged"));
+        if let Some(good) = fs::read(&to).ok().filter(|b| unpack(b).is_ok()) {
+            write_checked(dir, &name, &good)?;
         }
     }
     if clean {
@@ -594,7 +610,10 @@ pub(super) fn restore_from_backup_at(root: &Path, path: &Path, filenames: &[Stri
     // The saved searches come along only where there are none, for instance on a new computer.
     let target = root.join(SAVED_SEARCHES_FILENAME);
     if let Some(searches) = searches.filter(|_| !target.exists()) {
-        atomic_write(&target, &searches).map_err(|e| e.to_string())?;
+        // The notes are back already; that must not be reported as a failure.
+        if let Err(e) = atomic_write(&target, &searches) {
+            crate::applog::write("WARN", &format!("restore of the saved searches failed: {e}"));
+        }
     }
     Ok(result)
 }
@@ -975,5 +994,62 @@ mod tests {
         for name in ["chrononote-2026-1-2-081400.zip", "chrononote-2026-12-22-081400 (1).zip", "holiday.zip", "state.json"] {
             assert!(parse_backup_name(name).is_none(), "{name}");
         }
+    }
+
+    #[test]
+    fn a_folder_that_lost_its_notes_is_no_good_backup_whatever_else_is_in_it() {
+        let p = Place::new();
+        p.note("2026-12-01", "text");
+        fs::write(p.root().join(SAVED_SEARCHES_FILENAME), "a search").unwrap();
+        p.run("2026-12-21 09:00");
+        fs::remove_file(p.root().join("2026-12-01.txt")).unwrap();
+        let status = p.run("2026-12-22 09:00");
+        assert_eq!(status.error.as_deref(), Some("folder-empty"));
+        assert_eq!(status.checked_ms, Some(at("2026-12-21 09:00").timestamp_millis()));
+        assert_eq!(backups_in(&p.backups()).len(), 1);
+    }
+
+    #[test]
+    fn a_backup_without_notes_never_stands_in_for_one_with_notes() {
+        let p = Place::new();
+        p.note("2026-01-01", "text");
+        p.run("2026-01-10 09:00");
+        let searches = Entry { bytes: b"a search".to_vec(), modified: None };
+        let empty = pack(&BTreeMap::from([(SAVED_SEARCHES_FILENAME.to_string(), searches)])).unwrap();
+        fs::write(p.backups().join(backup_name(naive("2026-01-20 09:00"))), empty).unwrap();
+        for day in 0..31 {
+            let name = backup_name(naive("2026-05-01 09:00") + chrono::Duration::days(day));
+            fs::copy(p.backups().join(backup_name(naive("2026-01-10 09:00"))), p.backups().join(name)).unwrap();
+        }
+        clean_up(&p.backups(), naive("2026-06-02 09:00"));
+        assert!(p.backups().join(backup_name(naive("2026-01-10 09:00"))).exists());
+    }
+
+    #[test]
+    fn names_the_notes_when_not_one_can_be_read() {
+        let p = Place::new();
+        p.note("2026-12-01", "text");
+        p.run("2026-12-21 09:00");
+        fs::write(p.root().join("2026-12-01.txt"), [0u8; 9]).unwrap();
+        let status = p.run("2026-12-22 09:00");
+        assert_eq!(status.error.as_deref(), Some("unreadable"));
+        assert_eq!(status.unreadable, vec!["2026-12-01.txt"]);
+    }
+
+    #[test]
+    fn a_damaged_backup_is_mended_from_the_second_folder_not_copied_over_it() {
+        let p = Place::new();
+        fs::create_dir_all(p.second()).unwrap();
+        p.note("2026-12-01", "text");
+        p.run_with_second("2026-12-21 09:00");
+        let own = p.newest();
+        let good = fs::read(&own).unwrap();
+        fs::write(&own, &good[..good.len() / 2]).unwrap();
+        p.note("2026-12-02", "more");
+        let status = p.run_with_second("2026-12-22 09:00");
+        assert_eq!(status.second_error, None);
+        let copy = second_dir_at(&p.second(), &p.data(), &p.root()).join(own.file_name().unwrap());
+        assert_eq!(fs::read(copy).unwrap(), good);
+        assert_eq!(fs::read(own).unwrap(), good);
     }
 }

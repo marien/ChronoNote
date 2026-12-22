@@ -120,7 +120,7 @@ test.describe("recently deleted notes trash", () => {
     await expect(editor(page)).toContainText("Meeting notes for planning");
   });
 
-  test("restoring when a note with text exists for that date shows already has text message", async ({ page }) => {
+  test("restoring when a note with text exists for that date opens the old text as a conflict copy (§552)", async ({ page }) => {
     const seed: SeedApp = {
       seed: {
         notes: {
@@ -159,7 +159,10 @@ test.describe("recently deleted notes trash", () => {
     await expect(trashRow).toBeVisible();
     await trashRow.getByRole("button", { name: "Restore" }).click();
 
-    // Shows already has text toast
-    await expect(toast(page)).toContainText(/already has text/i);
+    await expect(toast(page)).toContainText("2026-10-10.txt has text again");
+    const dialog = page.getByRole("dialog", { name: "Conflict copies" });
+    await expect(dialog.getByTestId("copy-text")).toContainText("Meeting notes for planning");
+    await expect(dialog.getByTestId("note-text")).toContainText("New existing content");
+    expect(await mockNote(page, "2026-10-10.txt")).toBe("New existing content\n");
   });
 });

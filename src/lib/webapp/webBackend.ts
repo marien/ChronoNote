@@ -40,7 +40,7 @@ import {
 } from "../agendaTitles";
 import type { AppConfig, AppError, ColorMode, FileMetadata, LanguageMode, PeekConfig, StartupTabMode, TabSession, ThemeMode } from "../types";
 import type { BackupStatus, TabLabelStyle, NoteVersion } from "../generated/tauri-types";
-import { firstLineOf, noteOfConflictCopy } from "../conflictCopyName";
+import { firstLineOf, freeConflictCopyName, freeTrashTime, noteOfConflictCopy } from "../conflictCopyName";
 import { PEEK_DEFAULTS, clampPeek } from "../peekDefaults";
 import type { CommandArgs, CommandReturn, TauriCommand, TauriCommands } from "../tauriCommands";
 import { isValidNoteFilename } from "../noteFilename";
@@ -662,10 +662,6 @@ export class WebBackend {
       }
       const db = await this.db();
       const store = await this.getActiveNotesStore();
-      const existing = await idbGet<StoredNote>(db, store, orig);
-      if (existing && existing.content.trim().length > 0) {
-        throw new Error("note-exists");
-      }
       const trash = (await idbGet<{ filename: string; content: string; deletedMs: number }[]>(db, STORE_META, "trash")) ?? [];
       const idx = trash.findIndex((item) => {
         const d = new Date(item.deletedMs);
@@ -684,16 +680,23 @@ export class WebBackend {
       const item = trash[idx];
       const text = normalizeNoteText(item.content);
       const note: StoredNote = { content: text, contentHash: await sha256Hex(text), modifiedMs: Date.now() };
-      await idbTransaction(db, [STORE_META, store], async (w) => {
+      const copies = new Set((await idbGetAllKeys(db, STORE_CONFLICTS)).map(String));
+      let restoredAs = orig;
+      await idbTransaction(db, [STORE_META, STORE_CONFLICTS, store], async (w) => {
         const there = await w.get<StoredNote>(store, orig);
-        if (there && there.content.trim().length > 0) throw new Error("note-exists");
         // Read again: a sync can have added notes to the trash meanwhile (§550).
         const now = (await w.get<{ filename: string; content: string; deletedMs: number }[]>(STORE_META, "trash")) ?? [];
         const at = now.findIndex((x) => x.filename === item.filename && x.deletedMs === item.deletedMs && x.content === item.content);
-        await w.put(store, orig, note);
+        if (there && there.content.trim().length > 0) {
+          // §552: the note stays; the old text goes next to it, where the two can be compared.
+          restoredAs = freeConflictCopyName(orig, (n) => copies.has(n));
+          await w.put(STORE_CONFLICTS, restoredAs, text);
+        } else {
+          await w.put(store, orig, note);
+        }
         await w.put(STORE_META, "trash", now.filter((_, i) => i !== at));
       });
-      return orig;
+      return restoredAs;
     },
 
     list_versions: async ({ filename }) => {
@@ -798,7 +801,7 @@ export class WebBackend {
         const content = await w.get<string>(STORE_CONFLICTS, name);
         if (content === undefined) throw new Error(`Conflict copy not found: ${name}`);
         const trash = (await w.get<{ filename: string; content: string; deletedMs: number }[]>(STORE_META, "trash")) ?? [];
-        await w.put(STORE_META, "trash", [...trash, { filename, content, deletedMs: Date.now() }]);
+        await w.put(STORE_META, "trash", [...trash, { filename, content, deletedMs: freeTrashTime(filename, trash, Date.now()) }]);
         await w.delete(STORE_CONFLICTS, name);
       });
     },

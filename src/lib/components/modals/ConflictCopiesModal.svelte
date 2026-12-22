@@ -125,7 +125,10 @@
           class="icon-btn"
           class:btn-primary={diff !== null && !missing}
           aria-disabled={busy}
-          onclick={() => void run(() => trashCopy(current.name))}
+          onclick={(e) => {
+            // Not the second click of a double-click: that would be the next copy, unseen.
+            if (e.detail < 2 && (loaded || cantRead)) void run(() => trashCopy(current.name));
+          }}
         >
           {$t("conflictCopies.toTrash")}
         </button>

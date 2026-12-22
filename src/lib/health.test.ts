@@ -108,6 +108,43 @@ describe("restoring notes (§551)", () => {
     expect(get(stores.toastMessage)).toBe("1 note restored");
   });
 
+  it("text typed while the restore runs becomes a conflict copy, and the open question about the tab is over", async () => {
+    backend = new MockBackend({ notes: { [FILE]: "now\n" }, backups: [{ savedMs: at, notes: { [FILE]: "then\n" } }] });
+    const { stores, backup } = await load();
+    stores.tabs.set([{ id: "t", filename: FILE, content: "now\n", isScratchpad: false }]);
+    const real = backend.invoke.bind(backend);
+    vi.spyOn(backend, "invoke").mockImplementation(async (cmd, args) => {
+      const result = await real(cmd, args);
+      if (cmd === "restore_from_backup") {
+        stores.tabs.update((list) => list.map((x) => ({ ...x, content: "now\ntyped\n" })));
+        stores.conflictInfo.set({ tabId: "t", filename: FILE, diskContent: "then\n", diskHash: "x" });
+        stores.modal.set("conflict");
+      }
+      return result;
+    });
+    await backup.restoreNotes(path, [FILE]);
+    expect(get(stores.tabs)[0].content).toBe("then\n");
+    const [copy] = await backend.invoke("list_conflict_copies", {}) as { name: string }[];
+    expect(await backend.invoke("read_conflict_copy", { name: copy.name })).toBe("now\ntyped\n");
+    expect(get(stores.conflictInfo)).toBeNull();
+    expect(get(stores.modal)).toBe("none");
+  });
+
+  it("a run for the folder just left does not stand in for the new folder's own", async () => {
+    backend = new MockBackend({ notes: { [FILE]: "text\n" } });
+    const { stores, backup } = await load();
+    const dirs: string[] = [];
+    const real = backend.invoke.bind(backend);
+    vi.spyOn(backend, "invoke").mockImplementation(async (cmd, args) => {
+      if (cmd === "run_backup") dirs.push(get(stores.notesDir));
+      return real(cmd, args);
+    });
+    const first = backup.runBackup(false);
+    stores.notesDir.set("/other");
+    await Promise.all([first, backup.runBackup(false)]);
+    expect(dirs).toHaveLength(2);
+  });
+
   it("leaves a note alone when its tab's text cannot be kept", async () => {
     backend = new MockBackend({ notes: { [FILE]: "now\n" }, backups: [{ savedMs: at, notes: { [FILE]: "then\n" } }] });
     const { stores, backup } = await load();

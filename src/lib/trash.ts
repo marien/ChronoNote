@@ -5,6 +5,8 @@ import { showToast } from "./stores";
 import { invalidateDiskNotesCache } from "./persistence";
 import { ensureLoaded } from "./notesIndex";
 import { openOrCreateDatedFile } from "./tabs";
+import { openConflictCopies } from "./conflictCopies";
+import { isValidNoteFilename } from "./noteFilename";
 import { t } from "./i18n";
 
 export const trashItems = writable<TrashItem[]>([]);
@@ -22,6 +24,12 @@ export async function loadTrash(): Promise<void> {
 export async function restoreTrashItem(name: string): Promise<void> {
   try {
     const filename = await restoreFromTrash(name);
+    if (!isValidNoteFilename(filename)) {
+      // The note has text again: the old text became a conflict copy, to compare and put lines over (§552).
+      await openConflictCopies();
+      showToast(get(t)("toast.trash.noteExists", { filename: `${filename.slice(0, 10)}.txt` }));
+      return;
+    }
     showToast(get(t)("toast.trash.restored", { filename }));
     invalidateDiskNotesCache();
     await ensureLoaded();
@@ -29,13 +37,6 @@ export async function restoreTrashItem(name: string): Promise<void> {
     await openOrCreateDatedFile(dateStr);
     await loadTrash();
   } catch (err: unknown) {
-    const msg = typeof err === "string" ? err : err instanceof Error ? err.message : String(err);
-    if (msg.includes("note-exists")) {
-      const parts = name.split("_");
-      const filename = parts.length > 1 ? parts.slice(1).join("_") : name;
-      showToast(get(t)("toast.trash.noteExists", { filename }));
-    } else {
-      console.error("Failed to restore note from trash:", err);
-    }
+    console.error("Failed to restore note from trash:", err);
   }
 }

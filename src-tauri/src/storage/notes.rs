@@ -897,7 +897,7 @@ mod tests {
     }
 
     #[test]
-    fn restore_refuses_when_note_has_text() {
+    fn restoring_over_a_note_with_text_makes_a_conflict_copy() {
         let dir = tempdir().unwrap();
         let root = dir.path();
         let filename = "2026-10-10.txt";
@@ -911,12 +911,11 @@ mod tests {
         // Create the note again with text
         write_note_at(root, filename, "New existing text", None).unwrap();
 
-        let err = restore_from_trash_at(root, trash_name).unwrap_err();
-        assert_eq!(err, "note-exists");
-
-        // The trash item should still be in trash
-        let trash_still = list_trash_at(root).unwrap();
-        assert_eq!(trash_still.len(), 1);
+        let copy = restore_from_trash_at(root, trash_name).unwrap();
+        assert!(copy.starts_with("2026-10-10-") && is_valid_conflict_filename(&copy), "{copy}");
+        assert_eq!(fs::read_to_string(root.join(CONFLICTS_DIRNAME).join(&copy)).unwrap(), "Original text");
+        assert_eq!(read_note_at(root, filename).unwrap().unwrap(), "New existing text");
+        assert!(list_trash_at(root).unwrap().is_empty());
     }
 
     #[test]

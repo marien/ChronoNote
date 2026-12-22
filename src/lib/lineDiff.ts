@@ -17,7 +17,18 @@ function toLines(s: string): string[] {
   return lines;
 }
 
-/** Above this many table cells fall back to a cheap set comparison rather
+/** Which of `lines` the other text lacks, wherever they stand; a line that is there twice needs two of them. */
+function unmatched(lines: string[], other: string[]): DiffRow[] {
+  const left = new Map<string, number>();
+  for (const l of other) left.set(l, (left.get(l) ?? 0) + 1);
+  return lines.map((text) => {
+    const count = left.get(text) ?? 0;
+    left.set(text, count - 1);
+    return { text, changed: count <= 0 };
+  });
+}
+
+/** Above this many table cells fall back to a cheap comparison (`unmatched`) rather
  * than allocating a huge LCS table for a very long note. */
 const MAX_CELLS = 4_000_000;
 
@@ -28,11 +39,20 @@ export function diffLines(a: string, b: string): { left: DiffRow[]; right: DiffR
   const m = y.length;
 
   if (n * m > MAX_CELLS) {
-    const inY = new Set(y);
-    const inX = new Set(x);
+    // Mostly the same text: compare only the part between the shared start and end.
+    let start = 0;
+    while (start < n && start < m && x[start] === y[start]) start++;
+    let end = 0;
+    while (end < n - start && end < m - start && x[n - 1 - end] === y[m - 1 - end]) end++;
+    const same = (lines: string[]) => lines.map((text) => ({ text, changed: false }));
+    const [midX, midY] = [x.slice(start, n - end), y.slice(start, m - end)];
+    const mid =
+      midX.length * midY.length > MAX_CELLS
+        ? { left: unmatched(midX, midY), right: unmatched(midY, midX) }
+        : diffLines(midX.map((l) => `${l}\n`).join(""), midY.map((l) => `${l}\n`).join(""));
     return {
-      left: x.map((text) => ({ text, changed: !inY.has(text) })),
-      right: y.map((text) => ({ text, changed: !inX.has(text) })),
+      left: [...same(x.slice(0, start)), ...mid.left, ...same(x.slice(n - end))],
+      right: [...same(y.slice(0, start)), ...mid.right, ...same(y.slice(m - end))],
     };
   }
 

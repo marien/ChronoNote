@@ -284,7 +284,6 @@ kbd {
   color: var(--text);
   padding: 5px 12px;
   font: inherit;
-  font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
 }

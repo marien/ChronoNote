@@ -9,7 +9,7 @@ export function backupProblem(status: BackupStatus | null, t: Translate): string
   if (!status) return null;
   if (status.error === "folder-missing") return t("backup.failed.folderMissing");
   if (status.error === "folder-empty") return t("backup.failed.folderEmpty");
-  if (status.error !== null) return t("backup.failed.other", { detail: status.error });
+  if (status.error !== null && status.error !== "unreadable") return t("backup.failed.other", { detail: status.error });
   if (status.unreadable.length > 0) return t("backup.unreadable", { count: status.unreadable.length });
   return null;
 }

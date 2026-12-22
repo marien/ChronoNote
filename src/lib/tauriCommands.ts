@@ -65,6 +65,7 @@ export interface TauriCommands {
    * see `storage.rs::delete_note_at`'s own doc comment for why. */
   delete_note: { args: { filename: string; expectedHash: string | null }; returns: void };
   list_trash: { args: NoArgs; returns: TrashItem[] };
+  /** The note's filename, or the name of a conflict copy when the note has text again (§552). */
   restore_from_trash: { args: { name: string }; returns: string };
   list_versions: { args: { filename: string }; returns: NoteVersion[] };
   read_version: { args: { filename: string; name: string }; returns: string };

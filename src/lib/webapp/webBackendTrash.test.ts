@@ -60,7 +60,7 @@ describe("WebBackend - Recently deleted notes (trash)", () => {
     expect(remainingTrash).toHaveLength(0);
   });
 
-  it("refuses to restore from trash while that day's note already has content", async () => {
+  it("restores into a conflict copy while that day's note already has content", async () => {
     await backend.invoke("write_note", {
       filename: "2026-10-20.txt",
       content: "Original text in trash",
@@ -75,18 +75,15 @@ describe("WebBackend - Recently deleted notes (trash)", () => {
       content: "New different text",
     });
 
-    // Restore should fail with "note-exists"
-    await expect(
-      backend.invoke("restore_from_trash", { name: trash[0].name }),
-    ).rejects.toThrow("note-exists");
+    const copy = (await backend.invoke("restore_from_trash", { name: trash[0].name })) as string;
+    expect(copy).toMatch(/^2026-10-20-\d{6}\.txt$/);
+    expect(await backend.invoke("read_conflict_copy", { name: copy })).toBe("Original text in trash");
 
     // Current note text is untouched
     const current = await backend.invoke("read_note", { filename: "2026-10-20.txt" });
     expect(current).toBe("New different text");
 
-    // Item remains in trash
-    const trashAfter = (await backend.invoke("list_trash")) as TrashItem[];
-    expect(trashAfter).toHaveLength(1);
+    expect(await backend.invoke("list_trash")).toHaveLength(0);
   });
 
   it("allows restoring from trash when an empty note exists for that day", async () => {

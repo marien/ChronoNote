@@ -60,4 +60,17 @@ describe("diffLines", () => {
       { text: "Plain note", changed: false },
     ]);
   });
+
+  it("very long notes: a small change is still exact, and a line that is there twice needs two", () => {
+    const long = Array.from({ length: 2500 }, (_, i) => `line ${i}`);
+    const changed = [...long.slice(0, 1200), "new", ...long.slice(1200)];
+    const near = diffLines(changed.join("\n"), long.join("\n"));
+    expect(near.left.filter((r) => r.changed).map((r) => r.text)).toEqual(["new"]);
+    expect(near.right).toHaveLength(2500);
+
+    const other = ["x", ...Array.from({ length: 2500 }, (_, i) => `other ${i}`), "twice", "y"];
+    const copy = ["p", "twice", ...long, "twice", "q"];
+    const far = diffLines(copy.join("\n"), other.join("\n"));
+    expect(far.left.filter((r) => r.text === "twice").map((r) => r.changed)).toEqual([false, true]);
+  });
 });

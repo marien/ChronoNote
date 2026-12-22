@@ -1042,7 +1042,7 @@ text is kept as a conflict copy ("Saved your version as …"). A save that
 was still running when the tab closed counts as the tab's own.
 
 ### 6.5 Recently Deleted Notes
-Notes deleted with content are moved to a hidden `.chrononote-trash/` subfolder for 30 days and can be restored from Settings. When an emptied note with earlier versions is deleted, its newest version text is moved to `.chrononote-trash/`. Trash items older than 30 days are removed by a background clean-up.
+Notes deleted with content are moved to a hidden `.chrononote-trash/` subfolder for 30 days and can be restored from Settings. When the note has text again, it stays, and the trashed text becomes a conflict copy (§6.9). When an emptied note with earlier versions is deleted, its newest version text is moved to `.chrononote-trash/`. Trash items older than 30 days are removed by a background clean-up.
 
 ### 6.6 Earlier Versions of a Note
 Before an overwrite (when the note is emptied, when saved without an expected hash, on an import with Replace, or on a conflict resolved with "Keep mine"), or when editing if the newest version is more than 5 minutes old, the note's previous text is saved to a hidden `.chrononote-versions/<filename>/<timestamp>.txt` subfolder. A background clean-up keeps every version saved today, collapses earlier days to the newest version per day, and removes versions older than 30 days along with empty folders. A tab's context menu provides "Earlier versions…", showing the list with a side-by-side diff against the current text and a restore action (which keeps the current text first). The web app keeps equivalent records in IndexedDB.
@@ -1057,7 +1057,8 @@ Desktop only, off by default: Settings → Notes & Sync → "Phone companion". W
 - **What:** all notes, `.chrononote-searches.txt` and `.chrononote-conflicts/`, in `<app data>/backups/<id of the folder>/chrononote-YYYY-MM-DD-HHMMSS.zip`. The file is read back and compared with the notes before it counts. A day without changes makes no new file but does count as checked.
 - **Second folder** (`backupSecondDir`, empty = none): `<folder>/ChronoNote backup/<notes folder>-<id>/`. When it can't be reached, the copy follows at a later run.
 - **Kept:** 30 days (and at least the newest 30 files), then the newest of each month for a year, then the newest of each year. No clean-up while a note can't be read.
-- **No backup** is made of a missing notes folder, or of an empty one when there are earlier backups; Settings says so.
+- **No backup** is made when the notes folder is missing, when no note can be read, or when it has no notes while there are earlier backups (whatever else is in it); Settings says so.
+- A damaged backup file is never copied to the second folder, and is replaced by the good copy there.
 - **Unreadable** is: the file can't be opened, is not UTF-8, or holds only zero bytes.
 - **Restore** (Settings → Notes & Sync → Backup) lists the notes that are missing, different or unreadable now. Only missing ones are ticked at first. The current text becomes an earlier version (an unreadable file is set aside), unsaved text of an open tab becomes a conflict copy; when that fails, the note is left alone. Notes that are not in the backup stay. **Open a backup file…** takes any such `.zip`.
 

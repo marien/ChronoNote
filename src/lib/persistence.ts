@@ -123,6 +123,13 @@ function refusal(tab: NoteTab): "none" | "open" | "copied" {
   return r.copy === tab.content ? "copied" : "open";
 }
 
+/** The tab was given the text its file has now: whatever was open about its earlier text is settled. */
+export function settleTab(tab: NoteTab): void {
+  refused.delete(tab.id);
+  failedFilenames.delete(tab.filename);
+  recomputeSaveState();
+}
+
 /** The refused text of this tab is stored as a conflict copy. */
 export function markKeptAsCopy(tabId: string, content: string): void {
   const r = refused.get(tabId);
