@@ -1,5 +1,12 @@
 # Design notes
 
+## UX polish (December 2026)
+
+**[`ux-polish-design.md`](ux-polish-design.md)** — approved 2026-12-22, not built: one set of fonts, sizes, colours,
+buttons, selected rows, headers and phone sheets for the whole app, Settings in five tabs, and a solid blue app icon.
+All 21 decisions with exact values, files, tests and five batches; to be built after the reliability release. The
+review it came from, with screenshots: [`ux-review-2026-12/index.html`](ux-review-2026-12/index.html).
+
 ## One index of all notes (R1)
 
 **[`notes-index-design.md`](notes-index-design.md)** — in progress (started 2026-11-15 by Fable, finished by Opus):

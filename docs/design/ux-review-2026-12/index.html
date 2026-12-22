@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChronoNote UX review</title>
+<meta name="claude:search" content="Design review of the ChronoNote app on desktop, web and phone, December 2026. Each finding shows a screenshot of today's app, a proposal and buttons to approve, discuss or reject it, with a Copy decisions button. Covers the logo, colours, fonts, buttons, lists, settings and phone screens.">
+<style>
+/* One reading column (~1000px): verdict, then decision cards in groups. Same system as the editor and U5 reviews. */
+:root {
+  --bg: #f3f4f6; --surface: #ffffff; --fg: #1a1c20; --muted: #5a606b; --line: #dde0e5;
+  --accent: #0a6fc2; --accent-fg: #ffffff; --ok: #1f7a50; --warn: #95590c; --bad: #b8433b; --chip: #eceef2; --shot: #0f1012;
+  --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code", Consolas, ui-monospace, monospace; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141518; --surface: #1d1f23; --fg: #e7e8eb; --muted: #a0a6b0; --line: #2f3238;
+  --accent: #4cb2ff; --accent-fg: #06223a; --ok: #4bbf87; --warn: #e0a94e; --bad: #e07b73; --chip: #272a30; --shot: #0b0c0e; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #141518; --surface: #1d1f23; --fg: #e7e8eb; --muted: #a0a6b0; --line: #2f3238;
+  --accent: #4cb2ff; --accent-fg: #06223a; --ok: #4bbf87; --warn: #e0a94e; --bad: #e07b73; --chip: #272a30; --shot: #0b0c0e; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--ui); }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 32px 16px 96px; }
+h1 { font: 600 32px/1.2 var(--display); margin: 0 0 8px; text-wrap: balance; }
+h2 { font: 600 22px/1.3 var(--display); margin: 52px 0 6px; }
+h3 { font: 600 18px/1.35 var(--display); margin: 0; flex: 1 1 300px; }
+p { margin: 0 0 10px; max-width: 74ch; }
+ul { margin: 0 0 10px; padding-left: 20px; } li { margin: 4px 0; max-width: 74ch; }
+code { font: .87em var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.muted, .lede { color: var(--muted); } .lede { font-size: 16.5px; }
+.top { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 22px 0; }
+.top div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.top b { display: block; font: 600 18px/1.25 var(--display); margin-bottom: 4px; } .top span { font-size: 14px; color: var(--muted); }
+.bar { position: sticky; top: 0; z-index: 10; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; }
+#counts { flex: 1 1 220px; font-size: 14px; font-variant-numeric: tabular-nums; }
+button { font: 600 13.5px var(--ui); cursor: pointer; min-height: 34px; padding: 5px 13px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+button.main { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+button:focus-visible, textarea:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 14px; margin: 14px 0; scroll-margin-top: 80px; }
+.head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 6px; }
+.id { font: 600 13px var(--mono); color: var(--muted); }
+.tag { font: 600 12px/1 var(--ui); padding: 5px 8px; border-radius: 99px; background: var(--chip); }
+.tag.rec { color: var(--ok); } .tag.call { color: var(--warn); } .tag.opt { color: var(--accent); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; } @media (max-width: 680px) { .cols { grid-template-columns: 1fr; } }
+.cols b:first-child { font-size: 13px; color: var(--muted); display: block; }
+.shots { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; align-items: flex-start; }
+figure { margin: 0; background: var(--shot); border-radius: 6px; padding: 6px; max-width: 100%; }
+figure img { display: block; max-width: 100%; height: auto; } figcaption { color: #c5c9d0; font-size: 13px; padding: 5px 2px 0; }
+.dec { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.dec button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+textarea { flex: 1 1 240px; min-height: 34px; height: 34px; font: 14px/1.4 var(--ui); border: 1px solid var(--line); border-radius: 4px; padding: 6px 9px; background: var(--bg); color: var(--fg); resize: vertical; }
+/* mock-ups in the app's own dark colours */
+.m { background: #252526; color: #d4d4d4; font: 13px/1.5 var(--ui); padding: 12px; border-radius: 4px; width: 420px; max-width: 100%; }
+.m .r { display: flex; align-items: center; gap: 8px; } .m .g { flex: 1; } .m .mu { color: #a6a6a6; } .m .mono { font-family: var(--mono); }
+.m .b { border: 1px solid #ffffff21; background: #37373b; border-radius: 4px; padding: 4px 14px; font-size: 14px; } .m .b.p { background: #0a74c2; color: #fff; border-color: transparent; font-weight: 600; } .m .b.q { background: none; border-color: transparent; }
+.m .sel { background: #37373b; box-shadow: inset 3px 0 #4cb2ff; border-radius: 4px; } .m .row { padding: 4px 12px; }
+.m .seg { display: inline-flex; background: #1e1e1e; border: 1px solid #ffffff21; border-radius: 6px; padding: 2px; } .m .seg span { padding: 3px 11px; border-radius: 4px; color: #a6a6a6; } .m .seg .on { background: #45454a; color: #fff; }
+.m .pill { border: 1px solid #ffffff30; border-radius: 99px; padding: 3px 11px; color: #a6a6a6; } .m .pill.on { border-color: #4cb2ff; color: #fff; }
+.m .track { height: 4px; background: #8a8a8a; border-radius: 2px; width: 150px; position: relative; } .m .track i { position: absolute; left: 0; top: 0; height: 4px; width: 60%; background: #4cb2ff; border-radius: 2px; } .m .track::after { content: ""; position: absolute; left: 57%; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: #4cb2ff; }
+.logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 10px 0; } .logos > div { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.logos .d, .logos .l { display: flex; gap: 14px; align-items: center; padding: 12px; } .logos .d { background: #202020; } .logos .l { background: #eef1f5; } .logos p { padding: 8px 12px; margin: 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="muted">Design review, 22 December 2026, v0.40.5. Desktop, web app, phone and website.</p>
+  <h1>The note is in good shape. The parts around it need one set of rules.</h1>
+  <p class="lede">I looked at every main screen in your setup (dark, Dutch, 125 %), in light and on a phone, measured fonts, colours and button sizes in the running app, and compared the result with current Windows, Android and accessibility guidance. The layout from the October and November reviews holds up. What makes the app feel less finished is that each screen was built with slightly different parts.</p>
+  <div class="top">
+    <div><b>Your notes are in the wrong font</b><span>Consolas, while the code asks for Cascadia Code. The side panes do use Cascadia (T1).</span></div>
+    <div><b>Parts of the app are in Arial</b><span>The More menu, the search boxes and the phone's title and navigation (T2).</span></div>
+    <div><b>Dead hover effects</b><span>19 style names are used in 64 places but never defined (K1).</span></div>
+    <div><b>No single accent colour</b><span>Red sliders, white and blue main buttons, a third blue on tabs (K2).</span></div>
+  </div>
+  <p>Choose per item, add a note where you like, then press <b>Copy decisions</b> and paste the result in the chat. I turn that into the implementation document. Choices are kept in this browser.</p>
+  <div class="bar"><span id="counts"></span><button id="allrec">Approve all undecided recommendations</button><button class="main" id="copy">Copy decisions</button><span id="msg" role="status"></span></div>
+  <div id="list"></div>
+
+  <h2>Suggested build order</h2>
+  <ul>
+    <li><b>Batch 1, repairs:</b> T1, T2, K1, C5. Small changes. The font change (T1) moves the text in your notes, so it goes in a beta first.</li>
+    <li><b>Batch 2, foundations:</b> T3, K2, K3, plus a check that fails when a style name is undefined or a new font size appears.</li>
+    <li><b>Batch 3, shared parts:</b> C1 to C4, C6, C7, then S1 to S3.</li>
+    <li><b>Batch 4, phone:</b> P1 to P3. <b>Batch 5, logo:</b> L1 and L2, in a stable release, since it touches every icon file.</li>
+    <li>This should follow the reliability release you approved earlier today, not run alongside it: both touch the status bar and dialogs.</li>
+  </ul>
+  <h2>Looked at and left alone</h2>
+  <ul>
+    <li><b>Settled earlier:</b> glyph colours, ISO or friendly dates, icon-only title bar, docked panes, Peek's behaviour, the website's text and design, the phone's shorter More menu (parked).</li>
+    <li><b>Checked and fine:</b> swiping phone sheets down to close works, Peek settings are hidden in the web app, dark-theme text contrast passes on the main surfaces.</li>
+    <li><b>Not checked:</b> a real phone, the installed web app, Mica on a real Windows desktop, and translations other than Dutch and English. The phone images are the app in a phone-sized test browser.</li>
+  </ul>
+  <h2>Guidance used</h2>
+  <p>Microsoft: <a href="https://learn.microsoft.com/en-us/windows/apps/design/style/color">colour</a>, <a href="https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography">typography</a>, <a href="https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts/dialogs">dialogs</a>, <a href="https://learn.microsoft.com/en-us/windows/apps/design/style/iconography/app-icon-design">app icons</a>. W3C: <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">target size</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">non-text contrast</a>. Google: <a href="https://support.google.com/accessibility/android/answer/7101858">touch targets</a>.</p>
+</div>
+<script>
+{
+const rec = "rec", opt = "opt", call = "call";
+const img = (n, cap = "", alt = "") => `<figure><img src="${n}.png" alt="${alt || cap || n}" loading="lazy">${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+const mock = (h, cap = "Proposed") => `<figure><div class="m">${h}</div><figcaption>${cap}</figcaption></figure>`;
+/* Logo sketches: same drawings as logo-options.mjs */
+const R = (x, y, w, h, r, a) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${a}/>`;
+const P = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const L = {
+  A: (i, p) => R(6, 11, 52, 49, 9, `fill="${p}" stroke="${i}" stroke-width="5"`) + P("M6 25H58", i, 5) + P("M19 4V17M45 4V17", i, 5) + P("M19 43L28 52L46 34", i, 5.5),
+  B: (i, p, b) => P("M19 5V14M45 5V14", b, 6) + R(4, 10, 56, 50, 11, `fill="${b}"`) + P("M14 24H50", "#fff", 4.5) + P("M20 41L29 50L46 33", "#fff", 6),
+  C: (i, p, b) => R(3, 3, 58, 58, 13, `fill="${b}"`) + P("M15 17H40", "#fff", 5.5) + P("M15 26H49M15 31.5H49", "#fff", 2.6) + R(15.5, 40, 12, 12, 2.5, `fill="none" stroke="#fff" stroke-width="3.6"`) + P("M35 46H49", "#fff", 4.6),
+  D: (i, p, b) => R(3, 3, 58, 58, 13, `fill="${b}"`) + P("M20 23L28.5 31.5L45 14", "#fff", 6.5) + P("M15 42.5H49M15 50.5H49", "#fff", 4.2),
+};
+const sizes = (k, ...c) => [72, 32, 16].map(s => `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${L[k](...c)}</svg>`).join("");
+const logo = (k, t) => `<div><div class="d">${sizes(k, "#fafafa", "#18181b", "#0a74c2")}</div><div class="l">${sizes(k, "#18181b", "#fff", "#0a6fc2")}</div><p><b>${k}</b> ${t}</p></div>`;
+
+const G = [
+["Logo", "You wrote \"polish the logo and feel\". If you meant look and feel, choose A in L1 and nothing changes but the light-theme fix.", [
+  { id: "L1", t: "The app icon", adv: call, opts: ["A", "B", "C", "D", "Keep as is"],
+    now: "A calendar page with a check, white lines on near-black. On light backgrounds it needs a dark outline around the white one, and at 16 px that turns into a dark smudge. A calendar with a check is also what many planning apps use.",
+    prop: "<b>My advice is B:</b> the same mark, but solid. It stays recognisable as ChronoNote and has one clear shape on both light and dark. D is the most distinctive: a check above the double rule under your section titles. Note that in October (§416) you chose white on black without colour. If that still holds, A keeps it, with a separate drawing for light backgrounds. These are sketches; the chosen one gets redrawn sharp at every small size.",
+    shots: img("logo-dark", "Today, dark, 100 %") + img("logo-light", "Today, light, 100 %"),
+    extra: `<div class="logos">${logo("A", "Today's mark, one drawing per theme")}${logo("B", "Today's mark, solid")}${logo("C", "A note: title, double rule, action")}${logo("D", "A check on the double rule")}</div>` },
+  { id: "L2", t: "One brand blue for app, icon and website", adv: opt,
+    now: "The website's main buttons are black or white, its headline accent is the green of a finished action, and the app uses several blues.",
+    prop: "The blue from K2 is the brand colour everywhere: the icon (if you pick B, C or D) and the website's main button. The site's text, layout, fonts and green headline word stay as you approved them." },
+]],
+["Text", "Which letters you look at, and in how many sizes.", [
+  { id: "T1", t: "One monospace font for notes and panes", adv: call, opts: ["Cascadia everywhere", "Consolas everywhere", "Leave it"],
+    now: "The same action, in the note and in the Actions pane. The app's style asks for Cascadia Code, but the editor component sets its own <code>monospace</code> on an inner element, and Windows fills that in with Consolas. The code has been like this since the first commit, so this is the font you are used to.",
+    prop: "<b>My advice is Cascadia everywhere:</b> it is what the design always assumed, and it is a little heavier, which reads better at 13 px on a dark screen. The price is about 7 % wider lines. Consolas everywhere is the choice if you like your notes exactly as they look now; then the panes change instead. Pills and glyphs keep their width in characters either way.",
+    shots: img("font-note", "In the note: Consolas") + img("font-pane", "In the Actions pane: Cascadia Code") },
+  { id: "T2", t: "No more Arial", adv: rec,
+    now: "Buttons and input boxes don't inherit the app's font by themselves, and some were missed. In Arial today: the More menu, the search, palette and Actions input boxes, the date box, week numbers, and on the phone the title, the navigation labels and the tab sheet's title.",
+    prop: "One rule that makes every button and input use the app's font, and a test that scans each screen for stray fonts. In the Shortcuts window, <code>=></code> and <code>-></code> are also drawn as joined arrows, so you can't see what to type; key labels get joined characters switched off.",
+    shots: img("arial", "More menu, in Arial") + img("ligature", "Which keys are these?") },
+  { id: "T3", t: "Four text sizes, two weights", adv: rec,
+    now: "Interface text uses ten pixel sizes between 10 and 20, and five weights. Several are below 12 px, which Microsoft gives as the minimum: the phone's navigation labels and date line (11), week numbers (10.5), the TODAY tag and the ? button (10).",
+    prop: "12 for small text, 13 for lists and tabs, 14 for body text, buttons and panel titles, 20 for page and dialog titles. Regular and semibold only. On the phone, list text is 14. The note's own size stays your setting." },
+]],
+["Colour", "Red, amber and green mean something in ChronoNote. Everything else should be neutral or one blue.", [
+  { id: "K1", t: "Repair the undefined colours", adv: rec,
+    now: "19 names such as <code>--surface-hover</code> are used in 64 places but defined nowhere. Some have a fallback, many don't. In the running app: hovering a dialog's close, copy or help button gives no background, and the week arrows lose the background they had.",
+    prop: "Map each name to an existing colour, delete the duplicates, and add a check to <code>npm run verify</code> that fails on an undefined name." },
+  { id: "K2", t: "One accent blue", adv: rec,
+    now: "Settings sliders are red, because they borrow the colour of an open action. Tabs and links use cyan, selections a darker blue, and in Settings a selected option is red beside one that is blue.",
+    prop: "One accent with two shades: <code>#0a74c2</code> for filled buttons and switches (white text 4.9:1) and <code>#4cb2ff</code> for lines, links, tabs and sliders on dark. In light, <code>#0a6fc2</code> for both. Glyph colours are not touched.",
+    shots: img("slider", "Today: red sliders") + mock(`<div class="r"><span class="g">Font size</span><span class="track"><i></i></span><span class="mu">13px</span></div>`) },
+  { id: "K3", t: "Readable colours in the light theme, visible switches in both", adv: rec,
+    now: "In light, a <code>!</code> line is orange at 2.5:1 and amber warnings are 3.7:1; 4.5:1 is the norm for text. A switch that is off is almost invisible in both themes (about 1.3:1 in dark, where 3:1 is the norm for controls). The dimming behind dialogs is as heavy in light as in dark.",
+    prop: "Light: the <code>!</code> line and amber become <code>#9a5b00</code> (5.4:1). Switches get a clear outline when off, as in Windows. Dimming in light goes from 50 % to 30 %.",
+    shots: img("emphasis", "Light theme today") },
+]],
+["Shared parts", "The same thing should look and work the same on every screen.", [
+  { id: "C1", t: "One set of buttons", adv: rec,
+    now: "The main button is white in some dialogs and blue in others. There are more than ten separate button styles, with heights from 20 to 32 px.",
+    prop: "Three kinds: main (blue, at most one per screen), standard and quiet. One height for text buttons (32 px) and one for icon buttons (28 px).",
+    shots: img("primary-white", "Calendar review: white") + img("primary-blue", "Closing a note: blue") },
+  { id: "C2", t: "One order for dialog buttons", adv: call, opts: ["Windows order", "Cancel first", "Leave it"],
+    now: "Rename and calendar review have Cancel left and the action right. Export has the action left. Closing a note has Cancel left, in blue.",
+    prop: "<b>My advice is the Windows order:</b> the action left, Cancel always last on the right. When the action loses something, Cancel keeps the blue and the focus, so Enter stays safe. You will notice this one in your fingers for a few days if you click; Enter and Esc don't change.",
+    shots: mock(`<div class="r"><span class="g"></span><span class="b p">Rename in 12 notes</span><span class="b">Cancel</span></div><div class="r" style="margin-top:10px"><span class="g"></span><span class="b">Close anyway</span><span class="b p">Cancel</span></div>`) },
+  { id: "C3", t: "One look for the selected row", adv: rec,
+    now: "Solid blue in the command palette and Search; grey in Actions, week review and person view. The solid blue also hid names and arrows, which needed a special fix in November (F4).",
+    prop: "The grey one everywhere, with a short blue bar at the left. Glyph colours stay readable, so the special fix can go.",
+    shots: img("sel-palette", "Command palette") + img("sel-actions", "Actions") + mock(`<div class="row sel mono"><span style="color:#ff6b6b">☐</span> write up the repro</div><div class="row mono"><span style="color:#ff6b6b">☐</span> review the storage PR</div>`) },
+  { id: "C4", t: "Quieter choice controls", adv: rec,
+    now: "\"Open tabs\" is a filled blue block and \"Only open\" next to it a filled blue pill: two shapes, equally loud, for a choice and a filter. In Settings nearly every row has a blue block, so nothing stands out.",
+    prop: "Choices get a raised neutral segment. Filters stay pills, with a blue outline and a check when on. Solid blue is left for the main button and switches.",
+    shots: img("head-actions", "Today") + mock(`<div class="r"><span class="seg"><span class="on">Open tabs</span><span>Other</span><span>All</span></span><span class="pill on">✓ Only open</span><span class="pill">By due date</span></div>`) },
+  { id: "C5", t: "One keyboard focus ring, and the Settings box really gone", adv: rec,
+    now: "In November you approved removing the box around the first Settings tab (F20). It is still there. The shared focus rule is written so strongly that it overrules every exception, including that fix.",
+    prop: "Rewrite the shared rule at normal strength, so one ring works everywhere and exceptions hold. The test then checks what is drawn; the current setup let this slip through.",
+    shots: img("focus-box", "Settings, just opened") },
+  { id: "C6", t: "One header and one heading style for panes and dialogs", adv: rec,
+    now: "Three panes in the same place have three headers: Actions has no title or icon, History has a title and is 4 px taller, Week review has framed arrows. Group headings are capitals in the palette, Shortcuts and calendar review, and normal text elsewhere.",
+    prop: "One 44 px header: icon, 14 px title, icon buttons, close. In Actions the filter box moves to the row below. Group headings use the day band from Actions, in normal case.",
+    shots: img("head-history", "Section history") + img("head-week", "Week review") + img("caps", "Command palette") },
+  { id: "C7", t: "Clearer icons and consistent wording", adv: rec,
+    now: "The magnifier has text lines inside that blur at small sizes. Week review shares its icon with Actions, and Print uses the scratchpad icon. About twenty English labels use Title Case (\"Sync Review\", \"Open Tabs\") while the rest use sentence case.",
+    prop: "A plain magnifier, own icons for week review and print, and a simpler calendar and history icon, all drawn to be sharp at 16 px and at 125 %. Sentence case everywhere. \"Sync Review\" becomes \"Calendar changes\" (\"Agendawijzigingen\").",
+    shots: img("icons", "Title bar at 100 %, enlarged") },
+]],
+["Desktop screens", "", [
+  { id: "S1", t: "Settings in five tabs", adv: rec,
+    now: "\"Appearance\" also holds text editing, the section hint and seven Peek options, and is more than two screens long. Its first heading repeats the tab's name. \"Your name in minutes\" floats without a heading.",
+    prop: "General (theme, language, dates, status bar, start-up), Editor (font size, width, spelling, glyphs, section hint, name in minutes), Peek, Notes & sync, About. In the web app Peek is left out. Long explanations are cut to one line with a link to the guide.",
+    shots: img("settings", "Today") },
+  { id: "S2", t: "A quieter status bar and larger small buttons", adv: rec,
+    now: "The bar shows \"0 deferred\" and \"0 done\" on many days. The ? is 16 by 16 px, the counts 20 px high, the folder 16; 24 px is the accessibility minimum.",
+    prop: "Counts of zero disappear; \"open\" always stays. Every clickable item is at least 24 px high, using the bar's own height, so it doesn't grow.",
+    shots: img("statuszero", "Today") },
+  { id: "S3", t: "Section titles in semibold in the note", adv: call, opts: ["Semibold", "Leave it"],
+    now: "A section title has the same weight as the text under it; only the double rule sets it apart. Week review already shows the same titles in semibold.",
+    prop: "Semibold titles make a long day easier to scan. The text keeps its width and height, so nothing moves. This touches the note itself, which you have wanted to keep plain, so it is really your call. I would try it in the beta." },
+]],
+["Phone and web app", "The structure from October works. These are about fingers and about removing desktop leftovers.", [
+  { id: "P1", t: "Controls you can hit with a thumb", adv: rec,
+    now: "Google advises 48 px. Measured: scope buttons 22 px high, month arrows 22 by 22, week arrows 26 by 20, Settings tabs 31, list rows 36, days 32.",
+    prop: "Every control gets a touch area of at least 44 px, 48 where there is room; list rows become 48 px high. The drawn shape can stay smaller where space is tight, such as in the calendar.",
+    shots: img("ph-actions") + img("ph-week") + img("ph-date") },
+  { id: "P2", t: "One bottom sheet", adv: rec,
+    now: "Settings can be closed by swiping, by a cross and by a Close button that takes a row of its own. The tab list is a separate design: blurred background, framed cards, other title size.",
+    prop: "One sheet for all: handle, title and cross, no Close footer. The tab list uses the normal list rows and the same dimmed background.",
+    shots: img("ph-settings") + img("ph-tabs") },
+  { id: "P3", t: "No desktop leftovers on the phone", adv: rec,
+    now: "Settings offers \"Show status bar\", which the phone doesn't have. \"Shortcuts & Symbols\" opens on a list of Ctrl keys. The start screen of the installed web app uses a different grey than the bars around it.",
+    prop: "Hide the status bar setting on phones. The menu item becomes \"Symbols\" and opens on that tab, unless a keyboard is connected. The installed app's colours match its bars." },
+]],
+];
+const KEY = "chrononote-ux-review-2026-12";
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+const std = ["Approve", "Discuss", "Reject"], tags = { rec: "Recommended", opt: "Optional", call: "Your call" };
+const items = G.flatMap(g => g[2]);
+document.getElementById("list").innerHTML = G.map(([h, intro, xs]) => `<h2>${h}</h2>${intro ? `<p class="muted">${intro}</p>` : ""}` + xs.map(x => `
+<section class="card" id="${x.id}"><div class="head"><span class="id">${x.id}</span><h3>${x.t}</h3><span class="tag ${x.adv}">${tags[x.adv]}</span></div>
+${x.shots ? `<div class="shots">${x.shots}</div>` : ""}<div class="cols"><p><b>Today</b>${x.now}</p><p><b>Proposal</b>${x.prop}</p></div>${x.extra || ""}
+<div class="dec" data-id="${x.id}">${(x.opts ? [...x.opts, "Discuss"] : std).map(o => `<button data-v="${o}">${o}</button>`).join("")}<textarea id="note-${x.id}" aria-label="Note for ${x.id}" placeholder="Note"></textarea></div></section>`).join("")).join("");
+const paint = () => {
+  for (const d of document.querySelectorAll(".dec")) for (const b of d.querySelectorAll("button")) b.setAttribute("aria-pressed", String(st[d.dataset.id]?.v === b.dataset.v));
+  const n = items.filter(x => st[x.id]?.v).length;
+  document.getElementById("counts").textContent = `${n} of ${items.length} decided`;
+};
+for (const x of items) document.getElementById("note-" + x.id).value = st[x.id]?.n || "";
+document.getElementById("list").addEventListener("click", e => {
+  const b = e.target.closest(".dec button"); if (!b) return;
+  const id = b.parentElement.dataset.id, c = st[id] ||= {}; c.v = c.v === b.dataset.v ? undefined : b.dataset.v; save(); paint();
+});
+document.getElementById("list").addEventListener("input", e => { if (e.target.id.startsWith("note-")) { (st[e.target.id.slice(5)] ||= {}).n = e.target.value; save(); } });
+document.getElementById("allrec").addEventListener("click", () => { for (const x of items) if (x.adv === "rec" && !st[x.id]?.v) (st[x.id] ||= {}).v = "Approve"; save(); paint(); });
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = "UX review December 2026, decisions:\n" + items.map(x => `${x.id} ${x.t}: ${st[x.id]?.v || "undecided"}${st[x.id]?.n?.trim() ? ` (${st[x.id].n.trim()})` : ""}`).join("\n");
+  const msg = document.getElementById("msg");
+  try { await navigator.clipboard.writeText(text); msg.textContent = "Copied"; }
+  catch { let t = document.getElementById("fallback"); if (!t) { t = document.createElement("textarea"); t.id = "fallback"; t.style.cssText = "flex:1 1 100%;height:160px"; document.querySelector(".bar").append(t); } t.value = text; t.select(); msg.textContent = "Press Ctrl+C"; }
+});
+paint();
+}
+</script>
+</body>
+</html>
