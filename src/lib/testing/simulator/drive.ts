@@ -30,7 +30,7 @@ export class SimDrive {
     private log: (line: string) => void = () => {},
     readonly answerLost: (note: string) => void = () => {},
     /** A note was deleted on one device and changed on another. The changed text wins, so deleted lines come back. */
-    private deletedAndChanged: (note: string) => void = () => {},
+    readonly deletedAndChanged: (note: string) => void = () => {},
   ) {}
 
   byName(name: string): DriveItem | undefined {

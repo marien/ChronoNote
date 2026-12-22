@@ -87,6 +87,7 @@ export class FolderSync {
       this.files.set(copy, local);
       this.log(`  OneDrive on ${this.computer} makes ${copy}: ${marksIn(local).join(" ")}`);
     }
+    if (local === undefined && known && known.content !== remote.content) this.drive.deletedAndChanged(name);
     this.files.set(name, remote.content);
     this.log(`  OneDrive on ${this.computer} brings ${name}: ${marksIn(remote.content).join(" ")}`);
     this.known.set(name, { id: remote.id, etag: remote.etag, content: remote.content });
