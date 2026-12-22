@@ -20,6 +20,8 @@ export interface World {
   rng: Prng;
   load: AppLoader;
   log: (line: string) => void;
+  /** A save or deletion was refused because the note has another version. */
+  refused: (note: string) => void;
   /** The app closed its own window. */
   closed: (device: string) => void;
 }
@@ -252,6 +254,7 @@ export class Device {
         return result;
       } catch (e) {
         this.world.log(`  ${this.name} ${cmd} ${filename ?? ""} refused: ${e instanceof Error ? e.message : JSON.stringify(e)}`);
+        if (filename && String(e).includes("conflict: note changed")) this.world.refused(filename);
         throw e;
       }
     };

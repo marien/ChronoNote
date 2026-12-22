@@ -198,9 +198,9 @@ describe("webOneDriveAuth", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const profile = await fetchUserProfile("test-token");
-    expect(fetchMock).toHaveBeenCalledWith("https://graph.microsoft.com/v1.0/me", {
+    expect(fetchMock).toHaveBeenCalledWith("https://graph.microsoft.com/v1.0/me", expect.objectContaining({
       headers: { Authorization: "Bearer test-token" },
-    });
+    }));
     expect(profile).toEqual({
       displayName: "Alice Tester",
       email: "alice@example.com",

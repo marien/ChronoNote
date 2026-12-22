@@ -870,7 +870,7 @@ export const en = {
     `While I sync ${folderName}, feel free to use this scratchpad.\n\n` +
     `If you leave it alone, it closes when the sync is done and today's note opens. ` +
     `If you type something here, it stays open next to today's note.\n`,
-  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} was deleted on disk — save to re-create it`,
+  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} was deleted on disk — type in it to re-create it`,
   "toast.drift.reloadedChanged": ({ filename }) => `Reloaded ${filename} — it changed on disk`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `Reloaded ${filename} from disk`,
   "toast.drift.keptYourVersion": ({ filename }) => `Kept your version of ${filename}`,

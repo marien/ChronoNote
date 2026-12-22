@@ -19,7 +19,7 @@ async function firstProblem(app: string, days: number): Promise<string> {
   const load = appLoader(app);
   for (let day = 1; day <= days; day++) {
     const { problems } = await simulate(day, load);
-    if (problems.length > 0) return problems.join("; ");
+    if (problems.length > 0) return `day ${day}: ` + problems.join("; ");
   }
   return "";
 }

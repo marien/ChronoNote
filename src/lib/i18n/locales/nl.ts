@@ -878,7 +878,7 @@ export const nl = {
     `Terwijl ik ${folderName} synchroniseer, kun je dit kladblok gebruiken.\n\n` +
     `Als je het met rust laat, sluit het zodra de synchronisatie klaar is en opent de notitie van vandaag. ` +
     `Als je hier iets typt, blijft het open naast de notitie van vandaag.\n`,
-  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} is op schijf verwijderd — sla op om het opnieuw aan te maken`,
+  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} is op schijf verwijderd — typ erin om het opnieuw aan te maken`,
   "toast.drift.reloadedChanged": ({ filename }) => `${filename} herladen — het is gewijzigd op schijf`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `${filename} herladen vanaf schijf`,
   "toast.drift.keptYourVersion": ({ filename }) => `Jouw versie van ${filename} behouden`,

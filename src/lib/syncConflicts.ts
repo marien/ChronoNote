@@ -37,9 +37,9 @@ export async function resolveHeldRemovals(filenames: string[], remove: boolean):
 /** A choice is being applied: a second click is about the same question. */
 let resolving = false;
 
-/** Applies the choice, uploads the outcome, and refreshes the open note. */
-export async function resolveSyncConflict(name: string, resolution: SyncConflictResolution): Promise<void> {
-  if (resolving) return;
+/** Applies the choice, uploads the outcome, and refreshes the open note. Resolves to false when it was not applied. */
+export async function resolveSyncConflict(name: string, resolution: SyncConflictResolution): Promise<boolean> {
+  if (resolving) return false;
   resolving = true;
   // A sync or a save during the question can bring yet another version. The choice was not about that one, so it is
   // only applied to the two texts that were shown (§554).
@@ -50,12 +50,12 @@ export async function resolveSyncConflict(name: string, resolution: SyncConflict
     if (!(await api.oneDriveResolveConflict(name, resolution, shown))) {
       showToast(get(t)("toast.syncConflicts.changedAgain", { name }));
       await refreshSyncConflicts();
-      return;
+      return false;
     }
   } catch (e) {
     showToast(get(t)("toast.syncConflicts.couldntResolvePrefix", { name, message: describeApiError(e) }));
     await refreshSyncConflicts();
-    return;
+    return false;
   } finally {
     resolving = false;
   }
@@ -75,4 +75,5 @@ export async function resolveSyncConflict(name: string, resolution: SyncConflict
   // the open tab must pick that up (silent reload if it has no unsaved edits).
   void syncOneDriveNow();
   void checkActiveTabForDrift();
+  return true;
 }

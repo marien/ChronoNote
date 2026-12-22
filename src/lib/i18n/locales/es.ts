@@ -889,7 +889,7 @@ export const es = {
     `Mientras sincronizo ${folderName}, siéntase libre de usar este borrador.\n\n` +
     `Si no escribe nada, se cerrará cuando termine la sincronización y se abrirá la nota de hoy. ` +
     `Si escribe algo aquí, permanecerá abierto junto a la nota de hoy.\n`,
-  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} fue eliminado en disco — guarde para recrearlo`,
+  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} fue eliminado en disco — escriba en él para recrearlo`,
   "toast.drift.reloadedChanged": ({ filename }) => `Recargado ${filename} — cambió en disco`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `Recargado ${filename} desde el disco`,
   "toast.drift.keptYourVersion": ({ filename }) => `Se conservó su versión de ${filename}`,

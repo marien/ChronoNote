@@ -234,7 +234,8 @@ async function saveClosedNote(note: ClosedNote): Promise<void> {
   let failed = false;
   const guard: WriteGuard = { kind: "closing", baseline: note.baseline ?? undefined, retry: note.failures > 0 };
   try {
-    const held = (await landedAfterAll(filename)) ?? note.baseline;
+    // Behind a save that is still running, this one queues at once: it needs the hash that save leaves (§554).
+    const held = writeChains.has(filename) ? null : ((await landedAfterAll(filename)) ?? note.baseline);
     if (held && !writeChains.has(filename) && (await sha256Hex(content)) === held) {
       failedFilenames.delete(filename); // it is what the file holds
       recomputeSaveState();
@@ -267,7 +268,7 @@ async function saveClosedNote(note: ClosedNote): Promise<void> {
 
 async function holds(filename: string, content: string): Promise<boolean> {
   try {
-    return (await api.readNote(filename)) === content;
+    return ((await api.readNote(filename)) ?? "") === content; // a cleared note whose file is gone is done too
   } catch {
     return false;
   }
@@ -347,6 +348,8 @@ export function forgetUnsavedNotes(): () => void {
   const closed = [...closedNotes];
   const failed = [...failedFilenames];
   const planned = Object.keys(saveTimers);
+  const deleting = [...deletions];
+  deletions.clear();
   clearTimeout(recoveryTimer);
   recoveryTimer = undefined;
   for (const note of closedNotes) clearTimeout(note.timer);
@@ -358,6 +361,7 @@ export function forgetUnsavedNotes(): () => void {
   saveFailures.clear();
   return () => {
     for (const name of failed) failedFilenames.add(name);
+    for (const note of deleting) deletions.add(note);
     for (const note of closed) {
       closedNotes.add(note);
       void saveClosed(note);
@@ -480,8 +484,9 @@ function persistTab(tabId: string): Promise<void> {
     // there's no "saved" flicker in between. Not when more was typed during the check: that text still waits (§554).
     if (!(tabId in saveTimers)) pendingSaveTabIds.delete(tabId);
     // Closed meanwhile: the close saved it (`persistClosingTab`), with the right guard.
-    // The same text is in a conflict copy already: saving again would only make another one.
-    if (unchanged || isKeptAsCopy(tab) || !get(tabs).some((x) => x.id === tabId)) {
+    // The same text is in a conflict copy already: saving again would only make another one. And a note that was deleted
+    // elsewhere only comes back when it was typed in (§554), not because its tab was left.
+    if (unchanged || isKeptAsCopy(tab) || isTextOfDeletedFile(tab) || !get(tabs).some((x) => x.id === tabId)) {
       if (unchanged) failedFilenames.delete(tab.filename); // the text is what the file holds: nothing left to save
       saveFailures.delete(tabId);
       updateRecoverySoon();
@@ -680,13 +685,18 @@ export function isWriteConflictError(err: unknown): boolean {
 /** #63: deletes the file of a dated tab that closes empty. `expectedHash` is the tab's clean
  * baseline: if the file changed on disk since (synced in from another device), the backend
  * refuses and the file is kept. Any other failure: the emptied text is saved like that of any closed tab, until it lands,
- * so the old text doesn't come back (§554). Caches are updated only once the outcome is known. */
-export async function deleteNoteAndInvalidateCache(filename: string, expectedHash: string): Promise<void> {
+ * so the old text doesn't come back (§554). Caches are updated only once the outcome is known. Closing the app and
+ * switching folders wait for it, like for any save. */
+export function deleteNoteAndInvalidateCache(filename: string, expectedHash: string): Promise<void> {
+  return trackWrite(deleteEmptiedNote(filename, expectedHash));
+}
+
+async function deleteEmptiedNote(filename: string, expectedHash: string): Promise<void> {
   const emptied: UnsavedNote = { filename, content: "", baseline: expectedHash };
   deletions.add(emptied);
   try {
     if (failedWrites.has(filename)) emptied.baseline = (await landedAfterAll(filename)) ?? expectedHash;
-    await deleteEmptied(filename, emptied.baseline ?? expectedHash);
+    await deleteEmptied(emptied, emptied.baseline ?? expectedHash);
   } finally {
     deletions.delete(emptied);
   }
@@ -695,7 +705,8 @@ export async function deleteNoteAndInvalidateCache(filename: string, expectedHas
 /** Notes that closed empty and whose file is being deleted. */
 const deletions = new Set<UnsavedNote>();
 
-function deleteEmptied(filename: string, expectedHash: string): Promise<void> {
+function deleteEmptied(emptied: UnsavedNote, expectedHash: string): Promise<void> {
+  const { filename } = emptied;
   return api.deleteNote(filename, expectedHash).then(
     () => {
       failedWrites.delete(filename);
@@ -706,7 +717,7 @@ function deleteEmptied(filename: string, expectedHash: string): Promise<void> {
       if (isWriteConflictError(err)) {
         invalidateDiskLayer(); // the file has content we haven't read
         showToast(get(t)("toast.persistence.keptChangedNote", { filename }));
-      } else {
+      } else if (deletions.has(emptied)) { // not when another folder was opened meanwhile: that would write there
         persistClosingTab(filename, "", expectedHash, async () => {
           invalidateDiskLayer();
           showToast(get(t)("toast.persistence.keptChangedNote", { filename }));

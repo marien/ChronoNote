@@ -22,9 +22,11 @@ import {
 } from "./stores";
 import {
   cancelScheduledSave,
+  flushAllPendingSaves,
   flushSave,
   scheduleSave,
   setWriteConflictHandler,
+  updateActiveTabContent,
   writeNoteAndInvalidateCache,
 } from "./persistence";
 import { EMPTY_CONTENT_HASH } from "./hash";
@@ -697,6 +699,17 @@ describe("conflict resolution and drift detection (§94, §291, §292, spec §6.
       await checkActiveTabForDrift();
       expect(get(modal)).toBe("none");
       expect(get(tabs)[0].content).toBe("from the phone\n");
+    });
+
+    it("leaving the tab does not bring the deleted note back; typing in it does", async () => {
+      await deletedWhileOpen();
+      backend.deleteNote(FILE);
+      flushSave("t");
+      await flushAllPendingSaves();
+      expect(await invoke("read_note", { filename: FILE })).toBeNull();
+      updateActiveTabContent("old\ntyped\n");
+      await flushAllPendingSaves();
+      expect(await invoke("read_note", { filename: FILE })).toBe("old\ntyped\n");
     });
 
     it("asks when something was typed, and a save does not overwrite the new file", async () => {

@@ -891,7 +891,7 @@ export const it = {
     `Mentre sincronizzo ${folderName}, sentiti libero di usare questa bozza.\n\n` +
     `Se non scrivi nulla, si chiuderà al termine della sincronizzazione e si aprirà la nota di oggi. ` +
     `Se scrivi qualcosa qui, rimarrà aperta accanto alla nota di oggi.\n`,
-  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} è stato eliminato su disco — salva per ricrearlo`,
+  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} è stato eliminato su disco — scrivici per ricrearlo`,
   "toast.drift.reloadedChanged": ({ filename }) => `Ricaricato ${filename} — è stato modificato su disco`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `Ricaricato ${filename} dal disco`,
   "toast.drift.keptYourVersion": ({ filename }) => `Mantenuta la tua versione di ${filename}`,

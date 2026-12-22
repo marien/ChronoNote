@@ -902,7 +902,7 @@ export const pl = {
     `Jeśli pozostawisz go pustym, zamknie się po zakończeniu synchronizacji i otworzy dzisiejszą notatkę. ` +
     `Jeśli coś tu wpiszesz, pozostanie otwarty obok dzisiejszej notatki.\n`,
   "toast.drift.deletedOnDisk": ({ filename }) =>
-    `Plik ${filename} został usunięty na dysku — zapisz, aby utworzyć go ponownie`,
+    `Plik ${filename} został usunięty na dysku — wpisz coś w nim, aby utworzyć go ponownie`,
   "toast.drift.reloadedChanged": ({ filename }) => `Przeładowano ${filename} — zmieniono na dysku`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `Przeładowano ${filename} z dysku`,
   "toast.drift.keptYourVersion": ({ filename }) => `Zachowano Twoją wersję ${filename}`,

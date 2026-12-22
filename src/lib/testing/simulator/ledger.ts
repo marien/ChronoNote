@@ -71,10 +71,18 @@ export class Ledger {
     this.changes.push(change);
   }
 
-  /** The user chose `kept` over `dropped`. */
-  chose(dropped: string, kept: string): void {
+  /** The user chose `kept` over `dropped`. Returns how to take that back, for a choice the app did not apply. */
+  chose(dropped: string, kept: string): () => void {
+    const before = [...this.entries.values()].map((e) => ({ e, chosen: e.removedBy.has("choice"), uncertain: e.uncertain }));
     const there = new Set(marksIn(kept));
     for (const m of marksIn(dropped)) if (!there.has(m)) this.remove(m, "choice");
+    const now = before.filter(({ e, chosen }) => !chosen && e.removedBy.has("choice"));
+    return () => {
+      for (const { e, uncertain } of now) {
+        e.removedBy.delete("choice");
+        e.uncertain = uncertain;
+      }
+    };
   }
 
   /** The app on `device` was stopped without warning: what was typed since `since` may not have been saved yet. */

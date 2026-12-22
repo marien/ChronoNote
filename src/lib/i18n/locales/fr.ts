@@ -895,7 +895,7 @@ export const fr = {
     `Si vous le laissez vide, il se fermera dès la fin de la synchronisation et la note du jour s'ouvrira. ` +
     `Si vous écrivez ici, il restera ouvert à côté de la note du jour.\n`,
   "toast.drift.deletedOnDisk": ({ filename }) =>
-    `${filename} a été supprimé sur le disque — enregistrez pour le recréer`,
+    `${filename} a été supprimé sur le disque — écrivez dedans pour le recréer`,
   "toast.drift.reloadedChanged": ({ filename }) => `${filename} a été rechargé — modifié sur le disque`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `${filename} a été rechargé depuis le disque`,
   "toast.drift.keptYourVersion": ({ filename }) => `Votre version de ${filename} a été conservée`,

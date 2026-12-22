@@ -11,6 +11,8 @@ export interface DriveItem {
   deleted: boolean;
   /** Position in the list of changes; the delta query returns everything after a position. */
   seq: number;
+  /** The position at which its text was last stored; a new tag alone does not count. */
+  storedAt: number;
 }
 
 export type PutResult = { type: "stored"; item: DriveItem } | { type: "exists" } | { type: "changed" };
@@ -21,10 +23,14 @@ export class SimDrive {
   private nextId = 1;
   /** Delta links from before this position have expired (Graph answers 410). */
   private oldestLink = 0;
+  /** Every text a note ever had here. */
+  private texts = new Map<string, Set<string>>();
 
   constructor(
     private log: (line: string) => void = () => {},
     readonly answerLost: (note: string) => void = () => {},
+    /** A note was deleted on one device and changed on another. The changed text wins, so deleted lines come back. */
+    private deletedAndChanged: (note: string) => void = () => {},
   ) {}
 
   byName(name: string): DriveItem | undefined {
@@ -40,7 +46,11 @@ export class SimDrive {
     const now = this.byName(name);
     if (etag === null ? now : now?.etag !== etag) return { type: now && etag === null ? "exists" : "changed" };
     const id = now?.id ?? `item${this.nextId++}`;
-    const item = { id, name, content, deleted: false, seq: ++this.seq, etag: `"{${id}},${this.seq}"` };
+    const item = { id, name, content, deleted: false, seq: ++this.seq, storedAt: this.seq, etag: `"{${id}},${this.seq}"` };
+    // An old text put back is no change: a device that wrote a deleted note again.
+    const texts = this.texts.get(name) ?? new Set<string>();
+    if (!now && texts.size > 0 && !texts.has(content)) this.deletedAndChanged(name);
+    this.texts.set(name, texts.add(content));
     this.items.set(id, item);
     this.log(`  OneDrive stores ${name} (${this.seq}): ${marksIn(content).join(" ")}`);
     return { type: "stored", item };
@@ -49,7 +59,10 @@ export class SimDrive {
   delete(id: string, etag: string | null): "deleted" | "changed" | "missing" {
     const item = this.items.get(id);
     if (!item || item.deleted) return "missing";
-    if (etag !== null && item.etag !== etag) return "changed";
+    if (etag !== null && item.etag !== etag) {
+      if (Number(/,(\d+)"$/.exec(etag)?.[1]) < item.storedAt) this.deletedAndChanged(item.name);
+      return "changed";
+    }
     this.items.set(id, { ...item, deleted: true, seq: ++this.seq });
     this.log(`  OneDrive deletes ${item.name}`);
     return "deleted";

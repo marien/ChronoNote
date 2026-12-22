@@ -14,6 +14,8 @@ export interface UnsavedNote {
 const NOTHING = "[]";
 /** What the file holds as far as this session knows. */
 let current = NOTHING;
+/** The newest text given: a write that had to wait stores this one, not an older one over it (§554). */
+let newest = NOTHING;
 let last: Promise<boolean> = Promise.resolve(true);
 
 /** True while the file holds text, so there is something to bring up to date. */
@@ -26,14 +28,15 @@ export function hasRecoveryText(): boolean {
 export function keepForRecovery(notes: UnsavedNote[], { now = false } = {}): Promise<boolean> {
   const raw = JSON.stringify(notes);
   if (raw === current) return last;
-  current = raw;
+  current = newest = raw;
   const before = last;
   const write = async () => {
+    const text = newest;
     try {
-      await api.writeUnsavedNotes(raw);
+      await api.writeUnsavedNotes(text);
       return true;
     } catch (e) {
-      if (current === raw) current = `failed ${raw}`; // so the next call tries again
+      if (current === text) current = `failed ${text}`; // so the next call tries again
       logWarn(`Could not keep unsaved text for recovery: ${e}`);
       return false;
     }

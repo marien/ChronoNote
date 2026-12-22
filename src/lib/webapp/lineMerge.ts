@@ -107,10 +107,31 @@ export function joinNewNotes(local: string, remote: string): MergeResult {
   return merge3("", local, remote);
 }
 
+/** Which of the lines `h` adds are in the other side's changes at that same place. */
+function arrivedLines(h: Hunk, other: Hunk[]): string[] {
+  const same = other.find((o) => o.start === h.start && o.end === h.end);
+  if (same) {
+    const there = [...same.lines];
+    return h.lines.filter((l) => {
+      const i = there.indexOf(l);
+      if (i !== -1) there.splice(i, 1);
+      return i !== -1;
+    });
+  }
+  if (h.start !== h.end) return [];
+  // Added right before or after a line the other side changed later: then it is the first or last of what is there.
+  const before = other.find((o) => o.start === h.start);
+  if (before) return h.lines.slice(0, commonPrefix(h.lines, before.lines));
+  const after = other.find((o) => o.end === h.start);
+  const n = after ? commonPrefix([...h.lines].reverse(), [...after.lines].reverse()) : 0;
+  return h.lines.slice(h.lines.length - n);
+}
+
 /** The common ancestor for a merge when the answer to an upload was lost (§554): `base` is the text from before that
  * upload, and `remote` may or may not have been written on top of it. Lines a sent text added count as shared when
- * `remote` added them at the same place too. Without that they look like the same addition made twice, and are doubled.
- * The place matters: the same short line under another topic is somebody else's, and would take this one with it. */
+ * `remote` changed exactly the same place too. Without that they look like the same addition made twice, and are doubled.
+ * The place matters: the same short line under another topic, or somewhere in a part that was rewritten as a whole, is
+ * somebody else's, and would take this one with it. */
 export function withSentLines(base: string, sent: string[], remote: string): string {
   const lines = splitLines(base);
   const theirs = splitLines(remote);
@@ -119,13 +140,7 @@ export function withSentLines(base: string, sent: string[], remote: string): str
     const other = hunks(lines, theirs);
     if (!ours || !other) return base;
     for (const h of ours.reverse()) {
-      const there = other.filter((o) => o.start <= h.end && o.end >= h.start).flatMap((o) => o.lines);
-      const arrived = h.lines.filter((l) => {
-        const i = there.indexOf(l);
-        if (i !== -1) there.splice(i, 1);
-        return i !== -1;
-      });
-      lines.splice(h.end, 0, ...arrived);
+      lines.splice(h.end, 0, ...arrivedLines(h, other));
     }
   }
   return lines.join("");

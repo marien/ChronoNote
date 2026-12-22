@@ -208,26 +208,37 @@ export async function resolveConflictKeepDisk(): Promise<void> {
   showToast(get(t)("toast.drift.reloadedFromDisk", { filename: c.filename }));
 }
 
-export async function resolveConflictKeepMine(): Promise<void> {
+/** Resolves to false when the file did not take the text. */
+export async function resolveConflictKeepMine(): Promise<boolean> {
   const c = get(conflictInfo);
   endConflict();
-  if (!c) return;
+  if (!c) return false;
   const tab = get(tabs).find((t) => t.id === c.tabId);
-  if (!tab) return;
+  if (!tab) return false;
   try {
     // Compare-and-swap on the hash we showed the user, so a *third*
     // change since then re-opens the prompt instead of being clobbered.
-    const meta = await api.writeNote(c.filename, tab.content, c.diskHash, { keepVersion: true });
-    markTabClean(c.tabId, meta.contentHash);
+    const hash = await api.writeNote(c.filename, tab.content, c.diskHash, { keepVersion: true }).then(
+      (meta) => meta.contentHash,
+      async (e) => {
+        // Reported as failed, but it is what the file holds: no need to ask again (§554).
+        const now = await api.readNoteWithMetadata(c.filename);
+        if (now.content !== tab.content) throw e;
+        return now.metadata.contentHash;
+      },
+    );
+    markTabClean(c.tabId, hash);
     settleTab(tab);
     invalidateDiskNotesCache();
     scheduleCloudPush();
     void ensureLoaded();
     showToast(get(t)("toast.drift.keptYourVersion", { filename: c.filename }));
+    return true;
   } catch {
     showToast(get(t)("toast.drift.changedAgain", { filename: c.filename }));
     scheduleTab(c.tabId); // still not in the file, also when the disk refused it: the question comes back (§554)
     await checkActiveTabForDrift();
+    return false;
   }
 }
 

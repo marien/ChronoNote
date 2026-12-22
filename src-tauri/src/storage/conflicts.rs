@@ -61,12 +61,13 @@ fn path_of(root: &Path, name: &str) -> Result<PathBuf, String> {
 pub(super) fn list_conflict_copies_at(root: &Path) -> Result<Vec<ConflictCopy>, String> {
     let mut copies = vec![];
     add_copies(&root.join(CONFLICTS_DIRNAME), note_of, &mut copies)?;
-    add_copies(root, synced_copy_of, &mut copies)?;
+    // Without the day's own note there is nothing it is a second file of: then it is somebody's own `…-TODO.txt`.
+    add_copies(root, |name| synced_copy_of(name).filter(|note| root.join(note).exists()), &mut copies)?;
     copies.sort_by(|a, b| b.saved_ms.cmp(&a.saved_ms).then_with(|| b.name.cmp(&a.name)));
     Ok(copies)
 }
 
-fn add_copies(dir: &Path, copy_of: fn(&str) -> Option<String>, copies: &mut Vec<ConflictCopy>) -> Result<(), String> {
+fn add_copies(dir: &Path, copy_of: impl Fn(&str) -> Option<String>, copies: &mut Vec<ConflictCopy>) -> Result<(), String> {
     let entries = match fs::read_dir(dir) {
         Ok(e) => e,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
@@ -165,6 +166,7 @@ mod tests {
         let root = dir.path();
         fs::write(root.join("2026-12-03.txt"), "phone").unwrap();
         fs::write(root.join("2026-12-03-LAPTOP.txt"), "laptop").unwrap();
+        fs::write(root.join("2026-12-04-TODO.txt"), "their own file, on a day without a note").unwrap();
         let copies = list_conflict_copies_at(root).unwrap();
         assert_eq!(copies.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["2026-12-03-LAPTOP.txt"]);
         assert_eq!(read_conflict_copy_at(root, "2026-12-03-LAPTOP.txt").unwrap(), "laptop");

@@ -37,13 +37,13 @@ class Day {
   private readonly rng: Prng;
   private readonly clock = new SimClock(START);
   private readonly ledger = new Ledger();
-  private readonly drive = new SimDrive((s) => this.note(s), (note) => this.ledger.answerLost.add(note));
+  private readonly drive = new SimDrive((s) => this.note(s), (note) => this.ledger.answerLost.add(note), (note) => this.ledger.hadTwoVersions.add(note));
   private readonly devices: Device[] = [];
   private readonly world: World;
 
   constructor(day: number, load: AppLoader) {
     this.rng = new Prng(day);
-    this.world = { clock: this.clock, drive: this.drive, rng: this.rng, load, log: (s) => this.note(s), closed: (name) => this.ledger.killed(name, this.clock.awake - 100) };
+    this.world = { clock: this.clock, drive: this.drive, rng: this.rng, load, log: (s) => this.note(s), refused: (note) => this.ledger.hadTwoVersions.add(note), closed: (name) => this.ledger.killed(name, this.clock.awake - 100) };
   }
 
   private note(text: string): void {
@@ -256,8 +256,10 @@ class Day {
         ledger.chose(mine, info.diskContent);
         return void app.resolveConflictKeepDisk();
       }
-      ledger.chose(info.diskContent, mine);
-      return void app.resolveConflictKeepMine();
+      const takeBack = ledger.chose(info.diskContent, mine);
+      return void app.resolveConflictKeepMine().then((applied) => {
+        if (!applied && d.notes().get(info.filename) !== mine) takeBack(); // or stored, but reported as failed
+      });
     }
     if (modal === "syncConflicts") {
       const conflict = d.read(app.stores.syncConflicts)[0];
@@ -266,10 +268,11 @@ class Day {
       ledger.hadTwoVersions.add(name);
       const choice = rng.pick(["mine", "theirs", "both"] as const);
       this.note(`${d.name}: sync conflict in ${name.slice(0, 10)}: ${choice}`);
-      if (choice === "mine") ledger.chose(remote, local);
-      else if (choice === "theirs") ledger.chose(local, remote);
+      let takeBack = () => {};
+      if (choice === "mine") takeBack = ledger.chose(remote, local);
+      else if (choice === "theirs") takeBack = ledger.chose(local, remote);
       else ledger.joined.add(name);
-      return void app.resolveSyncConflict(name, choice);
+      return void app.resolveSyncConflict(name, choice).then((applied) => applied || takeBack());
     }
     if (modal === "unsavedNotes") {
       const choice = rng.pick(["retry", "stay", "leave"]);
@@ -350,16 +353,17 @@ class Day {
     const { ledger, problems } = this;
     const notes = this.drive.files().filter((f) => isValidNoteFilename(f.name));
     const others = this.drive.files().filter((f) => !isValidNoteFilename(f.name));
+    // A note in the trash is no second version: clearing and closing one puts it there. A conflict copy is.
     const aside = this.devices.flatMap((d) => d.trash());
     for (const d of this.devices) {
       if (!d.app) continue;
       let copies: typeof aside | null = null;
       void d.copies().then((c) => (copies = c));
       for (let i = 0; i < 20 && !copies; i++) await this.clock.run(1000);
+      for (const c of (copies ?? []) as typeof aside) ledger.hadTwoVersions.add(c.note);
       if (copies) aside.push(...(copies as typeof aside));
       else problems.push(`the conflict copies of ${d.name} can't be opened`);
     }
-    for (const a of aside) ledger.hadTwoVersions.add(a.note);
     for (const f of others) ledger.hadTwoVersions.add(`${f.name.slice(0, 10)}.txt`);
 
     const visible = [...notes.map((f) => f.content), ...aside.map((a) => a.text), ...this.devices.flatMap((d) => [...d.notes()].filter(([n]) => isValidNoteFilename(n)).map(([, t]) => t))];

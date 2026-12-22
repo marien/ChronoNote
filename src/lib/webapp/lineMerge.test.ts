@@ -74,6 +74,18 @@ describe('the common ancestor after an upload without an answer (§554)', () => 
     expect(merged(base, [mine], mine, theirs)).toEqual({ type: 'clean', content: '# one\na\n- yes\n# two\nb\n- yes\n' });
   });
 
+  it('a line that arrived is not doubled when the line next to it changed there later', () => {
+    expect(merged('a\nb\n', ['a\nmine\nb\n'], 'a\nmine\nb\n', 'a\nmine\ntheirs\n')).toEqual({ type: 'clean', content: 'a\nmine\ntheirs\n' });
+    expect(merged('a\nb\n', ['a\nmine\nb\n'], 'a\nmine\nb\n', 'theirs\nmine\nb\n')).toEqual({ type: 'clean', content: 'theirs\nmine\nb\n' });
+  });
+
+  it('nor does the same line somewhere in a part that was rewritten as a whole', () => {
+    const base = '# Garden\na\n# Money\nb\n';
+    const mine = '# Garden\na\n- call Jan\n# Money\nb\n';
+    const theirs = '# Tuin\nx\n# Geld\n- call Jan\ny\n';
+    expect(merged(base, [mine], mine, theirs)).toEqual({ type: 'conflict' });
+  });
+
   it('a second copy of a line that is already in the note is kept', () => {
     expect(merged('a\nyes\nb\n', ['a\nyes\nb\nyes\n'], 'a\nyes\nb\nyes\n', 'x\na\nyes\nb\n')).toEqual({ type: 'clean', content: 'x\na\nyes\nb\nyes\n' });
   });

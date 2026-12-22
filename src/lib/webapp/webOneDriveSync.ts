@@ -778,6 +778,8 @@ export class WebOneDriveSyncEngine {
 
       // Phase 1: Replay Local Tombstones
       const tombstones = (await idbGet<string[]>(db, IDB_STORES.META, IDB_META_KEYS.ONEDRIVE_TOMBSTONES)) ?? [];
+      /** Notes deleted here that OneDrive has under a newer version tag, with the text that was deleted. */
+      const deletedText = new Map<string, string>();
       if (tombstones.length > 0) {
         const settled: string[] = [];
         for (const name of tombstones) {
@@ -792,6 +794,7 @@ export class WebOneDriveSyncEngine {
           if (entry) {
             try {
               const res = await this.client.deleteItem(token, entry.id, entry.etag);
+              if (res === "changed") deletedText.set(name, entry.localHash);
               if (res === "deleted" || res === "changed") {
                 delete cache.files[name];
                 delete bases[name];
@@ -889,6 +892,11 @@ export class WebOneDriveSyncEngine {
         const remoteHash = await computeSha256Hex(remoteContent);
         const localNote = await idbGet<StoredNote>(db, IDB_STORES.NOTES_CLOUD, filename);
         const localHash = localNote?.contentHash;
+
+        // OneDrive can give a file a new tag without its text having changed: the deletion still stands (§554).
+        if (!localNote && deletedText.get(filename) === remoteHash && item.etag) {
+          if ((await this.client.deleteItem(token, item.id, item.etag)) === "deleted") continue;
+        }
 
         const rebased: FileCacheEntry = {
           id: item.id,
@@ -995,10 +1003,13 @@ export class WebOneDriveSyncEngine {
           if (note.content === "" && !cache.files[filename]) return false;
           return cache.files[filename]?.localHash !== note.contentHash;
         });
+      const sentNow = new Set<string>();
       if (toUpload.length > 0) {
         const uploads = (cache.uploads ??= {});
         for (const [filename, note] of toUpload) {
-          const earlier = (uploads[filename] ?? []).filter((s) => s.hash !== note.contentHash);
+          const before = uploads[filename] ?? [];
+          const earlier = before.filter((s) => s.hash !== note.contentHash);
+          if (earlier.length === before.length) sentNow.add(filename);
           uploads[filename] = [...earlier, { hash: note.contentHash, text: note.content }].slice(-5);
         }
       }
@@ -1022,6 +1033,9 @@ export class WebOneDriveSyncEngine {
             // OneDrive has another version than the one we know. A full listing next time is sure to bring it; the
             // short one may consider it reported.
             cache.deltaLink = undefined;
+            // This text certainly did not arrive. An earlier try of the same text may have: that one stays (§554).
+            const sent = cache.uploads?.[filename];
+            if (sent && sentNow.has(filename)) cache.uploads![filename] = sent.filter((s) => s.hash !== note.contentHash);
           }
         } catch (err) {
           if (!firstPushError) {
@@ -1048,6 +1062,7 @@ export class WebOneDriveSyncEngine {
       const isOffline =
         msg.toLowerCase().includes("failed to fetch") ||
         msg.toLowerCase().includes("network") ||
+        msg.toLowerCase().includes("timed out") ||
         msg.toLowerCase().includes("offline");
 
       this.setStatus(isOffline ? "offline" : "error");

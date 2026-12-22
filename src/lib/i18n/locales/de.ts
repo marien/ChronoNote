@@ -883,7 +883,7 @@ export const de = {
     `Während ich ${folderName} synchronisiere, kannst du diesen Notizblock verwenden.\n\n` +
     `Wenn du ihn in Ruhe lässt, schließt er sich, sobald die Synchronisierung abgeschlossen ist, und die heutige Notiz öffnet sich. ` +
     `Wenn du hier etwas eingibst, bleibt er neben der heutigen Notiz geöffnet.\n`,
-  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} wurde auf der Festplatte gelöscht — zum Neuerstellen speichern`,
+  "toast.drift.deletedOnDisk": ({ filename }) => `${filename} wurde auf der Festplatte gelöscht — zum Neuerstellen darin tippen`,
   "toast.drift.reloadedChanged": ({ filename }) => `${filename} neu geladen — wurde auf der Festplatte geändert`,
   "toast.drift.reloadedFromDisk": ({ filename }) => `${filename} von der Festplatte neu geladen`,
   "toast.drift.keptYourVersion": ({ filename }) => `Deine Version von ${filename} behalten`,
