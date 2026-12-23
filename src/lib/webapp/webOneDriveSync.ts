@@ -635,6 +635,7 @@ export class WebOneDriveSyncEngine {
     else if (resolution === "mine" && !localNote) text = "";
     else if (resolution === "both") text = `${localContent}\n\n---\n# OneDrive version\n\n${pending.remoteContent}`;
     const hash = text === undefined ? undefined : await computeSha256Hex(text);
+    const remoteHash = await computeSha256Hex(pending.remoteContent);
 
     const moved = await this.commit(
       [
@@ -649,7 +650,9 @@ export class WebOneDriveSyncEngine {
             c.files[name] = {
               id: pending.remoteId,
               etag: pending.remoteEtag,
-              localHash: resolution === "theirs" ? hash! : (c.files[name]?.localHash ?? ""),
+              // What OneDrive has, not what was last synced: the note can be back at that text, and would then look
+              // uploaded while OneDrive keeps the version the user turned down (§565).
+              localHash: remoteHash,
             };
             b[name] = pending.remoteContent;
             delete c.conflicts[name];

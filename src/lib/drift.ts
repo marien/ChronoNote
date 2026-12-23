@@ -27,6 +27,7 @@ import {
 } from "./stores";
 import {
   cancelScheduledSave,
+  forgetFailedUpTo,
   holdUnsaved,
   invalidateDiskNotesCache,
   isKeptAsCopy,
@@ -150,6 +151,7 @@ export async function checkActiveTabForDrift(): Promise<void> {
       // Our own save, reported as failed, is what the file has now (§554): what was typed since goes on top of it.
       markTabClean(now.id, diskHash);
       scheduleTab(now.id);
+      await forgetFailedUpTo(now.filename, diskHash);
       return;
     }
 
@@ -158,6 +160,14 @@ export async function checkActiveTabForDrift(): Promise<void> {
     // Bail if anything moved while we hashed: a different tab, a landed
     // save (new baseline), or an edit since we read `now.content`.
     if (!after || after.id !== now.id || after.clean !== now.clean || after.content !== now.content) return;
+
+    if (mine === diskHash) {
+      // The file has exactly this text, mostly from a save that lands right now: there is nothing to choose (§565).
+      const tab = get(tabs).find((x) => x.id === now.id);
+      markTabClean(now.id, diskHash);
+      if (tab) settleTab(tab);
+      return;
+    }
 
     if (mine === now.clean || isTextOfDeletedFile(now)) {
       // Case B — no local edits, disk moved. Silent reload.

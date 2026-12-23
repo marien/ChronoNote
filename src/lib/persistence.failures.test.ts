@@ -71,6 +71,27 @@ describe("saves that fail or keep being postponed (§548)", () => {
     expect(await onDisk()).toBe("start\nimportant\n");
   });
 
+  it("a note cleared elsewhere stays clear, also when this app once cleared it in a save that seemed to fail (§565)", async () => {
+    vi.useFakeTimers();
+    const landsButFails = () =>
+      apiMock.writeNote.mockImplementationOnce(async (filename: string, content: string, expectedHash?: string | null) => {
+        await backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null });
+        throw new Error("locked by another program");
+      });
+    landsButFails();
+    updateActiveTabContent("");
+    await vi.advanceTimersByTimeAsync(60_000);
+    landsButFails();
+    updateActiveTabContent("typed here\n");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await onDisk()).toBe("typed here\n");
+    backend.setNote(FILE, "");
+    await checkActiveTabForDrift();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await onDisk()).toBe("");
+    expect(get(tabs)[0].content).toBe("");
+  });
+
   it("30 seconds of typing without a 400 ms pause reaches the disk on the way", async () => {
     vi.useFakeTimers();
     let text = "start\n";

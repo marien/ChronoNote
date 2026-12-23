@@ -587,3 +587,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §562 Dependency batch: Tauri 2.13.1, Svelte 5.61, fast-check 5
 - §563 Lines that were lost or came back when saves cross each other
 - §564 Phone: list rows and two hints
+- §565 A choice that never reached OneDrive, and two rarer save problems

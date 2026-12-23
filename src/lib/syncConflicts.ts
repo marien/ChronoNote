@@ -16,6 +16,8 @@ import type { SyncConflictResolution } from "./tauriCommands";
 export async function openSyncConflicts(): Promise<void> {
   await flushAllPendingSaves(); // the dialog shows the text as saved, so what was just typed belongs in it (§554)
   await refreshSyncConflicts();
+  // A question that came up meanwhile goes first: covered by this one, nobody could answer it any more (§565).
+  if (get(modal) === "conflict" || get(modal) === "unsavedNotes") return;
   if (get(syncConflicts).length > 0) modal.set("syncConflicts");
 }
 

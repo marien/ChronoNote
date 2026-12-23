@@ -236,6 +236,19 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     expect(drive.files.get(A)!.content).toBe("one\nlaptop\nphone\n");
   });
 
+  it.each(["mine", "both"] as const)("'%s' reaches OneDrive when the note is back at the text last synced (§565)", async (choice) => {
+    await engine.syncNow();
+    await type(A, "mine\n");
+    drive.put(A, "theirs\n");
+    await engine.syncNow();
+    expect(await engine.listConflicts()).toHaveLength(1);
+    await type(A, "one\n"); // the edit undone while the question waits
+    expect(await engine.resolveConflict(A, choice)).toBe(true);
+    await engine.syncNow();
+    expect(drive.files.get(A)?.content).toBe(local(A));
+    expect(local(A)).toContain("one\n");
+  });
+
   it("a sync conflict ends when the note is deleted in OneDrive: the text here goes back up (§554)", async () => {
     await type(A, "mine\n");
     drive.put(A, "theirs\n");
