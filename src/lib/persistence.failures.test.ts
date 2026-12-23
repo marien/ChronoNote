@@ -408,6 +408,35 @@ describe("saves that fail or keep being postponed (§548)", () => {
     expect(await onDisk()).toBe("");
   });
 
+  it("an edit undone while its save is on its way is saved too (§563)", async () => {
+    let land!: () => void;
+    apiMock.writeNote.mockImplementationOnce(async (filename, content, expectedHash) => {
+      await new Promise<void>((r) => (land = r));
+      return (await backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null })) as FileMetadata;
+    });
+    updateActiveTabContent("start\nx\n");
+    const first = flushAllPendingSaves();
+    await vi.waitFor(() => expect(land).toBeDefined());
+    updateActiveTabContent("start\n");
+    const second = flushAllPendingSaves();
+    await new Promise((r) => setTimeout(r, 20));
+    land();
+    await Promise.all([first, second]);
+    expect(await onDisk()).toBe("start\n");
+  });
+
+  it("a closed note refused by its file stays in the recovery file until its conflict copy is written (§563)", async () => {
+    await backend.invoke("write_note", { filename: FILE, content: "elsewhere\n", expectedHash: null });
+    let copied!: (ok: boolean) => void;
+    tabs.set([]);
+    persistClosingTab(FILE, "start\ntyped\n", await sha256Hex("start\n"), () => new Promise((r) => (copied = r)), "t");
+    await vi.waitFor(() => expect(copied).toBeDefined());
+    expect(hasUnsavedNotes()).toBe(true);
+    copied(true);
+    await flushAllPendingSaves();
+    expect(hasUnsavedNotes()).toBe(false);
+  });
+
   it("typed text is kept when the page closes while the changed file is being read (§563)", async () => {
     await backend.invoke("write_note", { filename: FILE, content: "elsewhere\n", expectedHash: null });
     let read!: () => void;
