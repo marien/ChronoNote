@@ -889,7 +889,11 @@ function writeNoteRaw(
       const tab = get(tabs).find((t) => !t.isScratchpad && t.filename === filename);
       // Nor for a line put in a note that was not open: a tab opened during that write has the text from before it, and
       // with this hash its next save would silently overwrite the line (§554).
-      if (tab && (tab.id === from() || tab.content === content)) markTabClean(tab.id, meta?.contentHash);
+      if (tab && (tab.id === from() || tab.content === content)) {
+        markTabClean(tab.id, meta?.contentHash);
+        // Settled for good (§563): a later save can bring the file back to the very text the refusal was about.
+        refused.delete(tab.id);
+      }
       if (tab) saveFailures.delete(tab.id);
       updateRecoverySoon();
       scheduleCloudPush();

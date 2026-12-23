@@ -63,6 +63,13 @@ describe('the common ancestor after an upload without an answer (§554)', () => 
     expect(merged('a\n', ['a\nmine\n'], 'a\nmine\nmore\n', 'a\ntheirs\nmine\n')).toEqual({ type: 'clean', content: 'a\ntheirs\nmine\nmore\n' });
   });
 
+  it('sent lines are not doubled when a blank line stayed in a note that was rewritten (§563)', () => {
+    const sent = 'a\n\nb\nmine\nmore\n';
+    expect(merged('a\n\nb\n', [sent], sent, 'mine\nmore\n\ntheirs\n')).toEqual({ type: 'conflict' });
+    const above = 'mine\nmore\na\n\nb\n';
+    expect(merged('a\n\nb\n', [above], above, 'theirs\n\nmine\nmore\n')).toEqual({ type: 'conflict' });
+  });
+
   it('a line that never arrived is still sent', () => {
     expect(merged('a\nb\n', ['a\nmine\nb\n'], 'a\nmine\nb\n', 'a\nb\ntheirs\n')).toEqual({ type: 'clean', content: 'a\nmine\nb\ntheirs\n' });
   });

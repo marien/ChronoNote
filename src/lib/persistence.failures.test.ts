@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
-import { adoptClosedNote, hasClosedNote, settleClosedNote, deleteNoteAndInvalidateCache, flushAllPendingSaves, forgetUnsavedNotes, hasUnsavedNotes, keepPendingForRecovery, updateNoteOnDisk, persistClosingTab, putBackUnsavedNotes, saveEverything, updateActiveTabContent } from "./persistence";
+import { activeTabNeedsChoice, adoptClosedNote, hasClosedNote, settleClosedNote, deleteNoteAndInvalidateCache, flushAllPendingSaves, forgetUnsavedNotes, hasUnsavedNotes, keepPendingForRecovery, updateNoteOnDisk, persistClosingTab, putBackUnsavedNotes, saveEverything, updateActiveTabContent } from "./persistence";
 import { forgetRecoveryFile, keepForRecovery } from "./recoveryFile";
 import { confirmNothingUnsaved, leaveUnsaved, retryUnsaved, stayWithUnsaved, unsavedGate } from "./unsavedGate";
 import { checkActiveTabForDrift, resolveConflictKeepDisk, resolveConflictKeepMine } from "./drift";
@@ -434,6 +434,22 @@ describe("saves that fail or keep being postponed (§548)", () => {
     expect(hasUnsavedNotes()).toBe(true);
     copied(true);
     await flushAllPendingSaves();
+    expect(hasUnsavedNotes()).toBe(false);
+  });
+
+  it("a refusal is over once a save landed, also when the file is back to the text it was about (§563)", async () => {
+    const start = await sha256Hex("start\n");
+    apiMock.writeNote.mockRejectedValueOnce(new Error("conflict: note changed on disk: " + FILE));
+    updateActiveTabContent("start\ntyped\n");
+    await flushAllPendingSaves().catch(() => {});
+    expect(activeTabNeedsChoice()).toBe(true);
+    updateActiveTabContent("start\ntyped on\n");
+    await flushAllPendingSaves();
+    expect(await onDisk()).toBe("start\ntyped on\n");
+    updateActiveTabContent("start\n");
+    await flushAllPendingSaves();
+    expect(getTabCleanHash("t")).toBe(start);
+    expect(activeTabNeedsChoice()).toBe(false);
     expect(hasUnsavedNotes()).toBe(false);
   });
 

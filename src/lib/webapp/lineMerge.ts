@@ -108,7 +108,7 @@ export function joinNewNotes(local: string, remote: string): MergeResult {
 }
 
 /** Which of the lines `h` adds are in the other side's changes at that same place. `null`: can't be known. */
-function arrivedLines(h: Hunk, other: Hunk[]): string[] | null {
+function arrivedLines(h: Hunk, other: Hunk[], base: string[]): string[] | null {
   const same = other.find((o) => o.start === h.start && o.end === h.end);
   if (same) {
     const there = [...same.lines];
@@ -128,6 +128,13 @@ function arrivedLines(h: Hunk, other: Hunk[]): string[] | null {
   const [arrived, rest] = before ? [h.lines.slice(0, cut), h.lines.slice(cut)] : [h.lines.slice(cut), h.lines.slice(0, cut)];
   // Further inside a part that was rewritten: ours, or the same words typed there? One guess doubles, the other loses.
   const inside = new Set(before ? next.lines.slice(n) : next.lines.slice(0, next.lines.length - n));
+  // A blank line that stayed doesn't make it two parts (§563): it can be any blank line of the new text.
+  const step = before ? 1 : -1;
+  for (let i = other.indexOf(next); other[i + step]; i += step) {
+    const [a, b] = before ? [other[i], other[i + 1]] : [other[i - 1], other[i]];
+    if (base.slice(a.end, b.start).some((l) => l.trim() !== "")) break;
+    for (const l of other[i + step].lines) inside.add(l);
+  }
   return rest.some((l) => l.trim() !== "" && inside.has(l)) ? null : arrived;
 }
 
@@ -142,9 +149,10 @@ export function withSentLines(base: string, sent: string[], remote: string): str
   for (const text of sent) {
     const ours = hunks(lines, splitLines(text));
     const other = hunks(lines, theirs);
+    const unsent = [...lines]; // what the places in both lists of changes refer to
     if (!ours || !other) return base;
     for (const h of ours.reverse()) {
-      const arrived = arrivedLines(h, other);
+      const arrived = arrivedLines(h, other, unsent);
       if (!arrived) return null;
       lines.splice(h.end, 0, ...arrived);
     }
