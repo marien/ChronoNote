@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
-import { adoptClosedNote, deleteNoteAndInvalidateCache, flushAllPendingSaves, forgetUnsavedNotes, hasUnsavedNotes, keepPendingForRecovery, updateNoteOnDisk, persistClosingTab, putBackUnsavedNotes, saveEverything, updateActiveTabContent } from "./persistence";
+import { adoptClosedNote, hasClosedNote, settleClosedNote, deleteNoteAndInvalidateCache, flushAllPendingSaves, forgetUnsavedNotes, hasUnsavedNotes, keepPendingForRecovery, updateNoteOnDisk, persistClosingTab, putBackUnsavedNotes, saveEverything, updateActiveTabContent } from "./persistence";
 import { forgetRecoveryFile, keepForRecovery } from "./recoveryFile";
 import { confirmNothingUnsaved, leaveUnsaved, retryUnsaved, stayWithUnsaved, unsavedGate } from "./unsavedGate";
 import { checkActiveTabForDrift, resolveConflictKeepDisk, resolveConflictKeepMine } from "./drift";
@@ -385,6 +385,27 @@ describe("saves that fail or keep being postponed (§548)", () => {
     await flushAllPendingSaves();
     expect(await onDisk()).toBe("start\nkept\nmore\n");
     expect(onConflict).not.toHaveBeenCalled();
+  });
+
+  it("a cleared note opened again while its file is being deleted shows the empty text when that fails (§563)", async () => {
+    let refuse!: (e: Error) => void;
+    apiMock.deleteNote.mockReturnValueOnce(new Promise((_, reject) => (refuse = reject)));
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    const baseline = await sha256Hex("start\n");
+    tabs.set([]);
+    void deleteNoteAndInvalidateCache(FILE, baseline, "t");
+    expect(hasClosedNote(FILE)).toBe(true);
+    const settled = settleClosedNote(FILE); // what opening the note waits for
+    await vi.waitFor(() => expect(refuse).toBeDefined());
+    refuse(new Error("locked by another program"));
+    await settled;
+    tabs.set([{ id: "again", filename: FILE, content: "start\n", isScratchpad: false }]);
+    activeTabId.set("again");
+    markTabClean("again", baseline);
+    adoptClosedNote("again");
+    expect(get(tabs)[0].content).toBe("");
+    await flushAllPendingSaves();
+    expect(await onDisk()).toBe("");
   });
 
   it("typed text is kept when the page closes while the changed file is being read (§563)", async () => {

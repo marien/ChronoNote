@@ -218,7 +218,7 @@ export function keepPendingForRecovery(): void {
     .filter((x) => !x.isScratchpad && (pendingSaveTabIds.has(x.id) || inFlightFilenames.has(x.filename)))
     .map((x) => ({ filename: x.filename, content: x.content, baseline: getTabCleanHash(x.id) ?? null }));
   const closed = [...closedNotes].map(({ filename, content, baseline }) => ({ filename, content, baseline }));
-  const all = [...onTheWay, ...closed, ...deletions, ...unsavedNotes()];
+  const all = [...onTheWay, ...closed, ...[...deletions].map(({ filename, content, baseline }) => ({ filename, content, baseline })), ...unsavedNotes()];
   const notes = all.filter((n, i) => all.findIndex((x) => x.filename === n.filename && x.content === n.content) === i);
   if (notes.length > 0) void keepForRecovery(notes, { now: true });
 }
@@ -236,11 +236,13 @@ function saveClosed(note: ClosedNote): Promise<void> {
 
 /** Before a note is opened: a save from an earlier close of it gets its chance first, so the file is read after it. */
 export async function settleClosedNote(filename: string): Promise<void> {
+  // Closed empty, and its file is being deleted (§563): when that fails, the empty text is the one to show.
+  await Promise.allSettled([...deletions].filter((d) => d.filename === filename).map((d) => d.done));
   for (const note of [...closedNotes]) if (note.filename === filename) await saveClosed(note);
 }
 
 export function hasClosedNote(filename: string): boolean {
-  return [...closedNotes].some((n) => n.filename === filename);
+  return [...closedNotes, ...deletions].some((n) => n.filename === filename);
 }
 
 /** A note is open again while its text from before still isn't in the file: the tab shows that text and saves it. Also
@@ -736,12 +738,14 @@ export function isWriteConflictError(err: unknown): boolean {
  * so the old text doesn't come back (§554). Caches are updated only once the outcome is known. Closing the app and
  * switching folders wait for it, like for any save. */
 export function deleteNoteAndInvalidateCache(filename: string, expectedHash: string, tabId: string | undefined): Promise<void> {
-  return trackWrite(deleteEmptiedNote(filename, expectedHash, tabId));
+  const emptied: Deletion = { filename, content: "", baseline: expectedHash };
+  deletions.add(emptied);
+  emptied.done = trackWrite(deleteEmptiedNote(emptied, expectedHash, tabId));
+  return emptied.done;
 }
 
-async function deleteEmptiedNote(filename: string, expectedHash: string, tabId: string | undefined): Promise<void> {
-  const emptied: UnsavedNote = { filename, content: "", baseline: expectedHash };
-  deletions.add(emptied);
+async function deleteEmptiedNote(emptied: Deletion, expectedHash: string, tabId: string | undefined): Promise<void> {
+  const { filename } = emptied;
   try {
     if (failedWrites.has(filename)) emptied.baseline = (await landedAfterAll(filename)) ?? expectedHash;
     await deleteEmptied(emptied, emptied.baseline ?? expectedHash, tabId);
@@ -751,9 +755,12 @@ async function deleteEmptiedNote(filename: string, expectedHash: string, tabId: 
 }
 
 /** Notes that closed empty and whose file is being deleted. */
-const deletions = new Set<UnsavedNote>();
+interface Deletion extends UnsavedNote {
+  done?: Promise<void>;
+}
+const deletions = new Set<Deletion>();
 
-function deleteEmptied(emptied: UnsavedNote, expectedHash: string, tabId: string | undefined): Promise<void> {
+function deleteEmptied(emptied: Deletion, expectedHash: string, tabId: string | undefined): Promise<void> {
   const { filename } = emptied;
   return api.deleteNote(filename, expectedHash).then(
     () => {

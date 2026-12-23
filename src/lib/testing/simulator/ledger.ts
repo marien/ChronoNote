@@ -16,6 +16,8 @@ interface Change {
   device: string;
   removed: string[];
   added: string[];
+  /** The app was killed right after it: it may never have been saved. */
+  unsure?: boolean;
 }
 
 /** One answer to "which version?". Two devices can choose over the same line, and one of those can fail (§563). */
@@ -94,12 +96,17 @@ export class Ledger {
   /** The app on `device` was stopped without warning: what was typed since `since` may not have been saved yet. */
   killed(device: string, since: number): void {
     for (const c of this.changes.filter((c) => c.device === device && c.at >= since).reverse()) {
+      c.unsure = true;
       for (const m of c.added) this.entries.get(m)!.uncertain = true;
       for (const m of c.removed) {
         const entry = this.entries.get(m)!;
         const replacedBy = c.added.flatMap((a) => [a, ...this.entries.get(a)!.alternatives]);
         if (replacedBy.length === 0 || c.added.some((a) => this.entries.get(a)!.removedBy.size > 0)) entry.uncertain = true;
-        else if (!entry.uncertain) entry.removedBy.delete(c);
+        else if (!entry.uncertain) {
+          entry.removedBy.delete(c);
+          // Removed just before an earlier kill too, and that did not land either (§563).
+          if (entry.removedBy.size > 0 && [...entry.removedBy].every((by) => typeof by === "object" && "at" in by && by.unsure)) entry.uncertain = true;
+        }
         entry.alternatives.push(...replacedBy);
       }
     }
@@ -116,7 +123,10 @@ export class Ledger {
   doubledIn(note: string, text: string): string[] {
     if (this.joined.has(note)) return [];
     const seen = new Set<string>();
-    return marksIn(text).filter((m) => seen.has(m) || !seen.add(m));
+    // After a lost answer an old version of a line may come back (see `answerLost`). The device that changed it then
+    // changes it again, so a changed line can be there twice (§563). A line as it was first typed never may.
+    const mayRepeat = (m: string) => this.answerLost.has(note) && !m.endsWith("r0");
+    return marksIn(text).filter((m) => (seen.has(m) || !seen.add(m)) && !mayRepeat(m));
   }
 
   returnedIn(note: string, text: string): string[] {
