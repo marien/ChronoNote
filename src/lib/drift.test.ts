@@ -701,6 +701,14 @@ describe("conflict resolution and drift detection (§94, §291, §292, spec §6.
       expect(get(tabs)[0].content).toBe("from the phone\n");
     });
 
+    it("the open tab is emptied when the note is back without any text (§563)", async () => {
+      await deletedWhileOpen();
+      backend.setNote(FILE, "");
+      await checkActiveTabForDrift();
+      expect(get(modal)).toBe("none");
+      expect(get(tabs)[0].content).toBe("");
+    });
+
     it("leaving the tab does not bring the deleted note back; typing in it does", async () => {
       await deletedWhileOpen();
       backend.deleteNote(FILE);

@@ -285,7 +285,7 @@ describe("the notes index equals today's rule after every event", { timeout: 30_
                 if (!t.isScratchpad) {
                   if (t.content.trim() === "") {
                     // tabs.ts: a note that closes empty is deleted, and the delete callback owns the caches
-                    await deleteNoteAndInvalidateCache(t.filename, "baseline");
+                    await deleteNoteAndInvalidateCache(t.filename, "baseline", t.id);
                     disk.delete(t.filename);
                     delete model.shown[t.filename];
                   } else {
@@ -310,7 +310,7 @@ describe("the notes index equals today's rule after every event", { timeout: 30_
               }
               case "delete":
                 flags.deleteConflict = ev.conflict;
-                await deleteNoteAndInvalidateCache(ev.name, "baseline");
+                await deleteNoteAndInvalidateCache(ev.name, "baseline", "t");
                 flags.deleteConflict = false;
                 if (ev.conflict) model.mustRead = true; // the file has content we have not read
                 else {

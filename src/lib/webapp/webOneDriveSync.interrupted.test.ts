@@ -120,6 +120,34 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     expect(drive.files.get(A)?.content).toBe(after);
   });
 
+  it("a note deleted here while a sync is running does not come back with its old text (§563)", async () => {
+    drive.put(A, "one\n"); // a new version tag, the same text
+    const c = drive.client();
+    const list = c.getFolderDelta;
+    let first = true;
+    c.getFolderDelta = async (...a: Parameters<typeof list>) => {
+      if (first) {
+        first = false;
+        await engine.recordLocalDelete(A);
+        mem.stores.notes_cloud.delete(A);
+      }
+      return list(...a);
+    };
+    c.deleteItem = async (_token, id, etag) => {
+      const found = [...drive.files].find(([, x]) => x.id === id);
+      if (!found) return "deleted";
+      if (found[1].etag !== etag) return "changed";
+      drive.files.delete(found[0]);
+      return "deleted";
+    };
+    engine = new WebOneDriveSyncEngine(async () => mem.db, c);
+    signIn(engine);
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local(A)).toBeUndefined();
+    expect(drive.files.has(A)).toBe(false);
+  });
+
   it("a deletion that fails on the network is sent at the next sync, and does not bring the note back (§554)", async () => {
     const c = drive.client();
     c.deleteItem = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));

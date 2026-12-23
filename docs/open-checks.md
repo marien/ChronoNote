@@ -8,6 +8,7 @@ then gets a line in its CHANGELOG section) or found broken (it then becomes a fi
 
 | Since | What to check | Where / how | Section |
 |---|---|---|---|
+| 2026-12-23 | On the phone: the text in the week review's rows is in the middle, and Settings has no hints about a tooltip or a right-click | the web app after the release with §564 | §564 |
 | 2026-12-22 | **K2**: blue for what is chosen, red only for open actions: does it feel right in daily use, dark and light? | a build with §556, desktop and phone | §556 |
 | 2026-12-22 | **T1**: the note is in Cascadia Code, lines about 7 % wider: pleasant to read, and tables still line up | a build with §556, desktop | §556 |
 | 2026-12-22 | **S3**: section titles in the note are semibold, and nothing jumps while typing one | a build with §556, desktop | §556 |

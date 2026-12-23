@@ -70,6 +70,8 @@ export class Device {
   private readonly web: MemoryDb["stores"] | null;
   private readonly local = new Map<string, string>();
   private folderSync: FolderSync | null = null;
+  /** Web: notes deleted here that a sync has not dealt with yet, with the OneDrive version this device knew. */
+  private readonly deletedHere = new Map<string, number>();
 
   constructor(
     private world: World,
@@ -240,13 +242,14 @@ export class Device {
       if (this.kind === "web" && cmd === "write_unsaved_notes") return invoke(cmd, args);
       await wait(rng.int(0, this.diskTrouble > 0 ? 400 : 15));
       const canFail = this.kind === "desktop" && this.diskTrouble > 0 && DISK_WRITES.test(cmd) && !SAFE_WRITES.has(cmd);
-      if (canFail && rng.chance(this.diskTrouble)) {
-        if (rng.chance(0.3)) await invoke(cmd, args); // stored, but reported as failed
-        throw new Error("The process cannot access the file because it is being used by another process. (os error 32)");
-      }
       const { filename, content } = args as { filename?: string; content?: string };
       try {
+        if (canFail && rng.chance(this.diskTrouble)) {
+          if (rng.chance(0.3)) await invoke(cmd, args); // stored, but reported as failed; or refused, for a changed file
+          throw new Error("The process cannot access the file because it is being used by another process. (os error 32)");
+        }
         const result = await invoke(cmd, args);
+        if (this.web) this.noteDeletions(cmd, filename, result);
         if (cmd === "write_note") this.world.log(`  ${this.name} stores ${filename}: ${marksIn(content!).join(" ")}`);
         else if (cmd === "onedrive_sync_now") this.world.log(`  ${this.name} sync: ${JSON.stringify(result)}`);
         else if (/^(write_conflict|delete_)/.test(cmd)) this.world.log(`  ${this.name} ${cmd} ${JSON.stringify(args)}`);
@@ -258,6 +261,24 @@ export class Device {
         throw e;
       }
     };
+  }
+
+  /** A sync brings a note back that was deleted here: right when its text in OneDrive is newer than what this device knew
+   * (the changed text wins), not when only its version tag is (§563). */
+  private noteDeletions(cmd: string, filename: string | undefined, result: unknown): void {
+    if (cmd === "delete_note" && filename) {
+      const cache = this.web!.meta.get("onedrive_cache") as { files: Record<string, { etag: string }> } | undefined;
+      const seq = /,(\d+)"$/.exec(cache?.files[filename]?.etag ?? "")?.[1];
+      if (seq) this.deletedHere.set(filename, Number(seq));
+    } else if (cmd === "write_note" && filename) this.deletedHere.delete(filename);
+    else if (cmd === "onedrive_sync_now") {
+      for (const name of (result as { changedFiles?: string[] }).changedFiles ?? []) {
+        const known = this.deletedHere.get(name);
+        const item = this.world.drive.byName(name);
+        if (known !== undefined && item && item.storedAt > known) this.world.drive.deletedAndChanged(name);
+        this.deletedHere.delete(name);
+      }
+    }
   }
 
   /** Stopped at once: no timer, answer or callback of this app runs any more. */

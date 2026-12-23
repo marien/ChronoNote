@@ -1037,7 +1037,8 @@ a copy as a file, go on anyway, or cancel. At the next start the text goes
 into its note when the file has not changed since; otherwise the file stays
 and the text is kept as a conflict copy (§6.4). The web app cannot hold its
 window open; the browser asks before leaving. A note opened again before its
-earlier text was saved shows that text. When a note's file was deleted
+earlier text was saved shows that text, also while a save of it is being
+tried at that moment (§563). When a note's file was deleted
 elsewhere, it is written again only if the note had unsaved changes or is
 typed in after that; leaving or closing its tab does not bring it back.
 A save that was reported as failed but did reach the file counts as the

@@ -228,12 +228,12 @@ export function closeTab(tabId: string) {
     // Read the baseline now, before anything below clears the tab's state. Without one we
     // don't know what is on disk, so the file is left alone.
     const baseline = getTabCleanHash(tabId);
-    if (baseline) void deleteNoteAndInvalidateCache(closingTab!.filename, baseline);
+    if (baseline) void deleteNoteAndInvalidateCache(closingTab!.filename, baseline, tabId);
   } else if (closingTab && !closingTab.isScratchpad) {
     // Capture baseline and content before the tab and its clean hash are cleared below;
     // otherwise a guarded write finds no tab and overwrites without an expected hash.
     cancelScheduledSave(tabId);
-    if (!nothingToSave) persistClosingTab(closingTab.filename, closingTab.content, getTabCleanHash(tabId), saveConflictCopy);
+    if (!nothingToSave) persistClosingTab(closingTab.filename, closingTab.content, getTabCleanHash(tabId), saveConflictCopy, tabId);
   } else {
     flushSave(tabId);
   }

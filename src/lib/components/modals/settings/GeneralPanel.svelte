@@ -80,7 +80,7 @@
     </div>
   </SettingRow>
   <SettingRow label={$t("settings.appearance.tabLabels.label")}>
-    {#snippet description()}{$t("settings.appearance.tabLabels.hint")}{/snippet}
+    {#snippet description()}{#if !$isMobile}{$t("settings.appearance.tabLabels.hint")}{/if}{/snippet}
     <Segmented
       options={[
         { value: "iso", label: $t("settings.appearance.tabLabels.iso") },

@@ -4,7 +4,7 @@
 interface Entry {
   mark: string;
   /** What removed it: the user deleting or replacing it, or choosing another version of the note over it. */
-  removedBy: Set<Change | "choice">;
+  removedBy: Set<Change | Choice | "settled">;
   /** Any of these will do instead: typed over this line just before the app was killed. */
   alternatives: string[];
   /** Typed just before the app was killed: may be there or not. */
@@ -16,6 +16,13 @@ interface Change {
   device: string;
   removed: string[];
   added: string[];
+  /** The app was killed right after it: it may never have been saved. */
+  unsure?: boolean;
+}
+
+/** One answer to "which version?". Two devices can choose over the same line, and one of those can fail (§563). */
+interface Choice {
+  kept: string;
 }
 
 export const marksIn = (text: string): string[] => text.match(/L\d+r\d+/g) ?? [];
@@ -58,11 +65,11 @@ export class Ledger {
   }
 
   /** The user saw this line and it is gone on purpose. What it had replaced is settled with it. */
-  private remove(mark: string, by: Change | "choice"): void {
+  private remove(mark: string, by: Change | Choice): void {
     const entry = this.entries.get(mark)!;
     entry.removedBy.add(by);
     entry.uncertain = false;
-    for (const e of this.entries.values()) if (e.alternatives.includes(mark)) e.removedBy.add("choice");
+    for (const e of this.entries.values()) if (e.alternatives.includes(mark)) e.removedBy.add("kept" in by ? by : "settled");
   }
 
   changed(device: string, at: number, removed: string[], added: string[]): void {
@@ -73,13 +80,14 @@ export class Ledger {
 
   /** The user chose `kept` over `dropped`. Returns how to take that back, for a choice the app did not apply. */
   chose(dropped: string, kept: string): () => void {
-    const before = [...this.entries.values()].map((e) => ({ e, chosen: e.removedBy.has("choice"), uncertain: e.uncertain }));
+    const choice: Choice = { kept };
+    const before = [...this.entries.values()].map((e) => ({ e, uncertain: e.uncertain }));
     const there = new Set(marksIn(kept));
-    for (const m of marksIn(dropped)) if (!there.has(m)) this.remove(m, "choice");
-    const now = before.filter(({ e, chosen }) => !chosen && e.removedBy.has("choice"));
+    for (const m of marksIn(dropped)) if (!there.has(m)) this.remove(m, choice);
+    const now = before.filter(({ e }) => e.removedBy.has(choice));
     return () => {
       for (const { e, uncertain } of now) {
-        e.removedBy.delete("choice");
+        e.removedBy.delete(choice);
         e.uncertain = uncertain;
       }
     };
@@ -88,12 +96,17 @@ export class Ledger {
   /** The app on `device` was stopped without warning: what was typed since `since` may not have been saved yet. */
   killed(device: string, since: number): void {
     for (const c of this.changes.filter((c) => c.device === device && c.at >= since).reverse()) {
+      c.unsure = true;
       for (const m of c.added) this.entries.get(m)!.uncertain = true;
       for (const m of c.removed) {
         const entry = this.entries.get(m)!;
         const replacedBy = c.added.flatMap((a) => [a, ...this.entries.get(a)!.alternatives]);
         if (replacedBy.length === 0 || c.added.some((a) => this.entries.get(a)!.removedBy.size > 0)) entry.uncertain = true;
-        else if (!entry.uncertain) entry.removedBy.delete(c);
+        else if (!entry.uncertain) {
+          entry.removedBy.delete(c);
+          // Removed just before an earlier kill too, and that did not land either (§563).
+          if (entry.removedBy.size > 0 && [...entry.removedBy].every((by) => typeof by === "object" && "at" in by && by.unsure)) entry.uncertain = true;
+        }
         entry.alternatives.push(...replacedBy);
       }
     }
@@ -110,7 +123,10 @@ export class Ledger {
   doubledIn(note: string, text: string): string[] {
     if (this.joined.has(note)) return [];
     const seen = new Set<string>();
-    return marksIn(text).filter((m) => seen.has(m) || !seen.add(m));
+    // After a lost answer an old version of a line may come back (see `answerLost`). The device that changed it then
+    // changes it again, so a changed line can be there twice (§563). A line as it was first typed never may.
+    const mayRepeat = (m: string) => this.answerLost.has(note) && !m.endsWith("r0");
+    return marksIn(text).filter((m) => (seen.has(m) || !seen.add(m)) && !mayRepeat(m));
   }
 
   returnedIn(note: string, text: string): string[] {

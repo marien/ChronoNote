@@ -102,7 +102,7 @@ describe("a closed note that could not be saved", () => {
   const closeWhileLocked = async () => {
     apiMock.writeNote.mockRejectedValueOnce(locked());
     tabs.set(get(tabs).filter((x) => x.id !== "a"));
-    persistClosingTab(FILE, "start\nfirst\n", await sha256Hex("start\n"), async (_f, c) => void copies.push(c));
+    persistClosingTab(FILE, "start\nfirst\n", await sha256Hex("start\n"), async (_f, c) => void copies.push(c), "t");
     await vi.waitFor(() => expect(kept.at(-1)).toContain("first"));
   };
 
@@ -133,7 +133,7 @@ describe("a closed note that could not be saved", () => {
     let fail!: () => void;
     apiMock.writeNote.mockImplementationOnce(() => new Promise((_, reject) => (fail = () => reject(locked()))));
     tabs.set([]);
-    persistClosingTab(FILE, "start\nfirst\n", undefined, async (_f, c) => void copies.push(c));
+    persistClosingTab(FILE, "start\nfirst\n", undefined, async (_f, c) => void copies.push(c), "t");
     await vi.waitFor(() => expect(fail).toBeDefined());
     forgetUnsavedNotes();
     fail();
