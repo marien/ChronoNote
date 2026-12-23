@@ -518,7 +518,15 @@ async function matchesDisk(tab: NoteTab): Promise<boolean> {
     await forgetFailedUpTo(tab.filename, landed);
   }
   const clean = landed ?? getTabCleanHash(tab.id);
-  return !!clean && (await sha256Hex(tab.content)) === clean;
+  const same = !!clean && (await sha256Hex(tab.content)) === clean;
+  const failed = failedWrites.get(tab.filename);
+  if (!same || landed || !failed) return same;
+  // The edit of a failed save was undone. The file decides whether that save is over (§565): kept on the list, it would
+  // make the same text written by another device look like our own. While the file can't be read, nobody knows.
+  const hash = await api.getFileMetadata(tab.filename).then((m) => m.contentHash, () => undefined);
+  if (hash === undefined || (hash && (await isOwnFailedWrite(tab.filename, hash)))) return false;
+  if (failedWrites.get(tab.filename) === failed) failedWrites.delete(tab.filename);
+  return true;
 }
 
 /** The saves on their way, each with the tab it is for. */
@@ -563,7 +571,8 @@ function persistTab(tabId: string): Promise<void> {
     // The same text is in a conflict copy already: saving again would only make another one. And a note that was deleted
     // elsewhere only comes back when it was typed in (§554), not because its tab was left.
     if (unchanged || isKeptAsCopy(tab) || isTextOfDeletedFile(tab) || !get(tabs).some((x) => x.id === tabId)) {
-      if (unchanged) failedFilenames.delete(tab.filename); // the text is what the file holds: nothing left to save
+      // The text is what the file holds, or held when it was deleted: nothing left to save.
+      if (unchanged || isTextOfDeletedFile(tab)) failedFilenames.delete(tab.filename);
       saveFailures.delete(tabId);
       updateRecoverySoon();
       recomputeSaveState();
@@ -773,6 +782,13 @@ export function deleteNoteAndInvalidateCache(filename: string, expectedHash: str
 async function deleteEmptiedNote(emptied: Deletion, expectedHash: string, tabId: string | undefined): Promise<void> {
   const { filename } = emptied;
   try {
+    // Behind a save that is still running (§565): from this same tab, that one is what the file holds by then.
+    const running = writeChains.get(filename);
+    if (running) {
+      const landed = await running.then(() => ownChainHash(filename, tabId), () => undefined);
+      if (!deletions.has(emptied)) return; // another folder was opened meanwhile
+      if (landed) emptied.baseline = expectedHash = landed;
+    }
     if (failedWrites.has(filename)) emptied.baseline = (await landedAfterAll(filename)) ?? expectedHash;
     await deleteEmptied(emptied, emptied.baseline ?? expectedHash, tabId);
   } finally {

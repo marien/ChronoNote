@@ -2,10 +2,10 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
-import { activeTabNeedsChoice, adoptClosedNote, hasClosedNote, settleClosedNote, deleteNoteAndInvalidateCache, flushAllPendingSaves, forgetUnsavedNotes, hasUnsavedNotes, keepPendingForRecovery, updateNoteOnDisk, persistClosingTab, putBackUnsavedNotes, saveEverything, updateActiveTabContent } from "./persistence";
+import { activeTabNeedsChoice, adoptClosedNote, hasClosedNote, settleClosedNote, deleteNoteAndInvalidateCache, flushAllPendingSaves, forgetUnsavedNotes, hasUnsavedNotes, keepPendingForRecovery, updateNoteOnDisk, persistClosingTab, putBackUnsavedNotes, saveEverything, setWriteConflictHandler, updateActiveTabContent } from "./persistence";
 import { forgetRecoveryFile, keepForRecovery } from "./recoveryFile";
 import { confirmNothingUnsaved, leaveUnsaved, retryUnsaved, stayWithUnsaved, unsavedGate } from "./unsavedGate";
-import { applyContent, checkActiveTabForDrift, resolveConflictKeepDisk, resolveConflictKeepMine } from "./drift";
+import { applyContent, checkActiveTabForDrift, handleWriteConflict, resolveConflictKeepDisk, resolveConflictKeepMine } from "./drift";
 import { sha256Hex } from "./hash";
 import { activeTabId, conflictInfo, getTabCleanHash, markTabClean, modal, saveState, tabs, toastMessage } from "./stores";
 import { MockBackend } from "./testing/mockBackend";
@@ -90,6 +90,78 @@ describe("saves that fail or keep being postponed (§548)", () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(await onDisk()).toBe("");
     expect(get(tabs)[0].content).toBe("");
+  });
+
+  it("a note cleared elsewhere stays clear after a failed clearing here that was undone (§565)", async () => {
+    vi.useFakeTimers();
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    updateActiveTabContent("");
+    await vi.advanceTimersByTimeAsync(500);
+    updateActiveTabContent("start\n");
+    await vi.advanceTimersByTimeAsync(60_000);
+    backend.setNote(FILE, "");
+    await checkActiveTabForDrift();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await onDisk()).toBe("");
+  });
+
+  it("an undone edit is saved when its failed save had landed, also while the file can't be read for a moment (§565)", async () => {
+    vi.useFakeTimers();
+    apiMock.writeNote.mockImplementationOnce(async (filename: string, content: string, expectedHash?: string | null) => {
+      await backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null });
+      throw new Error("locked by another program");
+    });
+    updateActiveTabContent("");
+    await vi.advanceTimersByTimeAsync(500);
+    apiMock.getFileMetadata.mockRejectedValueOnce(new Error("locked")).mockRejectedValueOnce(new Error("locked"));
+    updateActiveTabContent("start\n");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await onDisk()).toBe("start\n");
+  });
+
+  it("a failed save that was undone is no longer 'not saved' once the file is deleted elsewhere (§565)", async () => {
+    vi.useFakeTimers();
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    updateActiveTabContent("start\nmore\n");
+    await vi.advanceTimersByTimeAsync(500);
+    updateActiveTabContent("start\n");
+    await backend.invoke("delete_note", { filename: FILE, expectedHash: null });
+    await checkActiveTabForDrift();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(hasUnsavedNotes()).toBe(false);
+  });
+
+  it.each(["can't be read for a moment", "is back to what it was"])("a refused save is tried again when the file %s (§565)", async (how) => {
+    vi.useFakeTimers();
+    setWriteConflictHandler(handleWriteConflict);
+    try {
+      if (how.startsWith("can't")) apiMock.getFileMetadata.mockRejectedValueOnce(new Error("locked"));
+      apiMock.writeNote.mockRejectedValueOnce(new Error(`conflict: note changed on disk: ${FILE}`));
+      updateActiveTabContent("start\ntyped\n");
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(await onDisk()).toBe("start\ntyped\n");
+      expect(hasUnsavedNotes()).toBe(false);
+    } finally {
+      setWriteConflictHandler(null);
+    }
+  });
+
+  it("a note cleared and closed while its save is running is deleted after it (§565)", async () => {
+    vi.useFakeTimers();
+    apiMock.deleteNote.mockImplementation((filename: string, expectedHash: string) => backend.invoke("delete_note", { filename, expectedHash }));
+    apiMock.writeNote.mockImplementationOnce(async (filename: string, content: string, expectedHash?: string | null) => {
+      const meta = (await backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null })) as FileMetadata;
+      await new Promise((r) => setTimeout(r, 300)); // in the file, but the answer is still on its way
+      return meta;
+    });
+    const baseline = getTabCleanHash("t")!;
+    updateActiveTabContent("start\nmore\n");
+    await vi.advanceTimersByTimeAsync(500);
+    tabs.set([]);
+    void deleteNoteAndInvalidateCache(FILE, baseline, "t");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await onDisk()).toBeNull();
+    apiMock.deleteNote.mockReset();
   });
 
   it("30 seconds of typing without a 400 ms pause reaches the disk on the way", async () => {

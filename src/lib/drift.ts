@@ -296,6 +296,11 @@ export async function handleWriteConflict(filename: string): Promise<void> {
   cancelScheduledSave(tab.id);
   if (tab.id === get(activeTabId)) {
     await checkActiveTabForDrift(); // shows the conflict dialog (Case C) or reloads (Case B)
+    // Neither: the file could not be read, is back to what it was, or "keep mine" landed just now. The save that was
+    // cancelled above is still needed then (§565).
+    const now = get(tabs).find((x) => x.id === tab.id);
+    const asked = get(modal) === "conflict" || get(modal) === "unsavedNotes";
+    if (now && !asked && (await sha256Hex(now.content)) !== getTabCleanHash(tab.id)) scheduleTab(tab.id);
     return;
   }
   // Not on screen: keep the user's text as a conflict copy so nothing is lost. The drift check

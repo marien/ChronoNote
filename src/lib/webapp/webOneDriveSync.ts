@@ -656,6 +656,9 @@ export class WebOneDriveSyncEngine {
             };
             b[name] = pending.remoteContent;
             delete c.conflicts[name];
+            // What was sent before is settled by the choice. Kept, the same text from another device would later count as
+            // sent from here (§565).
+            delete c.uploads?.[name];
           },
         },
       ],
@@ -803,6 +806,7 @@ export class WebOneDriveSyncEngine {
                 cache.deltaLink = undefined;
               } else {
                 delete cache.files[name];
+                delete cache.uploads?.[name];
                 delete bases[name];
                 settled.push(name);
               }
@@ -906,9 +910,14 @@ export class WebOneDriveSyncEngine {
           const now = (await idbGet<string[]>(db, IDB_STORES.META, IDB_META_KEYS.ONEDRIVE_TOMBSTONES)) ?? [];
           if (now.includes(filename)) deletedText.set(filename, cached.localHash);
         }
-        if (!localNote && deletedText.get(filename) === remoteHash && item.etag) {
+        // Or it is a text sent from here whose answer was lost (§565).
+        const ownText =
+          deletedText.has(filename) &&
+          (deletedText.get(filename) === remoteHash || !!cache.uploads?.[filename]?.some((s) => s.hash === remoteHash));
+        if (!localNote && ownText && item.etag) {
           if ((await this.client.deleteItem(token, item.id, item.etag)) === "deleted") {
             delete cache.files[filename];
+            delete cache.uploads?.[filename];
             delete bases[filename];
             continue;
           }

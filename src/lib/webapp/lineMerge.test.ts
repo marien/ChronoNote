@@ -70,6 +70,11 @@ describe('the common ancestor after an upload without an answer (§554)', () => 
     expect(merged('a\n\nb\n', [above], above, 'theirs\n\nmine\nmore\n')).toEqual({ type: 'conflict' });
   });
 
+  it('a sent line is not doubled when a blank line was added above it (§565)', () => {
+    const sent = 'topic\ncall Jan\n\nnext\n';
+    expect(merged('topic\n\nnext\n', [sent], sent, 'topic\n\ncall Jan\n\nnext\n')).toEqual({ type: 'conflict' });
+  });
+
   it('a line that never arrived is still sent', () => {
     expect(merged('a\nb\n', ['a\nmine\nb\n'], 'a\nmine\nb\n', 'a\nb\ntheirs\n')).toEqual({ type: 'clean', content: 'a\nmine\nb\ntheirs\n' });
   });

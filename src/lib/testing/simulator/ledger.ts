@@ -37,7 +37,7 @@ export class Ledger {
   hadTwoVersions = new Set<string>();
   /** Notes sent to OneDrive without an answer. When another device then changes a line that arrived, this one can't know
    * that it had: it puts its own version of that line back. Rather one line too many than one too few. */
-  answerLost = new Set<string>();
+  answerLost = new Map<string, number>();
 
   newLine(): string {
     return this.enter(`L${++this.lines}r0`);
@@ -124,8 +124,11 @@ export class Ledger {
     if (this.joined.has(note)) return [];
     const seen = new Set<string>();
     // After a lost answer an old version of a line may come back (see `answerLost`). The device that changed it then
-    // changes it again, so a changed line can be there twice (§563). A line as it was first typed never may.
-    const mayRepeat = (m: string) => this.answerLost.has(note) && !m.endsWith("r0");
+    // changes it again, so a changed line can be there twice (§563). A line as it was first typed never may, nor one
+    // that was changed before the first lost answer (§565).
+    const lost = this.answerLost.get(note);
+    const mayRepeat = (m: string) =>
+      lost !== undefined && !m.endsWith("r0") && this.changes.some((c) => c.at >= lost && c.added.includes(m));
     return marksIn(text).filter((m) => (seen.has(m) || !seen.add(m)) && !mayRepeat(m));
   }
 

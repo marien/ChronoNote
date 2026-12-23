@@ -37,7 +37,7 @@ class Day {
   private readonly rng: Prng;
   private readonly clock = new SimClock(START);
   private readonly ledger = new Ledger();
-  private readonly drive = new SimDrive((s) => this.note(s), (note) => this.ledger.answerLost.add(note), (note) => this.ledger.hadTwoVersions.add(note));
+  private readonly drive = new SimDrive((s) => this.note(s), (note) => this.lostAnswer(note), (note) => this.ledger.hadTwoVersions.add(note));
   private readonly devices: Device[] = [];
   private readonly world: World;
 
@@ -70,6 +70,11 @@ class Day {
     }
     await this.settle();
     await this.check();
+  }
+
+  private lostAnswer(note: string): void {
+    // From when that text can have been typed: an upload follows within seconds, a slow one within a minute.
+    if (!this.ledger.answerLost.has(note)) this.ledger.answerLost.set(note, this.clock.awake - 60_000);
   }
 
   private pause(): number {
@@ -192,9 +197,11 @@ class Day {
       what = "clears the note";
     } else {
       const mark = ledger.newLine();
-      lines.splice(rng.int(0, lines.length), 0, `${rng.pick(WORDS)} ${mark}`);
+      // Now and then with an empty line above it (§565): those are what makes a merge hard.
+      const spaced = rng.chance(0.15);
+      lines.splice(rng.int(0, lines.length), 0, ...(spaced ? [""] : []), `${rng.pick(WORDS)} ${mark}`);
       added.push(mark);
-      what = `types ${mark}`;
+      what = `types ${mark}${spaced ? " under an empty line" : ""}`;
     }
     ledger.changed(d.name, this.clock.awake, removed, added);
     this.note(`${d.name}: ${what} in ${tab.filename.slice(0, 10)}`);
