@@ -822,6 +822,12 @@ textarea.modal-input.import-textarea {
   box-sizing: border-box;
   padding-right: 6px;
 }
+/* No source shows on a phone, so nothing has to wrap out of sight: one line, in the middle of the 48 px row (§564). */
+@media (max-width: 600px) {
+  .action-row {
+    flex-wrap: nowrap;
+  }
+}
 @media (min-width: 601px) {
   .modal-item.action-row {
     height: 21px;

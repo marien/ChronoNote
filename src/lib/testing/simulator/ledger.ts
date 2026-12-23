@@ -4,7 +4,7 @@
 interface Entry {
   mark: string;
   /** What removed it: the user deleting or replacing it, or choosing another version of the note over it. */
-  removedBy: Set<Change | "choice">;
+  removedBy: Set<Change | Choice | "settled">;
   /** Any of these will do instead: typed over this line just before the app was killed. */
   alternatives: string[];
   /** Typed just before the app was killed: may be there or not. */
@@ -16,6 +16,11 @@ interface Change {
   device: string;
   removed: string[];
   added: string[];
+}
+
+/** One answer to "which version?". Two devices can choose over the same line, and one of those can fail (§563). */
+interface Choice {
+  kept: string;
 }
 
 export const marksIn = (text: string): string[] => text.match(/L\d+r\d+/g) ?? [];
@@ -58,11 +63,11 @@ export class Ledger {
   }
 
   /** The user saw this line and it is gone on purpose. What it had replaced is settled with it. */
-  private remove(mark: string, by: Change | "choice"): void {
+  private remove(mark: string, by: Change | Choice): void {
     const entry = this.entries.get(mark)!;
     entry.removedBy.add(by);
     entry.uncertain = false;
-    for (const e of this.entries.values()) if (e.alternatives.includes(mark)) e.removedBy.add("choice");
+    for (const e of this.entries.values()) if (e.alternatives.includes(mark)) e.removedBy.add("kept" in by ? by : "settled");
   }
 
   changed(device: string, at: number, removed: string[], added: string[]): void {
@@ -73,13 +78,14 @@ export class Ledger {
 
   /** The user chose `kept` over `dropped`. Returns how to take that back, for a choice the app did not apply. */
   chose(dropped: string, kept: string): () => void {
-    const before = [...this.entries.values()].map((e) => ({ e, chosen: e.removedBy.has("choice"), uncertain: e.uncertain }));
+    const choice: Choice = { kept };
+    const before = [...this.entries.values()].map((e) => ({ e, uncertain: e.uncertain }));
     const there = new Set(marksIn(kept));
-    for (const m of marksIn(dropped)) if (!there.has(m)) this.remove(m, "choice");
-    const now = before.filter(({ e, chosen }) => !chosen && e.removedBy.has("choice"));
+    for (const m of marksIn(dropped)) if (!there.has(m)) this.remove(m, choice);
+    const now = before.filter(({ e }) => e.removedBy.has(choice));
     return () => {
       for (const { e, uncertain } of now) {
-        e.removedBy.delete("choice");
+        e.removedBy.delete(choice);
         e.uncertain = uncertain;
       }
     };

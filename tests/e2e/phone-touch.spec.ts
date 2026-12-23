@@ -131,6 +131,33 @@ for (const viewport of [
       }
     });
 
+    test("the text of a list row is in the middle of the row (§564)", async ({ page }) => {
+      const lastWeek = { "2026-09-02.txt": "Team Sync\n=========\n# Prepare the review\n  # With numbers\n=> @Dana sends the plan\n" };
+      await seedApp(page, { seed: { backendKind: "web", ...NOTES, notes: { ...NOTES.notes, ...lastWeek } } });
+      for (const [key, name] of [["ControlOrMeta+Shift+KeyK", "weekReview"], ["ControlOrMeta+Shift+A", "actions"]] as const) {
+        const list = await openViaShortcut(page, key, name);
+        await expect(list.locator(".action-row").first()).toBeVisible();
+        const off = await list.locator(".action-row").evaluateAll((rows) =>
+          rows.map((row) => {
+            const middle = (el: Element) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+            return Math.abs(middle(row.querySelector(".modal-item-main")!) - middle(row));
+          }),
+        );
+        expect(Math.max(...off), name).toBeLessThanOrEqual(1);
+        await page.keyboard.press("Escape");
+        await expect(list).toBeHidden();
+      }
+    });
+
+    test("Settings has no hints about a tooltip or a right-click (§564)", async ({ page }) => {
+      await seedApp(page, { seed: { backendKind: "web", ...NOTES } });
+      const settings = await openViaShortcut(page, "ControlOrMeta+,", "settings");
+      for (const tab of await settings.locator('[role="tab"]').all()) {
+        await tab.click();
+        await expect(settings).not.toContainText(/tooltip|right-click/i);
+      }
+    });
+
     test("the calendar shows all its days without scrolling", async ({ page }) => {
       await seedApp(page, { seed: { backendKind: "web", ...NOTES } });
       await page.locator(".mobile-title-btn").click();

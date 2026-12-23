@@ -5,6 +5,7 @@
     backendKind,
     colorMode,
     fontSize,
+    isMobile,
     lineHeight,
     minutesName,
     readableLineLength,
@@ -175,7 +176,7 @@
       if (v && availableSpellLangs.length === 0) void loadSpellLanguages();
     }}
   >
-    {#snippet description()}{$backendKind === "web" ? $t("settings.editor.spellCheck.hintWeb") : $t("settings.editor.spellCheck.hint")}{/snippet}
+    {#snippet description()}{#if !$isMobile}{$backendKind === "web" ? $t("settings.editor.spellCheck.hintWeb") : $t("settings.editor.spellCheck.hint")}{/if}{/snippet}
   </SettingToggle>
   {#if $spellCheck && $backendKind !== "web"}
     <SettingRow label={$t("settings.editor.spellLanguages.label")} stack>

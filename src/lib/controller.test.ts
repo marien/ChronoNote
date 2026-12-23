@@ -619,7 +619,7 @@ describe("deleteNoteAndInvalidateCache", () => {
       "2026-09-02.txt": "keep this",
     });
 
-    await controller.deleteNoteAndInvalidateCache("2026-09-01.txt", "h0");
+    await controller.deleteNoteAndInvalidateCache("2026-09-01.txt", "h0", "t");
 
     const cache = notesIndexMod.noteTexts(get(notesIndexMod.notesIndex));
     expect(cache["2026-09-01.txt"]).toBeUndefined();
@@ -631,7 +631,7 @@ describe("deleteNoteAndInvalidateCache", () => {
     diskLayerMod.seedDiskNotesForTest({ "2026-09-01.txt": "content" });
     apiMock.deleteNote.mockRejectedValueOnce("conflict: note changed on disk: 2026-09-01.txt");
 
-    await controller.deleteNoteAndInvalidateCache("2026-09-01.txt", "h0");
+    await controller.deleteNoteAndInvalidateCache("2026-09-01.txt", "h0", "t");
 
     expect(notesIndexMod.noteTexts(get(notesIndexMod.notesIndex))["2026-09-01.txt"]).toBe("content");
     expect(get(controller.toastMessage)).toContain("changed on disk");

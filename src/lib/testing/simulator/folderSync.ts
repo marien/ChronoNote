@@ -62,6 +62,12 @@ export class FolderSync {
       this.known.set(name, { id: remote.id, etag: remote.etag, content: local });
       return;
     }
+    // Deleted here, and there only the version tag is new: OneDrive tells that apart from a new text (its cTag), so the
+    // deletion goes through (§563).
+    if (local === undefined && known && remote && remoteChanged && remote.id === known.id && remote.content === known.content) {
+      this.known.set(name, { ...known, etag: remote.etag });
+      return this.syncFile(name);
+    }
     if (!remoteChanged || (!remote && localChanged && local !== undefined)) {
       await this.wait(); // on its way up
       if (!this.network.online) return;

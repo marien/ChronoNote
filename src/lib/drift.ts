@@ -27,6 +27,7 @@ import {
 } from "./stores";
 import {
   cancelScheduledSave,
+  holdUnsaved,
   invalidateDiskNotesCache,
   isKeptAsCopy,
   isOwnFailedWrite,
@@ -172,6 +173,7 @@ export async function checkActiveTabForDrift(): Promise<void> {
     // Case C — local edits AND an external change. Freeze this tab's
     // autosave so it can't overwrite the disk version while the user
     // decides, then ask.
+    const held = holdUnsaved(now.id); // no save planned and no question yet: a page closed now would lose it (§563)
     cancelScheduledSave(now.id);
     const content = await api.readNoteWithMetadata(now.filename).then((r) => r.content, () => undefined);
     const still = driftTarget();
@@ -179,10 +181,12 @@ export async function checkActiveTabForDrift(): Promise<void> {
       // No question on screen, so the save it stopped is still needed (§554). Another baseline: a save of this tab
       // landed during the read, so the file has our own text and there is nothing to ask.
       scheduleTab(now.id);
+      held.release(true);
       if (still) recheckQueued = true;
       return;
     }
     conflictInfo.set({ tabId: now.id, filename: now.filename, diskContent: content ?? "", diskHash });
+    held.release(true);
     modal.set("conflict");
   } finally {
     checkInFlight = false;
@@ -211,10 +215,14 @@ export async function resolveConflictKeepDisk(): Promise<void> {
 /** Resolves to false when the file did not take the text. */
 export async function resolveConflictKeepMine(): Promise<boolean> {
   const c = get(conflictInfo);
+  const held = c && holdUnsaved(c.tabId); // before the dialog goes: until it is stored this text exists nowhere else
   endConflict();
-  if (!c) return false;
+  if (!c || !held) return false;
   const tab = get(tabs).find((t) => t.id === c.tabId);
-  if (!tab) return false;
+  if (!tab) {
+    held.release(true);
+    return false;
+  }
   try {
     // Compare-and-swap on the hash we showed the user, so a *third*
     // change since then re-opens the prompt instead of being clobbered.
@@ -229,12 +237,14 @@ export async function resolveConflictKeepMine(): Promise<boolean> {
     );
     markTabClean(c.tabId, hash);
     settleTab(tab);
+    held.release(true);
     invalidateDiskNotesCache();
     scheduleCloudPush();
     void ensureLoaded();
     showToast(get(t)("toast.drift.keptYourVersion", { filename: c.filename }));
     return true;
   } catch {
+    held.release(false);
     showToast(get(t)("toast.drift.changedAgain", { filename: c.filename }));
     scheduleTab(c.tabId); // still not in the file, also when the disk refused it: the question comes back (§554)
     await checkActiveTabForDrift();
@@ -282,19 +292,22 @@ export async function handleWriteConflict(filename: string): Promise<void> {
 
 export async function resolveConflictSaveCopy(): Promise<void> {
   const c = get(conflictInfo);
+  const held = c && holdUnsaved(c.tabId);
   endConflict();
-  if (!c) return;
+  if (!c || !held) return;
   const text = () => get(tabs).find((t) => t.id === c.tabId)?.content;
   // Once more when typing went on during that (§554): the tab gets the file's text below.
   for (let kept: string | undefined; text() !== kept; ) {
     const mine = text();
-    if (mine === undefined) return;
+    if (mine === undefined) return held.release(true);
     if (!(await saveConflictCopy(c.filename, mine))) {
+      held.release(false);
       scheduleTab(c.tabId); // refused, as the file is still another version: the question comes back
       return;
     }
     kept = mine;
   }
+  held.release(true);
   cancelScheduledSave(c.tabId);
   invalidateDiskNotesCache();
   scheduleCloudPush();

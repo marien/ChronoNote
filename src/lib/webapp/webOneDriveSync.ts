@@ -898,6 +898,11 @@ export class WebOneDriveSyncEngine {
         const localHash = localNote?.contentHash;
 
         // OneDrive can give a file a new tag without its text having changed: the deletion still stands (§554).
+        // Also when it was deleted here while this sync was already running (§563).
+        if (!localNote && cached && !deletedText.has(filename)) {
+          const now = (await idbGet<string[]>(db, IDB_STORES.META, IDB_META_KEYS.ONEDRIVE_TOMBSTONES)) ?? [];
+          if (now.includes(filename)) deletedText.set(filename, cached.localHash);
+        }
         if (!localNote && deletedText.get(filename) === remoteHash && item.etag) {
           if ((await this.client.deleteItem(token, item.id, item.etag)) === "deleted") {
             delete cache.files[filename];
