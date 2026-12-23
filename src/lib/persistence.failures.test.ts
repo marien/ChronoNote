@@ -5,7 +5,7 @@ import { get } from "svelte/store";
 import { activeTabNeedsChoice, adoptClosedNote, hasClosedNote, settleClosedNote, deleteNoteAndInvalidateCache, flushAllPendingSaves, forgetUnsavedNotes, hasUnsavedNotes, keepPendingForRecovery, updateNoteOnDisk, persistClosingTab, putBackUnsavedNotes, saveEverything, updateActiveTabContent } from "./persistence";
 import { forgetRecoveryFile, keepForRecovery } from "./recoveryFile";
 import { confirmNothingUnsaved, leaveUnsaved, retryUnsaved, stayWithUnsaved, unsavedGate } from "./unsavedGate";
-import { checkActiveTabForDrift, resolveConflictKeepDisk, resolveConflictKeepMine } from "./drift";
+import { applyContent, checkActiveTabForDrift, resolveConflictKeepDisk, resolveConflictKeepMine } from "./drift";
 import { sha256Hex } from "./hash";
 import { activeTabId, conflictInfo, getTabCleanHash, markTabClean, modal, saveState, tabs, toastMessage } from "./stores";
 import { MockBackend } from "./testing/mockBackend";
@@ -451,6 +451,25 @@ describe("saves that fail or keep being postponed (§548)", () => {
     expect(getTabCleanHash("t")).toBe(start);
     expect(activeTabNeedsChoice()).toBe(false);
     expect(hasUnsavedNotes()).toBe(false);
+  });
+
+  it("a retry that is about to start does not overwrite the version the tab has just taken over (§563)", async () => {
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    updateActiveTabContent("start\nold\n");
+    await vi.waitFor(() => expect(get(saveState)).toBe("error"), { timeout: 3000 });
+    const meta = (await backend.invoke("write_note", { filename: FILE, content: "start\nelsewhere\n", expectedHash: null })) as FileMetadata;
+    let answer!: () => void;
+    apiMock.getFileMetadata.mockClear();
+    // Asked before the save, and once more in it: that last answer is slow.
+    apiMock.getFileMetadata.mockResolvedValueOnce(meta).mockReturnValueOnce(new Promise((r) => (answer = () => r(meta))));
+    const retry = flushAllPendingSaves();
+    await vi.waitFor(() => expect(apiMock.getFileMetadata).toHaveBeenCalledTimes(2));
+    applyContent("t", "start\nelsewhere\n", meta.contentHash!); // "Save a copy", or "Use the other version"
+    answer();
+    await retry;
+    expect(await onDisk()).toBe("start\nelsewhere\n");
+    expect(getTabCleanHash("t")).toBe(meta.contentHash);
+    expect(get(saveState)).not.toBe("error");
   });
 
   it("typed text is kept when the page closes while the changed file is being read (§563)", async () => {

@@ -37,6 +37,7 @@ import {
   scheduleCloudPush,
   scheduleSave,
   settleTab,
+  tabReloaded,
 } from "./persistence";
 import { ensureLoaded } from "./notesIndex";
 import { EMPTY_CONTENT_HASH, sha256Hex } from "./hash";
@@ -55,7 +56,7 @@ export function applyContent(tabId: string, content: string, hash: string | null
   next[idx] = { ...next[idx], content };
   tabs.set(next);
   if (hash) markTabClean(tabId, hash);
-  settleTab(next[idx]); // an earlier save of this tab that failed no longer matters (§554)
+  tabReloaded(next[idx]); // an earlier save of this tab that failed or still waits no longer matters (§554)
   if (tabId === get(activeTabId) && editorApi) editorApi.setContent(content, { outside: true });
 }
 
@@ -119,6 +120,8 @@ export async function checkActiveTabForDrift(): Promise<void> {
       if (tab && isKeptAsCopy(tab)) {
         settleTab(tab);
         scheduleSave(tab);
+      } else if (tab && isTextOfDeletedFile(tab)) {
+        applyContent(tab.id, "", diskHash); // the deleted note is back, and empty (§563)
       }
       return;
     }

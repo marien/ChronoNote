@@ -147,6 +147,15 @@ export function settleTab(tab: NoteTab): void {
   recomputeSaveState();
 }
 
+/** How often a tab was given the text of its file. A save that was already waiting then has the text from before it, and
+ * would be written on top of the version the tab has just taken over (§563). */
+const reloads = new Map<string, number>();
+
+export function tabReloaded(tab: NoteTab): void {
+  reloads.set(tab.id, (reloads.get(tab.id) ?? 0) + 1);
+  settleTab(tab);
+}
+
 /** Tabs whose file was deleted on disk, with the text it had. Unchanged since: nothing to save, and when the file is
  * back the tab just reloads (§554). */
 const textOfDeletedFile = new Map<string, string>();
@@ -845,10 +854,14 @@ function writeNoteRaw(
   const previous = writeChains.get(filename) ?? Promise.resolve();
   const tabNow = guard.kind === "tabBaseline" ? get(tabs).find((t) => !t.isScratchpad && t.filename === filename) : undefined;
   const baselineNow = tabNow ? getTabCleanHash(tabNow.id) : undefined;
+  const reloadsNow = tabNow && reloads.get(tabNow.id);
+  let outdated = false;
   const p = previous
     .catch(() => {})
     .then(() => (failedWrites.has(filename) && guard.kind !== "hash" ? landedAfterAll(filename) : undefined))
     .then((landed) => {
+      outdated = !!tabNow && reloads.get(tabNow.id) !== reloadsNow;
+      if (outdated) return undefined;
       let expected: string | undefined;
       if (guard.kind === "hash") expected = guard.hash;
       else if (guard.kind === "closing") {
@@ -880,6 +893,7 @@ function writeNoteRaw(
       runningWrites.delete(from);
       inFlightWrites.delete(p);
       inFlightFilenames.delete(filename);
+      if (outdated) return recomputeSaveState();
       failedFilenames.delete(filename); // only now: during a retry the text is still not in the file
       failedWrites.delete(filename);
       recomputeSaveState();
