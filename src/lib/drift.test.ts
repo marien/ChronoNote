@@ -167,6 +167,19 @@ describe("conflict resolution and drift detection (§94, §291, §292, spec §6.
     return { tabId, filename, initial, initialHash, disk, diskHash, local };
   }
 
+  it("asks nothing when the file already has exactly the text of the tab (§565)", async () => {
+    await invoke("write_note", { filename: FILE, content: "before\n", expectedHash: null });
+    const before = (await invoke("get_file_metadata", { filename: FILE })).contentHash!;
+    tabs.set([makeTab({ id: "t", filename: FILE, content: "typed\n" })]);
+    activeTabId.set("t");
+    markTabClean("t", before);
+    backend.setNote(FILE, "typed\n"); // a save that landed, and of which the answer is still on its way
+    await checkActiveTabForDrift();
+    expect(get(modal)).toBe("none");
+    expect(get(conflictInfo)).toBeNull();
+    expect(getTabCleanHash("t")).toBe(await sha256Hex("typed\n"));
+  });
+
   describe("Choice 1: Keep disk version (resolveConflictKeepDisk)", () => {
     it("replaces tab content and live editor text with disk content and drops local edits", async () => {
       const { tabId, disk } = await setupConflictState();

@@ -635,6 +635,7 @@ export class WebOneDriveSyncEngine {
     else if (resolution === "mine" && !localNote) text = "";
     else if (resolution === "both") text = `${localContent}\n\n---\n# OneDrive version\n\n${pending.remoteContent}`;
     const hash = text === undefined ? undefined : await computeSha256Hex(text);
+    const remoteHash = await computeSha256Hex(pending.remoteContent);
 
     const moved = await this.commit(
       [
@@ -649,10 +650,15 @@ export class WebOneDriveSyncEngine {
             c.files[name] = {
               id: pending.remoteId,
               etag: pending.remoteEtag,
-              localHash: resolution === "theirs" ? hash! : (c.files[name]?.localHash ?? ""),
+              // What OneDrive has, not what was last synced: the note can be back at that text, and would then look
+              // uploaded while OneDrive keeps the version the user turned down (§565).
+              localHash: remoteHash,
             };
             b[name] = pending.remoteContent;
             delete c.conflicts[name];
+            // What was sent before is settled by the choice. Kept, the same text from another device would later count as
+            // sent from here (§565).
+            delete c.uploads?.[name];
           },
         },
       ],
@@ -800,6 +806,7 @@ export class WebOneDriveSyncEngine {
                 cache.deltaLink = undefined;
               } else {
                 delete cache.files[name];
+                delete cache.uploads?.[name];
                 delete bases[name];
                 settled.push(name);
               }
@@ -903,9 +910,14 @@ export class WebOneDriveSyncEngine {
           const now = (await idbGet<string[]>(db, IDB_STORES.META, IDB_META_KEYS.ONEDRIVE_TOMBSTONES)) ?? [];
           if (now.includes(filename)) deletedText.set(filename, cached.localHash);
         }
-        if (!localNote && deletedText.get(filename) === remoteHash && item.etag) {
+        // Or it is a text sent from here whose answer was lost (§565).
+        const ownText =
+          deletedText.has(filename) &&
+          (deletedText.get(filename) === remoteHash || !!cache.uploads?.[filename]?.some((s) => s.hash === remoteHash));
+        if (!localNote && ownText && item.etag) {
           if ((await this.client.deleteItem(token, item.id, item.etag)) === "deleted") {
             delete cache.files[filename];
+            delete cache.uploads?.[filename];
             delete bases[filename];
             continue;
           }

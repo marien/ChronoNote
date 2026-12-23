@@ -236,6 +236,62 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     expect(drive.files.get(A)!.content).toBe("one\nlaptop\nphone\n");
   });
 
+  it.each(["mine", "both"] as const)("'%s' reaches OneDrive when the note is back at the text last synced (§565)", async (choice) => {
+    await engine.syncNow();
+    await type(A, "mine\n");
+    drive.put(A, "theirs\n");
+    await engine.syncNow();
+    expect(await engine.listConflicts()).toHaveLength(1);
+    await type(A, "one\n"); // the edit undone while the question waits
+    expect(await engine.resolveConflict(A, choice)).toBe(true);
+    await engine.syncNow();
+    expect(drive.files.get(A)?.content).toBe(local(A));
+    expect(local(A)).toContain("one\n");
+  });
+
+  it("a note cleared elsewhere after a choice stays clear, also when it was once cleared here (§565)", async () => {
+    await engine.syncNow();
+    const c = drive.client();
+    const send = c.uploadFileContent;
+    c.uploadFileContent = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockImplementation(send);
+    engine = new WebOneDriveSyncEngine(async () => mem.db, c);
+    signIn(engine);
+    await type(A, "");
+    await engine.syncNow(); // never arrived
+    drive.put(A, "theirs\n");
+    await engine.syncNow();
+    expect(await engine.resolveConflict(A, "theirs")).toBe(true);
+    await engine.syncNow();
+    drive.put(A, "");
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(drive.files.get(A)?.content).toBe("");
+    expect(local(A)).toBe("");
+  });
+
+  it("a note deleted here does not come back with a text that was sent from here (§565)", async () => {
+    await engine.syncNow();
+    const c = drive.client();
+    c.deleteItem = async (_token, id, etag) => {
+      const found = [...drive.files].find(([, x]) => x.id === id);
+      if (found && found[1].etag !== etag) return "changed";
+      if (found) drive.files.delete(found[0]);
+      return "deleted";
+    };
+    engine = new WebOneDriveSyncEngine(async () => mem.db, c);
+    signIn(engine);
+    drive.loseUploadAnswer.add(A);
+    await type(A, "one\ntwo\n");
+    await engine.syncNow();
+    drive.loseUploadAnswer.clear();
+    await engine.recordLocalDelete(A);
+    mem.stores.notes_cloud.delete(A);
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local(A)).toBeUndefined();
+    expect(drive.files.has(A)).toBe(false);
+  });
+
   it("a sync conflict ends when the note is deleted in OneDrive: the text here goes back up (§554)", async () => {
     await type(A, "mine\n");
     drive.put(A, "theirs\n");

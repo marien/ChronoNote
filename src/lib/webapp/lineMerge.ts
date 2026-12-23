@@ -119,9 +119,15 @@ function arrivedLines(h: Hunk, other: Hunk[], base: string[]): string[] | null {
     });
   }
   if (h.start !== h.end) return [];
+  // A blank line added above it can make it look like it is on the other side of a blank line (§565).
+  let [from, to] = [h.start, h.start];
+  while (from > 0 && base[from - 1].trim() === "") from--;
+  while (to < base.length && base[to].trim() === "") to++;
   // Added right before or after a line the other side changed later: then it is the first or last of what is there.
   const next = other.find((o) => o.start === h.start || o.end === h.start);
-  if (!next) return [];
+  const near = new Set(other.filter((o) => o !== next && o.start <= to && o.end >= from).flatMap((o) => o.lines));
+  const isNear = (l: string) => l.trim() !== "" && near.has(l);
+  if (!next) return h.lines.some(isNear) ? null : [];
   const before = next.start === h.start;
   const n = before ? commonPrefix(h.lines, next.lines) : commonPrefix([...h.lines].reverse(), [...next.lines].reverse());
   const cut = before ? n : h.lines.length - n;
@@ -135,7 +141,7 @@ function arrivedLines(h: Hunk, other: Hunk[], base: string[]): string[] | null {
     if (base.slice(a.end, b.start).some((l) => l.trim() !== "")) break;
     for (const l of other[i + step].lines) inside.add(l);
   }
-  return rest.some((l) => l.trim() !== "" && inside.has(l)) ? null : arrived;
+  return rest.some((l) => (l.trim() !== "" && inside.has(l)) || isNear(l)) ? null : arrived;
 }
 
 /** The common ancestor for a merge when the answer to an upload was lost (§554): `base` is the text from before that
