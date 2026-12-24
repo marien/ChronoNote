@@ -213,7 +213,11 @@ function unsavedNotes(): UnsavedNote[] {
   const closed = [...closedNotes]
     .filter((c) => c.failures > 0 || c.recovered || c.refused || failedFilenames.has(c.filename))
     .map(({ filename, content, baseline }) => ({ filename, content, baseline }));
-  return [...open, ...closed];
+  // Closed empty after its save had failed: until its file is gone, the old text can still come back (§566).
+  const deleting = [...deletions]
+    .filter((d) => failedFilenames.has(d.filename))
+    .map(({ filename, content, baseline }) => ({ filename, content, baseline }));
+  return [...open, ...closed, ...deleting];
 }
 
 let recoveryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -793,6 +797,7 @@ async function deleteEmptiedNote(emptied: Deletion, expectedHash: string, tabId:
     await deleteEmptied(emptied, emptied.baseline ?? expectedHash, tabId);
   } finally {
     deletions.delete(emptied);
+    updateRecoverySoon();
   }
 }
 
@@ -807,6 +812,7 @@ function deleteEmptied(emptied: Deletion, expectedHash: string, tabId: string | 
   return api.deleteNote(filename, expectedHash).then(
     () => {
       failedWrites.delete(filename);
+      failedFilenames.delete(filename); // or the note would count as unsaved once it is opened again (§566)
       removeDiskNote(filename);
       scheduleCloudPush();
     },
@@ -859,6 +865,9 @@ export async function isOwnFailedWrite(filename: string, hash: string): Promise<
 /** The file turned out to hold the failed write with this hash, and its tab goes on from there. That one and those before
  * it are settled: when the file has one of those texts again later, somebody else made it so (§565). */
 export async function forgetFailedUpTo(filename: string, hash: string): Promise<void> {
+  // A refusal from before it is settled too (§566): the tab can get the baseline it was about once more.
+  const tab = get(tabs).find((x) => !x.isScratchpad && x.filename === filename);
+  if (tab) refused.delete(tab.id);
   for (const text of failedWrites.get(filename) ?? []) {
     if ((await sha256Hex(text)) !== hash) continue;
     const now = failedWrites.get(filename) ?? [];

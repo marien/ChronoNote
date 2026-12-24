@@ -546,6 +546,52 @@ describe("saves that fail or keep being postponed (§548)", () => {
     expect(hasUnsavedNotes()).toBe(false);
   });
 
+  it("a refusal is over when a save landed that was reported as failed, also back at the text it was about (§566)", async () => {
+    const start = await sha256Hex("start\n");
+    const landsButFails = () =>
+      apiMock.writeNote.mockImplementationOnce(async (filename, content, expectedHash) => {
+        await backend.invoke("write_note", { filename, content, expectedHash: expectedHash ?? null });
+        throw new Error("locked by another program");
+      });
+    apiMock.writeNote.mockRejectedValueOnce(new Error("conflict: note changed on disk: " + FILE));
+    updateActiveTabContent("start\ntyped\n");
+    await flushAllPendingSaves();
+    expect(activeTabNeedsChoice()).toBe(true);
+    for (const text of ["start\ntyped on\n", "start\n"]) {
+      landsButFails();
+      updateActiveTabContent(text);
+      await flushAllPendingSaves();
+      await flushAllPendingSaves(); // the retry finds it in the file
+      expect(await onDisk()).toBe(text);
+    }
+    expect(getTabCleanHash("t")).toBe(start);
+    expect(activeTabNeedsChoice()).toBe(false);
+    expect(hasUnsavedNotes()).toBe(false);
+  });
+
+  it("a note cleared while the disk refuses it stays in the recovery file while its file is being deleted (§566)", async () => {
+    vi.useFakeTimers();
+    const recovery = () => backend.invoke("read_unsaved_notes", {}) as Promise<string | null>;
+    apiMock.writeNote.mockRejectedValueOnce(new Error("disk full"));
+    updateActiveTabContent("");
+    await vi.advanceTimersByTimeAsync(500);
+    expect(await recovery()).toContain(FILE);
+    let deleted!: () => void;
+    apiMock.deleteNote.mockReturnValueOnce(new Promise<void>((r) => (deleted = r)));
+    const baseline = getTabCleanHash("t")!;
+    tabs.set([]);
+    const done = deleteNoteAndInvalidateCache(FILE, baseline, "t");
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(await recovery()).toContain(FILE);
+    expect(hasUnsavedNotes()).toBe(true);
+    deleted();
+    await done;
+    await vi.advanceTimersByTimeAsync(2000);
+    expect((await recovery()) ?? "").not.toContain(FILE);
+    tabs.set([{ id: "again", filename: FILE, content: "", isScratchpad: false }]);
+    expect(hasUnsavedNotes()).toBe(false);
+  });
+
   it("a retry that is about to start does not overwrite the version the tab has just taken over (§563)", async () => {
     apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
     updateActiveTabContent("start\nold\n");
