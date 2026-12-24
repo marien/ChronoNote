@@ -588,3 +588,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §563 Lines that were lost or came back when saves cross each other
 - §564 Phone: list rows and two hints
 - §565 A choice that never reached OneDrive, and two rarer save problems
+- §566 Two rare save gaps from the first nightly run after §565
