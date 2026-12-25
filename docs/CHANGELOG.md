@@ -589,3 +589,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §564 Phone: list rows and two hints
 - §565 A choice that never reached OneDrive, and two rarer save problems
 - §566 Two rare save gaps from the first nightly run after §565
+- §567 Web app: a note that stayed on one device after its question was answered

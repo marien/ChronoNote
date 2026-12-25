@@ -304,6 +304,24 @@ describe("a OneDrive sync that is interrupted (§550)", () => {
     expect(drive.files.get(A)?.content).toBe("mine\n");
   });
 
+  it.each([
+    ["reported by its id alone", false],
+    ["missing from a full listing", true],
+  ])("a question about a note new on both sides ends when OneDrive has it no more, %s (§567)", async (_what, full) => {
+    const C = "2026-12-03.txt";
+    await type(C, "here\n");
+    drive.put(C, "there\n");
+    await engine.syncNow();
+    expect((await engine.listConflicts()).map((c) => c.name)).toEqual([C]);
+    if (!full) drive.gone.push(drive.files.get(C)!.id);
+    drive.files.delete(C);
+    if (full) await engine.setFolder({ folderId: "f", folderPath: "/N" }); // forgets the link
+    await engine.syncNow();
+    expect(await engine.listConflicts()).toEqual([]);
+    expect(local(C)).toBe("here\n");
+    expect(drive.files.get(C)?.content).toBe("here\n");
+  });
+
   it("a cleared note stays empty when OneDrive only gives it a new version tag (§554)", async () => {
     await type(A, "");
     drive.put(A, "one\n");

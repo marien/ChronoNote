@@ -871,15 +871,11 @@ export class WebOneDriveSyncEngine {
 
       for (const item of deltaRes.changes) {
         if (item.isDeleted) {
-          let name = item.name;
-          if (!name) {
-            for (const [filename, f] of Object.entries(cache.files)) {
-              if (f.id === item.id) {
-                name = filename;
-                break;
-              }
-            }
-          }
+          // OneDrive often gives only the id. A note with an open question may not be among the synced ones yet (§567).
+          const name =
+            item.name ||
+            Object.entries(cache.files).find(([, f]) => f.id === item.id)?.[0] ||
+            Object.entries(cache.conflicts).find(([, c]) => c.remoteId === item.id)?.[0];
           // Replaced rather than removed: the listing also has a file with this name under another id.
           const replaced = name && seenInListing.has(name) && seenInListing.get(name) !== item.id;
           if (name && isSyncableFile(name) && !replaced) removals.add(name);
@@ -981,7 +977,9 @@ export class WebOneDriveSyncEngine {
       }
 
       if (isFullListing) {
-        for (const filename of Object.keys(cache.files)) if (!seenInListing.has(filename)) removals.add(filename);
+        for (const filename of [...Object.keys(cache.files), ...Object.keys(cache.conflicts)]) {
+          if (!seenInListing.has(filename)) removals.add(filename);
+        }
       }
 
       const removeHere: SyncStep[] = [];

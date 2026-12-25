@@ -54,7 +54,7 @@ function storage(items = new Map<string, string>(), keeps = true) {
 }
 
 export class Device {
-  readonly network: Network = { online: true, failBefore: 0, loseAnswer: 0, maxLatencyMs: 300, sent: new Set() };
+  readonly network: Network = { online: true, failBefore: 0, loseAnswer: 0, maxLatencyMs: 300, sent: new Map() };
   /** Share of the writes to this device's own storage that go wrong. */
   diskTrouble = 0;
   /** How far this device's clock is off. */
@@ -283,7 +283,7 @@ export class Device {
 
   /** Stopped at once: no timer, answer or callback of this app runs any more. */
   stop(): void {
-    for (const note of this.network.sent) this.world.drive.answerLost(note);
+    for (const note of this.network.sent.keys()) this.world.drive.answerLost(note);
     this.network.sent.clear();
     this.owner.alive = false;
     this.app = null;
