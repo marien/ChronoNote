@@ -75,6 +75,8 @@ export class FolderSync {
         if (known && this.drive.delete(known.id, known.etag) !== "changed") this.known.delete(name);
         return;
       }
+      // Changed here while it was deleted elsewhere: the change wins, also when it brought back an earlier text (§567).
+      if (!remote && known) this.drive.deletedAndChanged(name);
       const res = this.drive.put(name, local, remote ? known!.etag : null);
       if (res.type === "stored") this.known.set(name, { id: res.item.id, etag: res.item.etag, content: local });
       return;
