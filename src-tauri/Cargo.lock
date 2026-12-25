@@ -467,7 +467,7 @@ dependencies = [
 
 [[package]]
 name = "chrononote"
-version = "0.41.0-4"
+version = "0.41.0-5"
 dependencies = [
  "chrono",
  "chrono-tz",
