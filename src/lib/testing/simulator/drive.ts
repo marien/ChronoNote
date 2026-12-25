@@ -98,8 +98,8 @@ export interface Network {
   /** Share of the calls that OneDrive carries out, but whose answer never arrives. */
   loseAnswer: number;
   maxLatencyMs: number;
-  /** Notes sent a moment ago: an app that stops now does not remember that OneDrive has them. */
-  sent: Set<string>;
+  /** Notes sent a moment ago, with how often: an app that stops now does not remember that OneDrive has them. */
+  sent: Map<string, number>;
 }
 
 const GRAPH = "https://graph.microsoft.com/v1.0/me/drive/items/";
@@ -165,9 +165,11 @@ export function graphFetch(drive: SimDrive, network: Network, timers: Timers, rn
     }
     const res = answer(String(url), init.method ?? "GET", { ...(init.headers as Record<string, string>) }, String(init.body ?? ""));
     const note = init.method === "PUT" ? /\d{4}-\d\d-\d\d\.txt/.exec(decodeURIComponent(String(url)))?.[0] : undefined;
-    if (note) network.sent.add(note);
+    const count = (by: number) => note && network.sent.set(note, (network.sent.get(note) ?? 0) + by);
+    count(1);
     await wait(rng.int(1, network.maxLatencyMs));
-    if (note) timers.setTimeout(() => network.sent.delete(note), 5000);
+    // Only this upload: another one of the same note can be on its way by then (§567).
+    if (note) timers.setTimeout(() => count(-1) && !network.sent.get(note) && network.sent.delete(note), 5000);
     if (note && forgets()) drive.answerLost(note);
     if (!network.online || rng.chance(network.loseAnswer)) {
       if (note) drive.answerLost(note);
