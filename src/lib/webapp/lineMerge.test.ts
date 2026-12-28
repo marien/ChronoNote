@@ -55,6 +55,17 @@ describe('lineMerge (3-way merge)', () => {
   });
 });
 
+describe('a note that was emptied, with text on both sides since (§568)', () => {
+  it('asks when both have the same older lines, instead of doubling them', () => {
+    expect(mergeSent("", [], "mine\none\ntwo\n", "theirs\none\ntwo\n")).toEqual({ type: 'conflict' });
+    expect(mergeSent("\n", [], "mine\none\n", "theirs\none\n")).toEqual({ type: 'conflict' });
+  });
+
+  it('keeps both when they have nothing in common', () => {
+    expect(mergeSent("", [], "phone\n", "pc\n")).toEqual({ type: 'clean', content: "pc\nphone\n" });
+  });
+});
+
 describe('the common ancestor after an upload without an answer (§554)', () => {
   const merged = (base: string, sent: string[], local: string, remote: string) => mergeSent(base, sent, local, remote);
 

@@ -169,7 +169,9 @@ export function withSentLines(base: string, sent: string[], remote: string): str
 /** `merge3` for a note that may have been sent before, without an answer (§554). */
 export function mergeSent(base: string, sent: string[], local: string, remote: string): MergeResult {
   const shared = withSentLines(base, sent, remote);
-  return shared === null ? { type: 'conflict' } : merge3(shared, local, remote);
+  if (shared === null) return { type: 'conflict' };
+  // Emptied, and filled again on both sides: often with the same older text, which would then be there twice (§568).
+  return shared.trim() === "" ? joinNewNotes(local, remote) : merge3(shared, local, remote);
 }
 
 export function merge3(base: string, local: string, remote: string): MergeResult {
