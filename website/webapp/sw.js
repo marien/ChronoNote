@@ -1,7 +1,7 @@
 /** Service worker for ChronoNote Web App PWA.
  *
  * Implements an offline-capable, instant-launch caching strategy:
- * - Pre-caches the core application shell on install (HTML, icons, manifest).
+ * - Pre-caches the whole application on install (HTML, scripts, styles, icons, manifest).
  * - Serves immutable hashed static assets (/assets/) Cache-First for instant 0ms load.
  * - Serves navigation requests (index.html) with a fast network timeout (1.5s),
  *   falling back immediately to the cached shell when offline or on poor connections.
@@ -16,7 +16,7 @@
 // with this cache name unchanged, so `activate`'s cleanup below never saw a
 // name mismatch, never deleted the old cache, and the precached icons stayed
 // stale indefinitely — the exact bug this scheme now prevents by construction.
-const CACHE_NAME = "chrononote-webapp-shell-0.40.5";
+const CACHE_NAME = "chrononote-webapp-shell-0.41.0";
 
 // The icon URLs carry the same `?v=` placeholder as index.html's own
 // `<link>` hrefs and manifest.webmanifest's `icons[].src` (same plugin,
@@ -28,13 +28,19 @@ const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icons/icon-256.png?v=0.40.5",
-  "./icons/icon-512.png?v=0.40.5",
-  "./icons/icon-256-maskable.png?v=0.40.5",
-  "./icons/icon-512-maskable.png?v=0.40.5",
+  "./icons/icon-256.png?v=0.41.0",
+  "./icons/icon-512.png?v=0.41.0",
+  "./icons/icon-256-maskable.png?v=0.41.0",
+  "./icons/icon-512-maskable.png?v=0.41.0",
 ];
 
+// Every script and style of this build, filled in by vite.webapp.config.ts. Without them the first launch after an
+// update had a new page but no scripts when there was no network (§547): `activate` had just deleted the old cache.
+const PRECACHE_ASSETS = ["./assets/THIRD-PARTY-NOTICES-xrhx70Hi.js", "./assets/dist-js-CKZmQmdJ.js", "./assets/index-BE7kbe7q.js", "./assets/index-DqV_yVrB.css"];
+
 self.addEventListener("install", (event) => {
+  // One file that can't be stored fails the whole install: the previous version, with its complete cache, then stays
+  // in charge and the browser tries again later. Only a complete new version may replace it.
   event.waitUntil(
     caches
       .open(CACHE_NAME)
@@ -44,14 +50,15 @@ self.addEventListener("install", (event) => {
         // host could hand back stale bytes even into a brand-new Cache
         // Storage bucket, defeating the versioned CACHE_NAME above.
         Promise.all(
-          PRECACHE_URLS.map((url) => fetch(url, { cache: "reload" }).then((res) => cache.put(url, res))),
+          [...PRECACHE_URLS, ...PRECACHE_ASSETS].map(async (url) => {
+            const res = await fetch(url, { cache: "reload" });
+            if (!res.ok) throw new Error(`precache ${url}: ${res.status}`);
+            await cache.put(url, res);
+          }),
         ),
       )
-      .catch((err) => {
-        console.warn("[SW] Precache failed:", err);
-      }),
+      .then(() => self.skipWaiting()),
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -95,11 +102,9 @@ self.addEventListener("fetch", (event) => {
             setTimeout(() => reject(new Error("Network timeout")), 1500),
           );
           const response = await Promise.race([networkPromise, timeoutPromise]);
-          if (response.ok) {
-            // Never cache a URL carrying query params (the OAuth redirect has ?code=&state=).
-            if (!url.search) cache.put(event.request, response.clone());
-            return response;
-          }
+          // Not stored: right after a deploy this is the next version's page, whose scripts this cache lacks (§547).
+          // The page stored at install belongs to the scripts stored with it.
+          if (response.ok) return response;
         } catch {
           // Offline or slow network — immediately fall back to cached shell
         }

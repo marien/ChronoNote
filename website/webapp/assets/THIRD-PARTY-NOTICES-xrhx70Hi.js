@@ -443,7 +443,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-svelte 5.60.2
+svelte 5.61.1
 MIT
 
 Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
@@ -1192,6 +1192,7 @@ Apache License
 ================================================================================
 Apache License 2.0
 
+constant_time_eq 0.6.2
 dunce 1.0.5
 sync_wrapper 1.0.2
 
@@ -2324,7 +2325,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 
-flate2 1.1.10
+flate2 1.1.11
 
 Copyright (c) 2014-2026 Alex Crichton
 
@@ -3616,6 +3617,38 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 
+zeroize_derive 1.5.0
+
+Copyright (c) 2019-2026 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
+================================================================================
+MIT License
+
 const-oid 0.10.2
 cpufeatures 0.3.1
 
@@ -4032,33 +4065,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ================================================================================
 MIT License
 
-softbuffer 0.4.8
-
-Copyright 2022 Kirill Chibisov
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-
-================================================================================
-MIT License
-
 utf8_iter 1.0.4
 
 Copyright Mozilla Foundation
@@ -4091,12 +4097,12 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 
-tauri-codegen 2.8.0
-tauri-macros 2.8.0
-tauri-runtime-wry 2.13.0
-tauri-runtime 2.13.0
-tauri-utils 2.11.0
-tauri 2.13.0
+tauri-codegen 2.8.1
+tauri-macros 2.8.1
+tauri-runtime-wry 2.14.0
+tauri-runtime 2.13.1
+tauri-utils 2.11.1
+tauri 2.13.1
 
 MIT License
 
@@ -4694,7 +4700,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-chrononote 0.40.5
+chrononote 0.41.0
 brotli-decompressor 6.0.1
 chrono-tz 0.10.4
 chrono 0.4.46
@@ -4989,7 +4995,7 @@ erased-serde 0.4.10
 fastrand 2.5.0
 itoa 1.0.18
 once_cell 1.21.4
-pin-project-lite 0.2.17
+pin-project-lite 0.2.19
 proc-macro2 1.0.107
 quote 1.0.47
 semver 1.0.28
@@ -5005,6 +5011,7 @@ syn 2.0.119
 syn 3.0.5
 thiserror-impl 2.0.20
 thiserror 2.0.20
+typed-path 0.13.0
 typeid 1.0.3
 unicode-ident 1.0.24
 zmij 1.0.23
@@ -5074,6 +5081,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 MIT License
 
 tracing-core 0.1.36
+zip 9.10.0
 
 The MIT License (MIT)
 
