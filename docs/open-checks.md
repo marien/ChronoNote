@@ -8,13 +8,7 @@ then gets a line in its CHANGELOG section) or found broken (it then becomes a fi
 
 | Since | What to check | Where / how | Section |
 |---|---|---|---|
-| 2026-12-29 | 0.41.0 after the stable: on a phone (keyboard, sheets, long-press, symbols bar on one row) and in the installed web app on a laptop and a phone (cache `chrononote-webapp-shell-0.41.0`) | a phone and the installed web app | none (after-release check for the stable) |
 | 2026-12-23 | On the phone: the text in the week review's rows is in the middle, and Settings has no hints about a tooltip or a right-click | the web app after the release with §564 | §564 |
-| 2026-12-22 | **K2**: blue for what is chosen, red only for open actions: does it feel right in daily use, dark and light? | a build with §556, desktop and phone | §556 |
-| 2026-12-22 | **T1**: the note is in Cascadia Code, lines about 7 % wider: pleasant to read, and tables still line up | a build with §556, desktop | §556 |
-| 2026-12-22 | **S3**: section titles in the note are semibold, and nothing jumps while typing one | a build with §556, desktop | §556 |
-| 2026-12-22 | **C2**: the action comes first and Cancel last in every dialog (Rename everywhere, Calendar changes, Earlier versions, closing with open actions): no wrong clicks out of habit? | a build with §557, desktop | §557 |
-| 2026-12-22 | **S1**: you find each setting in the five tabs, and the Actions pane is fine with a title and one row less | a build with §558, desktop | §558 |
 | 2026-12-22 | On the phone: everything is easy to tap, the calendar and due-date sheets fit, More says "Symbols" | the web app after the release with §559 | §559 |
 | 2026-12-22 | **L1**: the blue icon on the taskbar, in the title bar, the Start menu and on the phone (Windows can show the old one until the shortcut is pinned again) | a build with §561; phone after the stable | §561 |
 | 2026-12-22 | New and shortened strings of §557-§559 in German, French, Polish, Spanish and Italian need a native speaker's look | `src/lib/i18n/locales/` | none (only the translations wait) |
