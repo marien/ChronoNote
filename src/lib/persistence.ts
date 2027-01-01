@@ -818,6 +818,9 @@ function deleteEmptied(emptied: Deletion, expectedHash: string, tabId: string | 
     },
     (err) => {
       if (isWriteConflictError(err)) {
+        // The newer file stays and the cleared text is given up: nothing here waits for the disk any more (§569).
+        failedWrites.delete(filename);
+        failedFilenames.delete(filename);
         invalidateDiskLayer(); // the file has content we haven't read
         showToast(get(t)("toast.persistence.keptChangedNote", { filename }));
       } else if (deletions.has(emptied)) { // not when another folder was opened meanwhile: that would write there

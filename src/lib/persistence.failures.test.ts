@@ -592,6 +592,21 @@ describe("saves that fail or keep being postponed (§548)", () => {
     expect(hasUnsavedNotes()).toBe(false);
   });
 
+  it("a note cleared while the disk refuses it is not unsaved any more once the newer file was kept (§569)", async () => {
+    apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
+    updateActiveTabContent("");
+    await flushAllPendingSaves().catch(() => {});
+    expect(hasUnsavedNotes()).toBe(true);
+    const baseline = getTabCleanHash("t")!;
+    await backend.invoke("write_note", { filename: FILE, content: "elsewhere\n", expectedHash: null });
+    apiMock.deleteNote.mockImplementationOnce((filename: string, expectedHash: string) => backend.invoke("delete_note", { filename, expectedHash }));
+    tabs.set([]);
+    await deleteNoteAndInvalidateCache(FILE, baseline, "t");
+    expect(await onDisk()).toBe("elsewhere\n");
+    tabs.set([{ id: "again", filename: FILE, content: "elsewhere\n", isScratchpad: false }]);
+    expect(hasUnsavedNotes()).toBe(false);
+  });
+
   it("a retry that is about to start does not overwrite the version the tab has just taken over (§563)", async () => {
     apiMock.writeNote.mockRejectedValueOnce(new Error("locked by another program"));
     updateActiveTabContent("start\nold\n");
