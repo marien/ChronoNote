@@ -57,7 +57,7 @@
     "@tauri-apps/cli": "^2.13.1",
     "fast-check": "^5.0.1",
     "jsdom": "^31.3.0",
-    "svelte": "^5.63.0",
+    "svelte": "^5.63.1",
     "svelte-check": "^4.8.2",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
