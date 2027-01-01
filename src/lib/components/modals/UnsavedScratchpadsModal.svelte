@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import * as controller from "../../controller";
   import { scratchpadGateContext, unsavedScratchpadNames } from "../../controller";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { focusTrap } from "../../attachments/focusTrap";
   import { t } from "../../i18n";
 
   let cancelBtn: HTMLButtonElement;
@@ -18,7 +18,7 @@
 </script>
 
 <div class="overlay">
-  <div class="modal-card modal-sm dialog-card" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("unsavedScratchpads.ariaLabel")}>
+  <div class="modal-card modal-sm dialog-card" role="dialog" aria-modal="true" {@attach focusTrap} aria-label={$t("unsavedScratchpads.ariaLabel")}>
     <div class="dialog-body">
       <h2 class="dialog-title">{$t("unsavedScratchpads.title")}</h2>
       <div>

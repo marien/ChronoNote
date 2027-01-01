@@ -3,9 +3,9 @@
   import * as controller from "../../controller";
   import type { PaletteItem } from "../../commandPalette";
   import { splitHighlighted, COMMAND_PALETTE_GROUP_KEYS } from "../../commandPalette";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
   import Icon from "../../icons/Icon.svelte";
   import EmptyState from "../EmptyState.svelte";
   import { t } from "../../i18n";
@@ -137,8 +137,8 @@
 
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
-  <div class="modal-card modal-md" role="dialog" aria-modal="true" use:focusTrap use:sheetSwipe aria-label={$t("commandPalette.modal.ariaLabel")}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
+  <div class="modal-card modal-md" role="dialog" aria-modal="true" {@attach focusTrap} {@attach sheetSwipe} aria-label={$t("commandPalette.modal.ariaLabel")}>
     <div class="modal-input-wrap">
       <Icon name="command" size={15} />
       <input
@@ -165,38 +165,38 @@
     <div class="palette-legend">
       <button
         type="button"
-        class="palette-chip"
-        class:active={query.trim().startsWith(">")}
+        class={["palette-chip", { active: query.trim().startsWith(">") }]}
         onclick={() => setPrefix(">")}
       ><kbd>&gt;</kbd> {$t("commandPalette.legend.commands")}</button>
       <button
         type="button"
-        class="palette-chip"
-        class:active={query.trim().startsWith("!")}
+        class={["palette-chip", { active: query.trim().startsWith("!") }]}
         onclick={() => setPrefix("!")}
       ><kbd>!</kbd> {$t("commandPalette.legend.actions")}</button>
       <button
         type="button"
-        class="palette-chip"
-        class:active={query.trim().startsWith("@")}
+        class={["palette-chip", { active: query.trim().startsWith("@") }]}
         onclick={() => setPrefix("@")}
       ><kbd>@</kbd> {$t("commandPalette.legend.dates")}</button>
       <button
         type="button"
-        class="palette-chip"
-        class:active={query.trim().startsWith("?")}
+        class={["palette-chip", { active: query.trim().startsWith("?") }]}
         onclick={() => setPrefix("?")}
       ><kbd>?</kbd> {$t("commandPalette.legend.shortcuts")}</button>
     </div>
     <div class="modal-list" bind:this={listEl} role="listbox" aria-label={$t("commandPalette.modal.resultsAriaLabel")}>
       {#each rows as row (("header" in row ? "h:" + row.header : "i:" + row.item.id))}
         {#if "header" in row}
-          {@const groupKey = COMMAND_PALETTE_GROUP_KEYS[row.header]}
+          {const groupKey = $derived(COMMAND_PALETTE_GROUP_KEYS[row.header])}
           <div class="modal-group-header">{groupKey ? $t(groupKey) : row.header}</div>
         {:else}
           <div
-            class="modal-item {row.idx === selected ? 'selected' : ''}"
-            class:muted-row={row.item.id === "no-sections" || row.item.disabled}
+            class={[
+              `modal-item ${row.idx === selected ? 'selected' : ''}`,
+              {
+                "muted-row": row.item.id === "no-sections" || row.item.disabled,
+              },
+            ]}
             role="option"
             aria-selected={row.idx === selected}
             aria-disabled={row.item.disabled ? "true" : undefined}
@@ -221,7 +221,7 @@
                 <span>{row.item.label}</span>
               {/if}
             </div>
-            {#if row.item.hint}<div class="item-tag" class:is-shortcut={row.item.group === "Commands" || row.item.group === "Current line" || row.item.group === "Help"}>{row.item.hint}</div>{/if}
+            {#if row.item.hint}<div class={["item-tag", { "is-shortcut": row.item.group === "Commands" || row.item.group === "Current line" || row.item.group === "Help" }]}>{row.item.hint}</div>{/if}
           </div>
         {/if}
       {/each}

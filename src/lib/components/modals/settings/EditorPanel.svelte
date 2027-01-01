@@ -183,8 +183,7 @@
       <div class="spell-languages-box" role="group" aria-label={$t("settings.editor.spellLanguages.label")}>
         {#each orderedLanguages as lang (lang.tag)}
           <label
-            class="spell-language-row"
-            class:disabled={lang.checked && effectiveLanguages.length === 1}
+            class={["spell-language-row", { disabled: lang.checked && effectiveLanguages.length === 1 }]}
           >
             <input
               type="checkbox"

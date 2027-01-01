@@ -38,7 +38,7 @@ describe("shouldClose", () => {
   });
 });
 
-describe("sheetSwipe action", () => {
+describe("sheetSwipe detach", () => {
   let node: HTMLElement;
 
   beforeEach(() => {
@@ -65,7 +65,7 @@ describe("sheetSwipe action", () => {
 
   it("ignores mouse pointers", () => {
     const onClose = vi.fn();
-    const action = sheetSwipe(node, onClose);
+    const detach = sheetSwipe(node, onClose);
 
     node.dispatchEvent(
       new PointerEvent("pointerdown", {
@@ -96,12 +96,12 @@ describe("sheetSwipe action", () => {
 
     expect(node.style.transform).toBe("");
     expect(onClose).not.toHaveBeenCalled();
-    action.destroy();
+    detach();
   });
 
   it("ignores pointerdown below top 48px", () => {
     const onClose = vi.fn();
-    const action = sheetSwipe(node, onClose);
+    const detach = sheetSwipe(node, onClose);
 
     // rect.top is 100, so clientY 160 is 60px down (> 48px)
     node.dispatchEvent(
@@ -124,12 +124,12 @@ describe("sheetSwipe action", () => {
 
     expect(node.style.transform).toBe("");
     expect(onClose).not.toHaveBeenCalled();
-    action.destroy();
+    detach();
   });
 
   it("tracks vertical movement downwards within top 48px and translates the node", () => {
     const onClose = vi.fn();
-    const action = sheetSwipe(node, onClose);
+    const detach = sheetSwipe(node, onClose);
 
     // pointerdown at clientY = 120 (relY = 20 <= 48)
     node.dispatchEvent(
@@ -164,12 +164,12 @@ describe("sheetSwipe action", () => {
     );
 
     expect(node.style.transform).toBe("");
-    action.destroy();
+    detach();
   });
 
   it("closes on release when moved > 80px", () => {
     const onClose = vi.fn();
-    const action = sheetSwipe(node, onClose);
+    const detach = sheetSwipe(node, onClose);
 
     node.dispatchEvent(
       new PointerEvent("pointerdown", {
@@ -199,12 +199,12 @@ describe("sheetSwipe action", () => {
     );
 
     expect(onClose).toHaveBeenCalledOnce();
-    action.destroy();
+    detach();
   });
 
   it("animates back on release when threshold is not reached", () => {
     const onClose = vi.fn();
-    const action = sheetSwipe(node, onClose);
+    const detach = sheetSwipe(node, onClose);
 
     node.dispatchEvent(
       new PointerEvent("pointerdown", {
@@ -239,12 +239,12 @@ describe("sheetSwipe action", () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(node.style.transform).toBe("");
     expect(node.style.transition).toContain("transform");
-    action.destroy();
+    detach();
   });
 
   it("animates back on pointercancel", () => {
     const onClose = vi.fn();
-    const action = sheetSwipe(node, onClose);
+    const detach = sheetSwipe(node, onClose);
 
     node.dispatchEvent(
       new PointerEvent("pointerdown", {
@@ -276,6 +276,6 @@ describe("sheetSwipe action", () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(node.style.transform).toBe("");
     expect(node.style.transition).toContain("transform");
-    action.destroy();
+    detach();
   });
 });

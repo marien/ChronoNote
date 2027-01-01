@@ -1,7 +1,7 @@
 <script lang="ts">
   import * as controller from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
   import PaneHeader from "../PaneHeader.svelte";
   import { diffLines } from "../../lineDiff";
   import { t } from "../../i18n";
@@ -102,12 +102,12 @@
   }
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
   <div
     class="modal-card versions-modal-card dialog-card"
     role="dialog"
     aria-modal="true"
-    use:focusTrap
+    {@attach focusTrap}
     aria-label={`${$t("versions.title", { filename })} · ${filename.replace(/\.txt$/, "")}`}
     onkeydown={handleKeyDown}
     tabindex="-1"
@@ -123,8 +123,7 @@
         <div class="versions-sidebar" role="listbox" aria-label="Version history" tabindex="0">
           <button
             type="button"
-            class="version-item"
-            class:active={selectedName === "current"}
+            class={["version-item", { active: selectedName === "current" }]}
             onclick={() => (selectedName = "current")}
             role="option"
             aria-selected={selectedName === "current"}
@@ -137,8 +136,7 @@
           {#each list as v (v.name)}
             <button
               type="button"
-              class="version-item"
-              class:active={selectedName === v.name}
+              class={["version-item", { active: selectedName === v.name }]}
               onclick={() => (selectedName = v.name)}
               role="option"
               aria-selected={selectedName === v.name}
@@ -165,7 +163,7 @@
               </div>
               <div class="conflict-text" data-testid="version-diff-left">
                 {#each diff.left as row}
-                  <div class="conflict-line" class:changed={row.changed}>{row.text}</div>
+                  <div class={["conflict-line", { changed: row.changed }]}>{row.text}</div>
                 {/each}
               </div>
             </div>
@@ -175,7 +173,7 @@
               </div>
               <div class="conflict-text" data-testid="version-diff-right">
                 {#each diff.right as row}
-                  <div class="conflict-line" class:changed={row.changed}>{row.text}</div>
+                  <div class={["conflict-line", { changed: row.changed }]}>{row.text}</div>
                 {/each}
               </div>
             </div>

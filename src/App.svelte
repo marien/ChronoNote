@@ -465,8 +465,7 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <div
-          class="pane-resizer"
-          class:dragging={isDraggingPane === "history"}
+          class={["pane-resizer", { dragging: isDraggingPane === "history" }]}
           role="separator"
           aria-orientation="vertical"
           aria-label={$t("pane.resize")}
@@ -493,8 +492,7 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <div
-          class="pane-resizer"
-          class:dragging={isDraggingPane === "actions"}
+          class={["pane-resizer", { dragging: isDraggingPane === "actions" }]}
           role="separator"
           aria-orientation="vertical"
           aria-label={$t("pane.resize")}
@@ -521,8 +519,7 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <div
-          class="pane-resizer"
-          class:dragging={isDraggingPane === "weekReview"}
+          class={["pane-resizer", { dragging: isDraggingPane === "weekReview" }]}
           role="separator"
           aria-orientation="vertical"
           aria-label={$t("pane.resize")}
@@ -549,8 +546,7 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <div
-          class="pane-resizer"
-          class:dragging={isDraggingPane === "person"}
+          class={["pane-resizer", { dragging: isDraggingPane === "person" }]}
           role="separator"
           aria-orientation="vertical"
           aria-label={$t("pane.resize")}

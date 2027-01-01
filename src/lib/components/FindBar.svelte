@@ -110,8 +110,7 @@
   <div class="find-row">
     <button
       type="button"
-      class="find-btn find-toggle-btn"
-      class:rotated={$findReplaceOpen}
+      class={["find-btn find-toggle-btn", { rotated: $findReplaceOpen }]}
       onclick={toggleReplace}
       aria-label={$t("findBar.toggleReplace")}
       aria-expanded={$findReplaceOpen}
@@ -131,8 +130,7 @@
     <span class="find-count" aria-live="polite">{countLabel}</span>
     <button
       type="button"
-      class="find-btn find-opt-btn"
-      class:active={caseSensitive}
+      class={["find-btn find-opt-btn", { active: caseSensitive }]}
       aria-pressed={caseSensitive}
       onclick={() => (caseSensitive = !caseSensitive)}
       title={$t("findBar.matchCase")}
@@ -144,8 +142,7 @@
     </button>
     <button
       type="button"
-      class="find-btn find-opt-btn"
-      class:active={wholeWord}
+      class={["find-btn find-opt-btn", { active: wholeWord }]}
       aria-pressed={wholeWord}
       onclick={() => (wholeWord = !wholeWord)}
       title={$t("findBar.wholeWord")}

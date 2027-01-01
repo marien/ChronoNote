@@ -1,8 +1,8 @@
 <script lang="ts">
   import * as controller from "../../controller";
   import { syncConflicts } from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
   import PaneHeader from "../PaneHeader.svelte";
   import type { SyncConflictResolution } from "../../tauriCommands";
   import { diffLines } from "../../lineDiff";
@@ -31,8 +31,8 @@
   const label = (name: string) => name.replace(/\.txt$/, "");
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
-  <div class="modal-card modal-md" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("syncConflicts.ariaLabel")}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
+  <div class="modal-card modal-md" role="dialog" aria-modal="true" {@attach focusTrap} aria-label={$t("syncConflicts.ariaLabel")}>
     <PaneHeader icon="cloud" title={$t("syncConflicts.ariaLabel")} onClose={controller.closeAllModals} />
 
     {#if current}
@@ -44,8 +44,7 @@
         <div class="segmented conflict-picker">
           {#each $syncConflicts as c (c.name)}
             <button
-              class="segmented-option"
-              class:active={c.name === current.name}
+              class={["segmented-option", { active: c.name === current.name }]}
               onclick={() => (selectedName = c.name)}>{label(c.name)}</button
             >
           {/each}
@@ -56,38 +55,35 @@
       <div class="segmented conflict-view-tabs">
         <button
           type="button"
-          class="segmented-option conflict-view-btn"
-          class:active={viewMode === "both"}
+          class={["segmented-option conflict-view-btn", { active: viewMode === "both" }]}
           onclick={() => (viewMode = "both")}
         >
           {$t("droppedNotes.tab.sideBySide")}
         </button>
         <button
           type="button"
-          class="segmented-option conflict-view-btn"
-          class:active={viewMode === "mine"}
+          class={["segmented-option conflict-view-btn", { active: viewMode === "mine" }]}
           onclick={() => (viewMode = "mine")}
         >
           {$t("syncConflicts.tab.thisDevice")}
         </button>
         <button
           type="button"
-          class="segmented-option conflict-view-btn"
-          class:active={viewMode === "theirs"}
+          class={["segmented-option conflict-view-btn", { active: viewMode === "theirs" }]}
           onclick={() => (viewMode = "theirs")}
         >
           OneDrive
         </button>
       </div>
 
-      <div class="conflict-versions" class:show-both={viewMode === "both"} class:show-mine={viewMode === "mine"} class:show-theirs={viewMode === "theirs"}>
+      <div class={["conflict-versions", { "show-both": viewMode === "both", "show-mine": viewMode === "mine", "show-theirs": viewMode === "theirs" }]}>
         <div class="conflict-version">
           <div class="conflict-version-label"><span class="conflict-badge">{$t("syncConflicts.badge.thisDevice")}</span></div>
-          <div class="conflict-text" data-testid="conflict-local">{#each diff.left as row}<div class="conflict-line" class:changed={row.changed}>{row.text}</div>{/each}</div>
+          <div class="conflict-text" data-testid="conflict-local">{#each diff.left as row}<div class={["conflict-line", { changed: row.changed }]}>{row.text}</div>{/each}</div>
         </div>
         <div class="conflict-version">
           <div class="conflict-version-label"><span class="conflict-badge">OneDrive</span></div>
-          <div class="conflict-text" data-testid="conflict-remote">{#each diff.right as row}<div class="conflict-line" class:changed={row.changed}>{row.text}</div>{/each}</div>
+          <div class="conflict-text" data-testid="conflict-remote">{#each diff.right as row}<div class={["conflict-line", { changed: row.changed }]}>{row.text}</div>{/each}</div>
         </div>
       </div>
       {#if changedCount > 0}

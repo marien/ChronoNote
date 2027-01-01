@@ -21,8 +21,7 @@
 <nav class="mobile-nav-bar" aria-label={$t("phoneNav.ariaLabel")}>
   <button
     type="button"
-    class="mobile-nav-dest"
-    class:active={activeDestination === "note"}
+    class={["mobile-nav-dest", { active: activeDestination === "note" }]}
     onclick={onNoteClick}
     aria-label={$t("phoneNav.note")}
   >
@@ -34,8 +33,7 @@
 
   <button
     type="button"
-    class="mobile-nav-dest"
-    class:active={activeDestination === "actions"}
+    class={["mobile-nav-dest", { active: activeDestination === "actions" }]}
     onclick={controller.openActionDrawer}
     aria-label={$statusCounts.open > 0
       ? `${$t("actionDrawer.modal.ariaLabel")}, ${$t("statusBar.labelOpen", { count: $statusCounts.open })}`
@@ -53,8 +51,7 @@
 
   <button
     type="button"
-    class="mobile-nav-dest"
-    class:active={activeDestination === "history"}
+    class={["mobile-nav-dest", { active: activeDestination === "history" }]}
     onclick={controller.openMeetingHistory}
     aria-label={$t("history.modal.ariaLabel")}
   >
@@ -66,8 +63,7 @@
 
   <button
     type="button"
-    class="mobile-nav-dest"
-    class:active={activeDestination === "search"}
+    class={["mobile-nav-dest", { active: activeDestination === "search" }]}
     onclick={() => controller.openCrossTabSearch()}
     aria-label={$t("topBar.label.search")}
   >

@@ -2,9 +2,9 @@
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { get } from "svelte/store";
   import { nodeTextRange } from "../../actionDrawerRows";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
   import * as controller from "../../controller";
   import { currentDateISO } from "../../controller";
   import { delegatedArrowGlyph, glyphForSymbol, parseGlyphLine } from "../../editor/glyphLine";
@@ -197,11 +197,11 @@
     <div class="person-empty">{$t("personView.none")}</div>
   {:else}
     {#each items as row, i (`${row.filename}-${row.lineIdx}-${row.partFrom}-${i}`)}
-      {@const idx = offset + i}
-      {@const g = glyphFor(row)}
-      {@const dateKey = row.dateISO ?? row.filename}
-      {@const dateLabel = $noteDateLabel(dateKey)}
-      {@const tail = row.section ? ` · ${dateLabel} · ${row.section}` : ` · ${dateLabel}`}
+      {const idx = $derived(offset + i)}
+      {const g = $derived(glyphFor(row))}
+      {const dateKey = $derived(row.dateISO ?? row.filename)}
+      {const dateLabel = $derived($noteDateLabel(dateKey))}
+      {const tail = $derived(row.section ? ` · ${dateLabel} · ${row.section}` : ` · ${dateLabel}`)}
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <div
         class="modal-item action-row person-row person-action-row {idx === selectedIndex ? 'selected' : ''}"
@@ -239,7 +239,7 @@
 {/snippet}
 
 {#snippet modalContent()}
-  {@const headerLabel = displayName ? `@${displayName}` : ""}
+  {const headerLabel = $derived(displayName ? `@${displayName}` : "")}
   <PaneHeader icon="person" title={headerLabel} onClose={handleClose} />
 
   <div
@@ -250,9 +250,9 @@
     bind:this={listEl}
   >
     {#if snapshot}
-      {@const openOffset = 0}
-      {@const delegatedOffset = snapshot.openActions.length}
-      {@const mentionsOffset = delegatedOffset + snapshot.delegated.length}
+      {const openOffset = 0}
+      {const delegatedOffset = $derived(snapshot.openActions.length)}
+      {const mentionsOffset = $derived(delegatedOffset + snapshot.delegated.length)}
 
       <div class="band modal-group-header person-band">
         <span class="band-title">{$t("personView.openActions", { name: displayName })} · {snapshot.openActions.length}</span>
@@ -271,10 +271,10 @@
         <div class="person-empty">{$t("personView.none")}</div>
       {:else}
         {#each snapshot.mentions as row, i (`${row.filename}-${row.lineIdx}-${i}`)}
-          {@const idx = mentionsOffset + i}
-          {@const dateLabel = $noteDateLabel(row.dateISO)}
-          {@const mainText = row.title ? `${dateLabel} · ${row.title}` : dateLabel}
-          {@const countTail = ` · ${$t("personView.lines", { count: row.count })}`}
+          {const idx = $derived(mentionsOffset + i)}
+          {const dateLabel = $derived($noteDateLabel(row.dateISO))}
+          {const mainText = $derived(row.title ? `${dateLabel} · ${row.title}` : dateLabel)}
+          {const countTail = $derived(` · ${$t("personView.lines", { count: row.count })}`)}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           <div
             class="modal-item action-row person-row person-mention-row {idx === selectedIndex ? 'selected' : ''}"
@@ -308,13 +308,13 @@
     {@render modalContent()}
   </div>
 {:else}
-  <div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
+  <div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
     <div
       class="modal-card modal-lg"
       role="dialog"
       aria-modal="true"
-      use:focusTrap
-      use:sheetSwipe
+      {@attach focusTrap}
+      {@attach sheetSwipe}
       aria-label={$t("personView.ariaLabel", { name: displayName })}
       bind:this={rootEl}
     >

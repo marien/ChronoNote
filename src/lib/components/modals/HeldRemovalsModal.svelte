@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import * as controller from "../../controller";
   import { heldRemovals, modal } from "../../stores";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { focusTrap } from "../../attachments/focusTrap";
   import { t } from "../../i18n";
 
   const SHOWN = 8;
@@ -21,7 +21,7 @@
 </script>
 
 <div class="overlay">
-  <div class="modal-card modal-sm dialog-card" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("heldRemovals.title")}>
+  <div class="modal-card modal-sm dialog-card" role="dialog" aria-modal="true" {@attach focusTrap} aria-label={$t("heldRemovals.title")}>
     <div class="dialog-body">
       <h2 class="dialog-title">{$t("heldRemovals.title")}</h2>
       <div>

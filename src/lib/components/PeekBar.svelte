@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { get } from "svelte/store";
   import * as controller from "../controller";
   import { activeTabId, currentDateISO, tabs } from "../controller";
@@ -62,7 +63,12 @@
 
   let inputValue = $state("");
 
+  // Filled once: a title that changes while it is being renamed must not put the old text back.
   function initInput(node: HTMLInputElement) {
+    untrack(() => fillInput(node));
+  }
+
+  function fillInput(node: HTMLInputElement) {
     const rawSubject = title.trim().replace(/^['’]/, "");
     inputValue = rawSubject;
     node.value = rawSubject;
@@ -254,10 +260,7 @@
 {#if visible}
   <div
     id="peek-bar"
-    class="peek-bar {dateClass}"
-    class:thin
-    class:overlay
-    class:dev-build={$devBuild}
+    class={[`peek-bar ${dateClass}`, { thin, overlay, "dev-build": $devBuild }]}
     data-tauri-drag-region
     role="toolbar"
     aria-label="Peek"
@@ -320,7 +323,7 @@
       {/if}
       {#if $peekRenaming}
         <input
-          use:initInput
+          {@attach initInput}
           type="text"
           class="peek-title-input"
           bind:value={inputValue}
@@ -396,15 +399,13 @@
   {#if $peekSwitcherOpen}
     <div id="peek-switcher" role="listbox" aria-label={$t("peek.switch")}>
       {#each onNowItems as item, i}
-        {@const isCurrent = $peekTarget?.toLowerCase() === titleForMatching(normalizeHeaderTitle(item.title)).toLowerCase()}
-        {@const hh = String(Math.floor(item.minutes / 60)).padStart(2, "0")}
-        {@const mm = String(item.minutes % 60).padStart(2, "0")}
-        {@const displayTitle = item.title.replace(/^['’]/, "")}
+        {const isCurrent = $derived($peekTarget?.toLowerCase() === titleForMatching(normalizeHeaderTitle(item.title)).toLowerCase())}
+        {const hh = $derived(String(Math.floor(item.minutes / 60)).padStart(2, "0"))}
+        {const mm = $derived(String(item.minutes % 60).padStart(2, "0"))}
+        {const displayTitle = $derived(item.title.replace(/^['’]/, ""))}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div
-          class="peek-switch-item"
-          class:selected={highlightIndex === i}
-          class:is-current={isCurrent}
+          class={["peek-switch-item", { selected: highlightIndex === i, "is-current": isCurrent }]}
           role="option"
           tabindex="-1"
           aria-selected={highlightIndex === i}
@@ -433,8 +434,7 @@
       {/each}
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <div
-        class="peek-switch-item"
-        class:selected={highlightIndex === onNowItems.length}
+        class={["peek-switch-item", { selected: highlightIndex === onNowItems.length }]}
         role="option"
         tabindex="-1"
         data-testid="peek-switch-new-call"

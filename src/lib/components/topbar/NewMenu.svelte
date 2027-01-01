@@ -4,7 +4,7 @@
   import Icon from "../../icons/Icon.svelte";
   import { formatShortcut } from "../../shortcuts";
   import { t } from "../../i18n";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { focusTrap } from "../../attachments/focusTrap";
   import { NEW_MENU_MAX_WIDTH } from "./topbarHelpers";
 
   let {
@@ -44,7 +44,7 @@
     bind:this={newMenuEl}
     role="menu"
     aria-label={$t("topBar.newTabMenu")}
-    use:focusTrap
+    {@attach focusTrap}
     style="top: {newMenuPos.y}px; left: {newMenuPos.x}px;"
   >
     <button type="button" class="more-actions-item" role="menuitem" onclick={() => runNewMenuItem(controller.createScratchpad)}>

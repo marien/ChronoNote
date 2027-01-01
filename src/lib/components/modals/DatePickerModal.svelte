@@ -7,8 +7,8 @@
   import { ensureLoaded, notesIndex } from "../../notesIndex";
   import * as api from "../../tauriApi";
   import { agendaFileExists, calendarSyncEnabled } from "../../stores";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
   import {
     addDaysISO,
     addMonths,
@@ -273,8 +273,8 @@
   bind:this={popEl}
   role="dialog"
   aria-label={$t("datePicker.ariaLabel")}
-  use:focusTrap
-  use:sheetSwipe
+  {@attach focusTrap}
+  {@attach sheetSwipe}
   style={anchorStyle}
 >
   <input
@@ -321,16 +321,20 @@
       {#each week.days as cell (cell.iso)}
         <button
           type="button"
-          class="cal-day"
-          class:out={!cell.inMonth}
-          class:today={cell.iso === today}
-          class:target={showTarget && cell.iso === focusedIso}
-          class:hasnote={noteByIso.has(cell.iso)}
-          class:has={openByIso.has(cell.iso)}
-          class:has-done={heatByIso.get(cell.iso) === "done"}
-          class:has-pending={heatByIso.get(cell.iso) === "pending"}
-          class:has-log={heatByIso.get(cell.iso) === "log"}
-          class:has-agenda={!noteByIso.has(cell.iso) && agendaDates.has(cell.iso)}
+          class={[
+            "cal-day",
+            {
+              out: !cell.inMonth,
+              today: cell.iso === today,
+              target: showTarget && cell.iso === focusedIso,
+              hasnote: noteByIso.has(cell.iso),
+              has: openByIso.has(cell.iso),
+              "has-done": heatByIso.get(cell.iso) === "done",
+              "has-pending": heatByIso.get(cell.iso) === "pending",
+              "has-log": heatByIso.get(cell.iso) === "log",
+              "has-agenda": !noteByIso.has(cell.iso) && agendaDates.has(cell.iso),
+            },
+          ]}
           data-iso={cell.iso}
           tabindex={cell.iso === focusedIso ? 0 : -1}
           aria-label={`${longDate($locale, cell.iso)}${

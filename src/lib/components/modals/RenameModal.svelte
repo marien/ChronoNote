@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from "svelte";
   import * as controller from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
   import PaneHeader from "../PaneHeader.svelte";
   import { isSetextUnderline } from "../../grammar/tokenize";
   import { t } from "../../i18n";
@@ -131,13 +131,13 @@
 </script>
 
 {#if target}
-  <div class="overlay" role="presentation" use:closeOnOutsideClick={close}>
+  <div class="overlay" role="presentation" {@attach closeOnOutsideClick(close)}>
     <div
       class="modal-card modal-lg rename-modal-card"
       role="dialog"
       aria-modal="true"
-      use:focusTrap
-      use:sheetSwipe
+      {@attach focusTrap}
+      {@attach sheetSwipe}
       aria-label={$t("rename.modal.ariaLabel")}
     >
       <PaneHeader icon="edit" title={$t("rename.modal.title")} onClose={close} />

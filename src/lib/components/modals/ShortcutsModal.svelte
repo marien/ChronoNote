@@ -1,9 +1,9 @@
 <script lang="ts">
   import * as controller from "../../controller";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusScrollableList, scrollableListKeys } from "../../actions/focusScrollableList";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusScrollableList, scrollableListKeys } from "../../attachments/focusScrollableList";
   import PaneHeader from "../PaneHeader.svelte";
   import { get } from "svelte/store";
   import { isMobile } from "../../controller";
@@ -54,13 +54,13 @@
      scrolls independently, at a fixed height, rather than the whole
      drawer growing until you scroll past everything to reach the second
      half. -->
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
   <div
     class="modal-card modal-xl"
     role="dialog"
     aria-modal="true"
-    use:focusTrap
-    use:sheetSwipe
+    {@attach focusTrap}
+    {@attach sheetSwipe}
     aria-label="Keyboard shortcuts"
   >
     <PaneHeader icon="keyboard" title={$t("shortcuts.modal.title")} onClose={controller.closeAllModals} />
@@ -68,23 +68,21 @@
     <div class="segmented shortcuts-mobile-tabs">
       <button
         type="button"
-        class="segmented-option shortcuts-tab-btn"
-        class:active={shortcutsTab === "shortcuts"}
+        class={["segmented-option shortcuts-tab-btn", { active: shortcutsTab === "shortcuts" }]}
         onclick={() => (shortcutsTab = "shortcuts")}
       >
         {$t("shortcuts.modal.tab.shortcuts")}
       </button>
       <button
         type="button"
-        class="segmented-option shortcuts-tab-btn"
-        class:active={shortcutsTab === "glyphs"}
+        class={["segmented-option shortcuts-tab-btn", { active: shortcutsTab === "glyphs" }]}
         onclick={() => (shortcutsTab = "glyphs")}
       >
         {$t("shortcuts.modal.tab.glyphs")}
       </button>
     </div>
-    <div class="shortcuts-body" class:show-shortcuts={shortcutsTab === "shortcuts"} class:show-glyphs={shortcutsTab === "glyphs"}>
-      <div class="shortcuts-col shortcuts-list" use:focusScrollableList style="outline: none;">
+    <div class={["shortcuts-body", { "show-shortcuts": shortcutsTab === "shortcuts", "show-glyphs": shortcutsTab === "glyphs" }]}>
+      <div class="shortcuts-col shortcuts-list" {@attach focusScrollableList} style="outline: none;">
         <div class="modal-group-header">{$t("shortcuts.modal.group.keyboardShortcuts")}</div>
         {#each shortcuts as [keys, label]}
           <div class="modal-item" style="cursor: default;">
@@ -96,7 +94,7 @@
         {/each}
       </div>
 
-      <div class="shortcuts-col shortcuts-list" use:scrollableListKeys style="outline: none;">
+      <div class="shortcuts-col shortcuts-list" {@attach scrollableListKeys} style="outline: none;">
         <div class="modal-group-header">{$t("shortcuts.modal.group.symbolsToGlyphs")}</div>
         {#each glyphs as [token, glyph, glyphClass, explanation]}
           <div class="modal-item" style="cursor: default;">

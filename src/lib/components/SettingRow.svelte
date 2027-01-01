@@ -16,7 +16,7 @@
   let { label = "", stack = false, description, children }: Props = $props();
 </script>
 
-<div class="s-row" class:stack>
+<div class={["s-row", { stack }]}>
   <div class="s-text">
     {#if label}<div class="s-label">{label}</div>{/if}
     {#if description}<div class="s-desc">{@render description()}</div>{/if}

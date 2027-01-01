@@ -11,8 +11,8 @@ function setup() {
   node.appendChild(child);
   document.body.appendChild(node);
   const callback = vi.fn();
-  const action = closeOnOutsideClick(node, callback);
-  return { node, child, callback, action };
+  const detach = closeOnOutsideClick(callback)(node);
+  return { node, child, callback, detach };
 }
 
 function fire(target: HTMLElement, type: "mousedown" | "click") {
@@ -60,9 +60,9 @@ describe("closeOnOutsideClick", () => {
     expect(callback).toHaveBeenCalledOnce();
   });
 
-  it("stops responding after destroy()", () => {
-    const { node, callback, action } = setup();
-    action.destroy();
+  it("stops responding after it is removed", () => {
+    const { node, callback, detach } = setup();
+    detach();
     fire(node, "mousedown");
     fire(node, "click");
     expect(callback).not.toHaveBeenCalled();

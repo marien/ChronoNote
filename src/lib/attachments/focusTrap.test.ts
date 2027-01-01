@@ -2,15 +2,15 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { focusTrap } from "./focusTrap";
 
-const live: Array<{ destroy(): void }> = [];
+const live: Array<() => void> = [];
 afterEach(() => {
-  while (live.length) live.pop()!.destroy();
+  while (live.length) live.pop()!();
   document.body.innerHTML = "";
 });
 
 function setup(innerHTML: string) {
   // Stand in for the CodeMirror editor — `focusTrap` restores focus here
-  // (or to whatever `.cm-editor` descendant held it) on destroy.
+  // (or to whatever `.cm-editor` descendant held it) when removed.
   const cmEditor = document.createElement("div");
   cmEditor.className = "cm-editor";
   const cmContent = document.createElement("div");
@@ -23,10 +23,10 @@ function setup(innerHTML: string) {
   const card = document.createElement("div");
   card.innerHTML = innerHTML;
   document.body.appendChild(card);
-  const action = focusTrap(card);
-  live.push(action);
+  const detach = focusTrap(card);
+  live.push(detach);
   const buttons = [...card.querySelectorAll("button")] as HTMLButtonElement[];
-  return { card, action, buttons, outside: cmContent };
+  return { card, detach, buttons, outside: cmContent };
 }
 
 function tab(node: HTMLElement, shift = false) {
@@ -74,10 +74,10 @@ describe("focusTrap", () => {
     expect(document.activeElement).toBe(buttons[0]); // wrapped to "a", not a skipped one
   });
 
-  it("restores focus to the editor on destroy when that's where it came from", () => {
-    const { card, action, buttons, outside } = setup("<button>a</button>");
+  it("restores focus to the editor afterwards when that's where it came from", () => {
+    const { card, detach, buttons, outside } = setup("<button>a</button>");
     buttons[0].focus();
-    action.destroy();
+    detach();
     card.remove();
     expect(document.activeElement).toBe(outside); // the .cm-content stand-in
   });
@@ -90,24 +90,24 @@ describe("focusTrap", () => {
     document.body.appendChild(toolbarBtn);
     toolbarBtn.focus();
 
-    const { card, action } = setup("<button>a</button>");
+    const { card, detach } = setup("<button>a</button>");
     // `setup` focuses .cm-content; simulate the click having moved focus
     // to the toolbar button *before* the trap captured it — re-run capture.
-    action.destroy();
+    detach();
     live.pop();
     toolbarBtn.focus();
-    const action2 = focusTrap(card);
-    live.push(action2);
+    const detach2 = focusTrap(card);
+    live.push(detach2);
 
-    action2.destroy();
+    detach2();
     card.remove();
     expect(document.activeElement).toBe(document.querySelector(".cm-content"));
     toolbarBtn.remove();
   });
 
-  it("stops trapping after destroy (no leaked listener)", () => {
-    const { card, action, buttons } = setup("<button>a</button><button>b</button>");
-    action.destroy();
+  it("stops trapping after it is removed (no leaked listener)", () => {
+    const { card, detach, buttons } = setup("<button>a</button><button>b</button>");
+    detach();
     buttons[1].focus();
     const e = tab(card);
     expect(e.defaultPrevented).toBe(false);

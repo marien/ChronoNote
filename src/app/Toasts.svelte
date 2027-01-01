@@ -28,8 +28,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
-    class="long-toast"
-    class:interactive={Boolean($toastAction)}
+    class={["long-toast", { interactive: Boolean($toastAction) }]}
     role={$toastAction ? "button" : "status"}
     tabindex={$toastAction ? 0 : -1}
     aria-live="polite"
@@ -44,8 +43,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
-    class="mobile-toast"
-    class:interactive={Boolean($toastAction)}
+    class={["mobile-toast", { interactive: Boolean($toastAction) }]}
     role={$toastAction ? "button" : "status"}
     tabindex={$toastAction ? 0 : -1}
     aria-live="polite"

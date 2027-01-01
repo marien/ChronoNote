@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
   import * as controller from "../../controller";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
   import {
     historyDestinations,
     historyLoading,
@@ -11,7 +11,7 @@
     historyTargetHeader,
     tabs,
   } from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
   import PaneHeader from "../PaneHeader.svelte";
   import { t } from "../../i18n";
   import type { HistoryDestination, SectionOccurrence } from "../../types";
@@ -359,13 +359,13 @@
     {@render modalContent()}
   </div>
 {:else}
-  <div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
+  <div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
     <div
       class="modal-card history-modal-card modal-xl"
       role="dialog"
       aria-modal="true"
-      use:focusTrap
-      use:sheetSwipe
+      {@attach focusTrap}
+      {@attach sheetSwipe}
       aria-label={$t("history.modal.ariaLabel")}
       bind:this={rootEl}
     >

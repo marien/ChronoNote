@@ -6,8 +6,8 @@
   import { syncOneDriveNow } from "../../oneDriveSync";
   import Icon from "../../icons/Icon.svelte";
   import PaneHeader from "../PaneHeader.svelte";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
   import MigrateNotesModal from "./MigrateNotesModal.svelte";
   import { t } from "../../i18n";
   import { get } from "svelte/store";
@@ -216,12 +216,12 @@
 
 <svelte:window onkeydowncapture={handleKeydown} />
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={onClose}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(onClose)}>
   <div
     class="modal-card settings-modal-card onedrive-picker-card modal-lg sheet-full"
     role="dialog"
     aria-modal="true"
-    use:focusTrap
+    {@attach focusTrap}
     aria-label={$t("oneDrivePicker.ariaLabel")}
   >
     <PaneHeader icon="cloud" title={$t("oneDrivePicker.title")} {onClose} />
@@ -245,8 +245,7 @@
           {/if}
           <button
             type="button"
-            class="onedrive-breadcrumb-item"
-            class:active={i === breadcrumbs.length - 1}
+            class={["onedrive-breadcrumb-item", { active: i === breadcrumbs.length - 1 }]}
             onclick={() => navigateToBreadcrumb(i)}
           >
             {crumb.name}

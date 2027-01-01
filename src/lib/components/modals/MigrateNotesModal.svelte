@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
   import { t } from "../../i18n";
 
   interface Props {
@@ -47,12 +47,12 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={onCancel}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(onCancel)}>
   <div
     class="modal-card modal-sm dialog-card"
     role="dialog"
     aria-modal="true"
-    use:focusTrap
+    {@attach focusTrap}
     aria-label={$t("migrateNotes.ariaLabel")}
   >
     <div class="dialog-body">

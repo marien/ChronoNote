@@ -3,25 +3,25 @@
 // the overlay — the browser's click target is the overlay even though the
 // gesture never intended to leave the modal. Only close when the mousedown
 // that started the gesture also landed on the overlay itself.
-export function closeOnOutsideClick(node: HTMLElement, callback: () => void) {
-  let downOnSelf = false;
+export function closeOnOutsideClick(callback: () => void) {
+  return (node: HTMLElement) => {
+    let downOnSelf = false;
 
-  function onMouseDown(e: MouseEvent) {
-    downOnSelf = e.target === node;
-  }
+    function onMouseDown(e: MouseEvent) {
+      downOnSelf = e.target === node;
+    }
 
-  function onClick(e: MouseEvent) {
-    if (downOnSelf && e.target === node) callback();
-    downOnSelf = false;
-  }
+    function onClick(e: MouseEvent) {
+      if (downOnSelf && e.target === node) callback();
+      downOnSelf = false;
+    }
 
-  node.addEventListener("mousedown", onMouseDown);
-  node.addEventListener("click", onClick);
+    node.addEventListener("mousedown", onMouseDown);
+    node.addEventListener("click", onClick);
 
-  return {
-    destroy() {
+    return () => {
       node.removeEventListener("mousedown", onMouseDown);
       node.removeEventListener("click", onClick);
-    },
+    };
   };
 }

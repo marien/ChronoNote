@@ -2,8 +2,8 @@
   /** §552: the copies kept when a note changed in two places, next to the note as it is now. */
   import * as controller from "../../controller";
   import * as api from "../../tauriApi";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
   import { currentNoteText, putOver, trashCopy } from "../../conflictCopies";
   import { conflictCopies } from "../../stores";
   import PaneHeader from "../PaneHeader.svelte";
@@ -61,8 +61,8 @@
   const timeOf = (name: string) => /^.{11}(\d\d)(\d\d)\d\d\.txt$/.exec(name)?.slice(1).join(":") ?? "";
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
-  <div class="modal-card copies-card" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("conflictCopies.title")}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
+  <div class="modal-card copies-card" role="dialog" aria-modal="true" {@attach focusTrap} aria-label={$t("conflictCopies.title")}>
     <PaneHeader icon="section-history" title={$t("conflictCopies.title")} onClose={controller.closeAllModals} />
 
     {#if current}
@@ -90,7 +90,7 @@
             <div class="conflict-version-label"><span class="conflict-badge">{$t("conflictCopies.copy")}</span></div>
             <div class="conflict-text" data-testid="copy-text">
               {#each diff.left as row, i}
-                <div class="conflict-line copies-line" class:changed={row.changed}>
+                <div class={["conflict-line copies-line", { changed: row.changed }]}>
                   <span>{row.text}</span>
                   {#if row.changed && !diff.left[i - 1]?.changed}
                     <button type="button" class="btn copies-put" aria-disabled={busy} onclick={() => void put(i)}>
@@ -104,7 +104,7 @@
           <div class="conflict-version">
             <div class="conflict-version-label"><span class="conflict-badge">{$t("conflictCopies.note")}</span></div>
             <div class="conflict-text" data-testid="note-text">
-              {#each diff.right as row}<div class="conflict-line" class:changed={row.changed}>{row.text}</div>{/each}
+              {#each diff.right as row}<div class={["conflict-line", { changed: row.changed }]}>{row.text}</div>{/each}
             </div>
           </div>
         </div>
@@ -116,8 +116,7 @@
       <div class="conflict-actions">
         <button
           type="button"
-          class="btn"
-          class:main={diff !== null && !missing}
+          class={["btn", { main: diff !== null && !missing }]}
           aria-disabled={busy}
           onclick={(e) => {
             // Not the second click of a double-click: that would be the next copy, unseen.

@@ -48,9 +48,7 @@
 
 <button
   id="stat-cloud"
-  class="status-folder-btn"
-  class:compact
-  class:stat-expired={$oneDriveSignInExpired}
+  class={["status-folder-btn", { compact, "stat-expired": $oneDriveSignInExpired }]}
   title={$oneDriveSignInExpired
     ? $t("statusBar.oneDrive.signInExpired")
     : $oneDriveAccount

@@ -47,7 +47,7 @@
 </script>
 
 {#snippet line(ok: boolean, text: string)}
-  <span class="health-line"><span class="health-dot" class:attention={!ok} aria-hidden="true"></span><span>{text}</span></span>
+  <span class="health-line"><span class={["health-dot", { attention: !ok }]} aria-hidden="true"></span><span>{text}</span></span>
 {/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -136,7 +136,7 @@
     {#if $oneDriveAccount}
       <SettingRow label={$t("health.sync.label")}>
         {#snippet description()}
-          {@const waiting = $syncHealth?.pendingUploadCount ?? 0}
+          {const waiting = $derived($syncHealth?.pendingUploadCount ?? 0)}
           {@render line(
             $syncConflicts.length === 0 && $syncHealth?.lastSyncSuccessMs != null,
             [

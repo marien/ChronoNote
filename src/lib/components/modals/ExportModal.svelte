@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
   import Segmented from "../Segmented.svelte";
   import CompactDatePicker from "../CompactDatePicker.svelte";
   import Icon from "../../icons/Icon.svelte";
@@ -107,12 +107,12 @@
   }
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={closeExportModal}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(closeExportModal)}>
   <div
     class="modal-card modal-sm dialog-card export-modal"
     role="dialog"
     aria-modal="true"
-    use:focusTrap
+    {@attach focusTrap}
     aria-label={$t("export.title")}
   >
     <div class="dialog-body">

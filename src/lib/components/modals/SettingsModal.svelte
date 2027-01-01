@@ -2,8 +2,8 @@
   import { onDestroy, onMount, tick } from "svelte";
   import { get } from "svelte/store";
   import * as controller from "../../controller";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
   import {
     backendKind,
     isMobile,
@@ -12,7 +12,7 @@
     oneDriveFolderPickerOpen,
     settingsInitialTab,
   } from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
   import Icon from "../../icons/Icon.svelte";
   import PaneHeader from "../PaneHeader.svelte";
   import AboutPanel from "../AboutPanel.svelte";
@@ -114,8 +114,7 @@
       <button
         type="button"
         role="tab"
-        class="settings-tab"
-        class:suppress-focus-ring={suppressTabFocusRing}
+        class={["settings-tab", { "suppress-focus-ring": suppressTabFocusRing }]}
         aria-selected={tab.value === activeSettingsTab}
         tabindex={tab.value === activeSettingsTab ? 0 : -1}
         onclick={() => {
@@ -166,13 +165,13 @@
     </div>
   </main>
 {:else}
-  <div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
+  <div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
     <div
       class="modal-card settings-modal-card modal-md"
       role="dialog"
       aria-modal="true"
-      use:focusTrap
-      use:sheetSwipe
+      {@attach focusTrap}
+      {@attach sheetSwipe}
       aria-label={$t("settings.modal.title")}
     >
       <PaneHeader icon="settings" title={$t("settings.modal.title")} onClose={controller.closeAllModals} />
