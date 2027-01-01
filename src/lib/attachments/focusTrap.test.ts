@@ -105,6 +105,30 @@ describe("focusTrap", () => {
     toolbarBtn.remove();
   });
 
+  it("leaves the focus in the dialog below when the one in between closed first (§571)", () => {
+    const dialog = (from: HTMLElement) => {
+      from.focus();
+      const overlay = document.createElement("div");
+      overlay.className = "overlay";
+      overlay.innerHTML = "<div><button>x</button></div>";
+      document.body.appendChild(overlay);
+      const detach = focusTrap(overlay.firstElementChild as HTMLElement);
+      live.push(detach);
+      return { overlay, detach, button: overlay.querySelector("button")! };
+    };
+    const { outside } = setup("<button>a</button>");
+    const settings = dialog(outside);
+    const picker = dialog(settings.button);
+    const question = dialog(picker.button);
+    question.button.focus();
+    // Answering the question closes it and the picker together: both are gone before the first one lets go.
+    picker.overlay.remove();
+    question.overlay.remove();
+    picker.detach();
+    question.detach();
+    expect(document.activeElement).toBe(settings.button);
+  });
+
   it("stops trapping after it is removed (no leaked listener)", () => {
     const { card, detach, buttons } = setup("<button>a</button><button>b</button>");
     detach();
