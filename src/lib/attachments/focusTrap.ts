@@ -92,8 +92,11 @@ export function focusTrap(node: HTMLElement) {
     document.removeEventListener("keydown", onKeydown, true);
     const at = openTraps.lastIndexOf(node);
     if (at !== -1) openTraps.splice(at, 1);
-    const editor = document.querySelector<HTMLElement>(".cm-content");
     const prev = previouslyFocused;
+    // Two dialogs that close together: the lower one has already put the focus back in the dialog that stays (§571).
+    const stays = openTraps[openTraps.length - 1];
+    if (prev && !document.contains(prev) && stays?.contains(document.activeElement)) return;
+    const editor = document.querySelector<HTMLElement>(".cm-content");
     const restorePrev =
       prev &&
       document.contains(prev) &&

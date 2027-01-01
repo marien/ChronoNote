@@ -593,3 +593,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §568 Web app: an emptied note that came back with double lines, and a Linux library
 - §569 A note that stayed "not saved", and three libraries
 - §570 Svelte 5.62 and its new forms
+- §571 Dependency batch: Svelte 5.63, Vite 8.4.6, Stryker 10.3, and the focus after two dialogs close
