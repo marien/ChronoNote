@@ -147,7 +147,7 @@ class Day {
       d.network.loseAnswer = rng.pick([0, 0, 0.1, 0.4]);
       this.note(`${d.name}: network fails ${d.network.failBefore}, loses answers ${d.network.loseAnswer}`);
     } else if (r < 0.75) {
-      d.diskTrouble = rng.pick([0, 0, 0.3, 1]);
+      d.startDiskTrouble(rng.pick([0, 0, 0.3, 1]));
       this.note(`${d.name}: disk trouble ${d.diskTrouble}`);
     } else if (r < 0.83) {
       d.clockError = rng.pick([0, -3_600_000, 3_600_000, -86_400_000, 90_000]);

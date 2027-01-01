@@ -281,9 +281,19 @@ export class Device {
     }
   }
 
+  startDiskTrouble(share: number): void {
+    this.diskTrouble = share;
+    // What was sent just before may still have to be stored, and now can't be (§569).
+    if (share > 0) this.forgetSent();
+  }
+
+  private forgetSent(): void {
+    for (const note of this.network.sent.keys()) this.world.drive.answerLost(note);
+  }
+
   /** Stopped at once: no timer, answer or callback of this app runs any more. */
   stop(): void {
-    for (const note of this.network.sent.keys()) this.world.drive.answerLost(note);
+    this.forgetSent();
     this.network.sent.clear();
     this.owner.alive = false;
     this.app = null;
