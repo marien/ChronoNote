@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { focusTrap } from "../../attachments/focusTrap";
   import { t } from "../../i18n";
   import { leaveUnsaved, retryUnsaved, saveUnsavedCopy, stayWithUnsaved, unsavedGate } from "../../unsavedGate";
 
@@ -24,7 +24,7 @@
 
 {#if gate}
   <div class="overlay">
-    <div class="modal-card modal-sm dialog-card" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("unsavedNotes.title")}>
+    <div class="modal-card modal-sm dialog-card" role="dialog" aria-modal="true" {@attach focusTrap} aria-label={$t("unsavedNotes.title")}>
       <div class="dialog-body">
         <h2 class="dialog-title">{$t("unsavedNotes.title")}</h2>
         <div>

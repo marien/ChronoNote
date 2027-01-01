@@ -2,8 +2,8 @@
   import { onDestroy } from "svelte";
   import * as controller from "../../controller";
   import { droppedConflicts } from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
   import PaneHeader from "../PaneHeader.svelte";
   import { diffLines } from "../../lineDiff";
   import type { DroppedResolution } from "../../exportImport";
@@ -34,8 +34,8 @@
   const label = (name: string) => name.replace(/\.txt$/, "");
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
-  <div class="modal-card modal-md" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("droppedNotes.ariaLabel")}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
+  <div class="modal-card modal-md" role="dialog" aria-modal="true" {@attach focusTrap} aria-label={$t("droppedNotes.ariaLabel")}>
     <PaneHeader icon="import" title={$t("droppedNotes.ariaLabel")} onClose={controller.closeAllModals} />
 
     {#if current}
@@ -47,8 +47,7 @@
         <div class="segmented conflict-picker">
           {#each $droppedConflicts as c (c.name)}
             <button
-              class="segmented-option"
-              class:active={c.name === current.name}
+              class={["segmented-option", { active: c.name === current.name }]}
               onclick={() => (selectedName = c.name)}>{label(c.name)}</button
             >
           {/each}
@@ -56,25 +55,25 @@
       {/if}
 
       <div class="segmented conflict-view-tabs">
-        <button type="button" class="segmented-option conflict-view-btn" class:active={viewMode === "both"} onclick={() => (viewMode = "both")}>
+        <button type="button" class={["segmented-option conflict-view-btn", { active: viewMode === "both" }]} onclick={() => (viewMode = "both")}>
           {$t("droppedNotes.tab.sideBySide")}
         </button>
-        <button type="button" class="segmented-option conflict-view-btn" class:active={viewMode === "mine"} onclick={() => (viewMode = "mine")}>
+        <button type="button" class={["segmented-option conflict-view-btn", { active: viewMode === "mine" }]} onclick={() => (viewMode = "mine")}>
           {$t("droppedNotes.tab.yourNote")}
         </button>
-        <button type="button" class="segmented-option conflict-view-btn" class:active={viewMode === "theirs"} onclick={() => (viewMode = "theirs")}>
+        <button type="button" class={["segmented-option conflict-view-btn", { active: viewMode === "theirs" }]} onclick={() => (viewMode = "theirs")}>
           {$t("droppedNotes.tab.droppedFile")}
         </button>
       </div>
 
-      <div class="conflict-versions" class:show-both={viewMode === "both"} class:show-mine={viewMode === "mine"} class:show-theirs={viewMode === "theirs"}>
+      <div class={["conflict-versions", { "show-both": viewMode === "both", "show-mine": viewMode === "mine", "show-theirs": viewMode === "theirs" }]}>
         <div class="conflict-version">
           <div class="conflict-version-label"><span class="conflict-badge">{$t("droppedNotes.tab.yourNote")}</span></div>
-          <div class="conflict-text" data-testid="dropped-existing">{#each diff.left as row}<div class="conflict-line" class:changed={row.changed}>{row.text}</div>{/each}</div>
+          <div class="conflict-text" data-testid="dropped-existing">{#each diff.left as row}<div class={["conflict-line", { changed: row.changed }]}>{row.text}</div>{/each}</div>
         </div>
         <div class="conflict-version">
           <div class="conflict-version-label"><span class="conflict-badge">{$t("droppedNotes.tab.droppedFile")}</span></div>
-          <div class="conflict-text" data-testid="dropped-new">{#each diff.right as row}<div class="conflict-line" class:changed={row.changed}>{row.text}</div>{/each}</div>
+          <div class="conflict-text" data-testid="dropped-new">{#each diff.right as row}<div class={["conflict-line", { changed: row.changed }]}>{row.text}</div>{/each}</div>
         </div>
       </div>
       {#if changedCount > 0}

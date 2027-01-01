@@ -34,10 +34,10 @@
     onkeydown={handleKeydown}
   >
     {#if $backStack.length > 0}
-      {@const backTarget = $backStack[$backStack.length - 1]}
-      {@const backDate = backTarget.filename.replace(/\.txt$/, "")}
-      {@const backLabel = $t("statusBar.backTo", { date: backDate })}
-      {@const shortcutText = formatShortcut("navigateBack")}
+      {const backTarget = $derived($backStack[$backStack.length - 1])}
+      {const backDate = $derived(backTarget.filename.replace(/\.txt$/, ""))}
+      {const backLabel = $derived($t("statusBar.backTo", { date: backDate }))}
+      {const shortcutText = $derived(formatShortcut("navigateBack"))}
       <button
         type="button"
         class="nav-toast-btn nav-toast-back"
@@ -50,10 +50,10 @@
       </button>
     {/if}
     {#if $forwardStack.length > 0}
-      {@const forwardTarget = $forwardStack[$forwardStack.length - 1]}
-      {@const forwardDate = forwardTarget.filename.replace(/\.txt$/, "")}
-      {@const forwardLabel = $t("statusBar.forwardTo", { date: forwardDate })}
-      {@const shortcutText = formatShortcut("navigateForward")}
+      {const forwardTarget = $derived($forwardStack[$forwardStack.length - 1])}
+      {const forwardDate = $derived(forwardTarget.filename.replace(/\.txt$/, ""))}
+      {const forwardLabel = $derived($t("statusBar.forwardTo", { date: forwardDate }))}
+      {const shortcutText = $derived(formatShortcut("navigateForward"))}
       <button
         type="button"
         class="nav-toast-btn nav-toast-forward"

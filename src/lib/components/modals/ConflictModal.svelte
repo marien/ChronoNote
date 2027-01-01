@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import * as controller from "../../controller";
   import { conflictInfo } from "../../controller";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { focusTrap } from "../../attachments/focusTrap";
   import { t } from "../../i18n";
 
   let keepDiskBtn = $state<HTMLButtonElement>();
@@ -13,7 +13,7 @@
 
 {#if info}
   <div class="overlay">
-    <div class="modal-card modal-md dialog-card" style="--modal-width: 640px;" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("conflictModal.ariaLabel")}>
+    <div class="modal-card modal-md dialog-card" style="--modal-width: 640px;" role="dialog" aria-modal="true" {@attach focusTrap} aria-label={$t("conflictModal.ariaLabel")}>
       <div class="dialog-body">
         <h2 class="dialog-title">{$t("conflictModal.title", { filename: info.filename })}</h2>
         <div>

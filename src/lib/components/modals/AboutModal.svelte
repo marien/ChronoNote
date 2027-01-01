@@ -1,16 +1,16 @@
 <script lang="ts">
   import * as controller from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
   import PaneHeader from "../PaneHeader.svelte";
   import { isMobile } from "../../controller";
   import { t } from "../../i18n";
   import AboutPanel from "../AboutPanel.svelte";
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
-  <div class="modal-card modal-sm about-modal-card" role="dialog" aria-modal="true" use:focusTrap use:sheetSwipe aria-label={$t("shortcuts.openAbout.label")}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
+  <div class="modal-card modal-sm about-modal-card" role="dialog" aria-modal="true" {@attach focusTrap} {@attach sheetSwipe} aria-label={$t("shortcuts.openAbout.label")}>
     <PaneHeader icon="about" title={$t("shortcuts.openAbout.label")} onClose={controller.closeAllModals} />
     <div class="settings-section">
       <AboutPanel />

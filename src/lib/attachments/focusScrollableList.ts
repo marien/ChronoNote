@@ -1,3 +1,5 @@
+import { untrack } from "svelte";
+
 /** §71: used by the Keyboard Shortcuts and Symbols & Sections drawers,
  * neither of which has a text input to focus (unlike the Date picker,
  * Action Drawer, History, and Search modals) — without moving focus
@@ -42,11 +44,7 @@ function attachScrollKeys(node: HTMLElement) {
 
   node.addEventListener("keydown", onKeydown);
 
-  return {
-    destroy() {
-      node.removeEventListener("keydown", onKeydown);
-    },
-  };
+  return () => node.removeEventListener("keydown", onKeydown);
 }
 
 /** Focuses `node` immediately (and makes it programmatically focusable —
@@ -56,7 +54,8 @@ function attachScrollKeys(node: HTMLElement) {
  * should hold focus the moment a drawer opens. */
 export function focusScrollableList(node: HTMLElement) {
   node.tabIndex = -1;
-  node.focus();
+  // Whatever reads state when it gets or loses the focus must not run this again.
+  untrack(() => node.focus());
   return attachScrollKeys(node);
 }
 

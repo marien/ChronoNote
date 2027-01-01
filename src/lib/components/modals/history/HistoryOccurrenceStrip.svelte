@@ -225,8 +225,8 @@
            make room for itself, the same way the scroll-arrow buttons
            already do. -->
       {#each pinnedEntries.filter((p) => p.side === "left") as p (p.key)}
-        {@const occ = occurrences[p.index]}
-        {@const heat = controller.occurrenceHeat(occ)}
+        {const occ = $derived(occurrences[p.index])}
+        {const heat = $derived(controller.occurrenceHeat(occ))}
         <button
           type="button"
           class="history-occ-tab pinned-slot {p.classes} {p.index === selectedIndex ? 'active' : ''} {heat ? '' : 'empty'} {occDateClass(occ, $currentDateISO)}"
@@ -253,7 +253,7 @@
           <span class="history-occ-loading">{$t("history.strip.empty")}</span>
         {:else}
           {#each occurrences as occ, index (occ.filename)}
-            {@const heat = controller.occurrenceHeat(occ)}
+            {const heat = $derived(controller.occurrenceHeat(occ))}
             <button
               type="button"
               class="history-occ-tab {index === selectedIndex ? 'active' : ''} {heat ? '' : 'empty'} {occDateClass(occ, $currentDateISO)}"
@@ -275,8 +275,8 @@
         {/if}
       </div>
       {#each pinnedEntries.filter((p) => p.side === "right") as p (p.key)}
-        {@const occ = occurrences[p.index]}
-        {@const heat = controller.occurrenceHeat(occ)}
+        {const occ = $derived(occurrences[p.index])}
+        {const heat = $derived(controller.occurrenceHeat(occ))}
         <button
           type="button"
           class="history-occ-tab pinned-slot {p.classes} {p.index === selectedIndex ? 'active' : ''} {heat ? '' : 'empty'} {occDateClass(occ, $currentDateISO)}"

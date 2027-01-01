@@ -11,7 +11,7 @@
     syncHealthPopoverOpen,
   } from "../controller";
   import Icon from "../icons/Icon.svelte";
-  import { focusTrap } from "../actions/focusTrap";
+  import { focusTrap } from "../attachments/focusTrap";
   import { t, locale } from "../i18n";
   import type { TranslationKey, TranslationParams } from "../i18n/schema";
 
@@ -122,7 +122,7 @@
   bind:this={popEl}
   role="dialog"
   aria-label={$t("syncHealth.ariaLabel")}
-  use:focusTrap
+  {@attach focusTrap}
   style={anchorStyle}
 >
   <div class="telemetry-header">

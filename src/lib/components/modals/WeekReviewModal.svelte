@@ -12,9 +12,9 @@
     showToast,
   } from "../../stores";
   import { ensureLoaded, notesIndex } from "../../notesIndex";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
   import {
     buildWeekReview,
     formatCompactWeekRange,
@@ -430,8 +430,8 @@
 {/snippet}
 
 {#snippet modalContent()}
-  {@const currentYear = Number($currentDateISO.slice(0, 4))}
-  {@const weekTitle = isCompactTitle
+  {const currentYear = $derived(Number($currentDateISO.slice(0, 4)))}
+  {const weekTitle = $derived(isCompactTitle
     ? $t("weekReview.header.weekTitleCompact", {
         week: $weekReviewWeek,
         range: formatCompactWeekRange($locale, reviewModel.mondayISO, reviewModel.sundayISO, currentYear),
@@ -439,7 +439,7 @@
     : $t("weekReview.header.weekTitle", {
         week: $weekReviewWeek,
         range: formatWeekRange($locale, reviewModel.mondayISO, reviewModel.sundayISO),
-      })}
+      }))}
   <PaneHeader icon="week-review" title={weekTitle} onClose={handleClose}>
     <button
       type="button"
@@ -578,12 +578,12 @@
               {/if}
             </div>
           {:else if row.type === "item"}
-            {@const it = row.item}
-            {@const idx = row.flatIndex}
-            {@const g = glyphFor(it)}
-            {@const isCompleted =
-              it.state === "v" || it.state === "x"}
-            {@const d = Math.min(row.depth, $isMobile ? 2 : Infinity)}
+            {const it = $derived(row.item)}
+            {const idx = $derived(row.flatIndex)}
+            {const g = $derived(glyphFor(it))}
+            {const isCompleted =
+              $derived(it.state === "v" || it.state === "x")}
+            {const d = $derived(Math.min(row.depth, $isMobile ? 2 : Infinity))}
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <div
               class="modal-item action-row {idx === selectedIndex ? 'selected' : ''} {it.contextOnly
@@ -655,17 +655,17 @@
 {/snippet}
 
 {#if docked}
-  <div class="week-review-pane-card" class:no-icon={paneWidth < 370} bind:this={rootEl} bind:clientWidth={paneWidth} onfocusin={handleFocusIn}>
+  <div class={["week-review-pane-card", { "no-icon": paneWidth < 370 }]} bind:this={rootEl} bind:clientWidth={paneWidth} onfocusin={handleFocusIn}>
     {@render modalContent()}
   </div>
 {:else}
-  <div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
+  <div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
     <div
       class="modal-card modal-lg"
       role="dialog"
       aria-modal="true"
-      use:focusTrap
-      use:sheetSwipe
+      {@attach focusTrap}
+      {@attach sheetSwipe}
       aria-label={$t("weekReview.modal.ariaLabel")}
       bind:this={rootEl}
     >

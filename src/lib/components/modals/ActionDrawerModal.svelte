@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount, onDestroy, tick } from "svelte";
   import * as controller from "../../controller";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
   import {
     actionDrawerDueView,
     actionDrawerFilterRequest,
@@ -28,7 +28,7 @@
     nodeTextRange,
     type DrawerRow,
   } from "../../actionDrawerRows";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
   import { delegatedArrowGlyph, glyphForSymbol, parseGlyphLine } from "../../editor/glyphLine";
   import { groupHeaderLabel } from "../../ui/listFormat";
   import { friendlyDayLabel, noteDateLabel, noteISODate } from "../../noteDateLabel";
@@ -746,7 +746,7 @@
       }}
     />
   </PaneHeader>
-  <div class="modal-input-wrap actions-header-row-1" class:is-narrow={isNarrow}>
+  <div class={["modal-input-wrap actions-header-row-1", { "is-narrow": isNarrow }]}>
     <input
       class="modal-input"
       aria-label={$t("actionDrawer.filter.ariaLabel")}
@@ -775,7 +775,7 @@
       {/each}
     </div>
   {/if}
-  <div class="modal-input-wrap actions-header-row-2" class:is-mobile={$isMobile} class:is-narrow={isNarrow}>
+  <div class={["modal-input-wrap actions-header-row-2", { "is-mobile": $isMobile, "is-narrow": isNarrow }]}>
     {#if isNarrow}
       <button
         type="button"
@@ -906,13 +906,13 @@
             <small>{row.count}</small>
           </div>
         {:else}
-          {@const r = row.drow}
-          {@const item = r.item}
-          {@const idx = r.__flatIndex}
-          {@const g = glyphFor(item)}
-          {@const sym = nodeState(item)}
-          {@const text = nodeText(item)}
-          {@const d = row.depth}
+          {const r = $derived(row.drow)}
+          {const item = $derived(r.item)}
+          {const idx = $derived(r.__flatIndex)}
+          {const g = $derived(glyphFor(item))}
+          {const sym = $derived(nodeState(item))}
+          {const text = $derived(nodeText(item))}
+          {const d = $derived(row.depth)}
           <div
             class="modal-item action-row {idx === selectedIndex ? 'selected' : ''} {r.contextOnly ? 'context-row' : ''}"
             role="option"
@@ -991,13 +991,13 @@
     {@render modalContent()}
   </div>
 {:else}
-  <div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
+  <div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
     <div
       class="modal-card modal-lg sheet-full"
       role="dialog"
       aria-modal="true"
-      use:focusTrap
-      use:sheetSwipe
+      {@attach focusTrap}
+      {@attach sheetSwipe}
       aria-label={$t("actionDrawer.modal.ariaLabel")}
       bind:this={rootEl}
     >

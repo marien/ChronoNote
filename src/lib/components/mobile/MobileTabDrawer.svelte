@@ -5,9 +5,9 @@
   import PaneHeader from "../PaneHeader.svelte";
   import Icon from "../../icons/Icon.svelte";
   import { todayISO } from "../../date";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
   import { t } from "../../i18n";
   import { countActions } from "../../tokens";
   import { noteDateLabel } from "../../noteDateLabel";
@@ -63,22 +63,26 @@
   role="dialog"
   aria-modal="true"
   aria-label={$t("mobileTabDrawer.ariaLabel")}
-  use:closeOnOutsideClick={closeDrawer}
+  {@attach closeOnOutsideClick(closeDrawer)}
 >
-  <div class="modal-card mobile-drawer-card" use:focusTrap use:sheetSwipe>
+  <div class="modal-card mobile-drawer-card" {@attach focusTrap} {@attach sheetSwipe}>
     <PaneHeader icon="tabs" title={$t("mobileTabDrawer.title")} onClose={closeDrawer} closeLabel={$t("mobileTabDrawer.closeTabList")}>
       <span class="modal-counter drawer-count">{$tabs.length}</span>
     </PaneHeader>
 
     <div class="drawer-tab-list" role="tablist">
       {#each sortedTabs as tab, i (tab.id)}
-        {@const openCount = countActions(tab.content).open}
+        {const openCount = $derived(countActions(tab.content).open)}
         {#if i > 0 && tab.isScratchpad && !sortedTabs[i - 1].isScratchpad}
           <div class="drawer-group-divider" aria-hidden="true"></div>
         {/if}
         <div
-          class="drawer-tab-item {tab.isScratchpad ? 'scratch' : 'daily'} {tabDateClass(tab)}"
-          class:active={tab.id === $activeTabId}
+          class={[
+            `drawer-tab-item ${tab.isScratchpad ? 'scratch' : 'daily'} ${tabDateClass(tab)}`,
+            {
+              active: tab.id === $activeTabId,
+            },
+          ]}
           role="tab"
           tabindex="0"
           aria-selected={tab.id === $activeTabId}

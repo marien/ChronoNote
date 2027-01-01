@@ -16,8 +16,8 @@ function setup() {
   node.scrollTo = vi.fn();
   const focusSpy = vi.spyOn(node, "focus");
   document.body.appendChild(node);
-  const action = focusScrollableList(node);
-  return { node, action, focusSpy };
+  const detach = focusScrollableList(node);
+  return { node, detach, focusSpy };
 }
 
 function keydown(node: HTMLElement, key: string) {
@@ -71,9 +71,9 @@ describe("focusScrollableList", () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
-  it("stops handling keys after destroy() (no leaked listener)", () => {
-    const { node, action } = setup();
-    action.destroy();
+  it("stops handling keys after it is removed (no leaked listener)", () => {
+    const { node, detach } = setup();
+    detach();
     keydown(node, "ArrowDown");
     expect(node.scrollBy).not.toHaveBeenCalled();
   });
@@ -88,8 +88,8 @@ describe("scrollableListKeys (#47: a second independently-scrollable pane)", () 
     node.scrollTo = vi.fn();
     const focusSpy = vi.spyOn(node, "focus");
     document.body.appendChild(node);
-    const action = scrollableListKeys(node);
-    return { node, action, focusSpy };
+    const detach = scrollableListKeys(node);
+    return { node, detach, focusSpy };
   }
 
   it("makes the node programmatically/click focusable, but doesn't steal focus on setup", () => {
@@ -105,9 +105,9 @@ describe("scrollableListKeys (#47: a second independently-scrollable pane)", () 
     expect(node.scrollBy).toHaveBeenCalledWith({ top: 40 });
   });
 
-  it("stops handling keys after destroy()", () => {
-    const { node, action } = setupSecondary();
-    action.destroy();
+  it("stops handling keys after it is removed", () => {
+    const { node, detach } = setupSecondary();
+    detach();
     keydown(node, "PageDown");
     expect(node.scrollBy).not.toHaveBeenCalled();
   });

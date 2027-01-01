@@ -264,7 +264,7 @@
             onclick={(e) => e.stopPropagation()}
           />
         {:else}
-          <span class="tab-label" class:friendly={!tab.isScratchpad && $tabLabelStyle === "friendly"}>{stripLabel(tab, $tabLabelStyle, $currentDateISO)}</span>
+          <span class={["tab-label", { friendly: !tab.isScratchpad && $tabLabelStyle === "friendly" }]}>{stripLabel(tab, $tabLabelStyle, $currentDateISO)}</span>
         {/if}
         {#if tab.isScratchpad && tab.content.trim() !== ""}
           <span class="tab-status-dot mem" title={$t("topBar.tabStatus.memoryOnly")}></span>

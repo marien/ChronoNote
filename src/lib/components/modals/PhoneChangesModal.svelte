@@ -1,7 +1,7 @@
 <script lang="ts">
   import * as controller from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
   import PaneHeader from "../PaneHeader.svelte";
   import { t } from "../../i18n";
   import {
@@ -88,12 +88,12 @@
   const hasApplied = $derived(appliedEntries.length > 0);
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
   <div
     class="modal-card modal-md phone-changes-modal"
     role="dialog"
     aria-modal="true"
-    use:focusTrap
+    {@attach focusTrap}
     aria-label={$t("phoneChanges.title")}
   >
     <PaneHeader icon="cloud" title={$t("phoneChanges.title")} onClose={controller.closeAllModals} />
@@ -108,8 +108,7 @@
           {#each $phoneConflicts as c (c.request.id)}
             <button
               type="button"
-              class="segmented-option"
-              class:active={c.request.id === current.request.id}
+              class={["segmented-option", { active: c.request.id === current.request.id }]}
               onclick={() => (selectedId = c.request.id)}
             >
               {c.request.section ? `${c.request.date} · ${c.request.section}` : c.request.date}

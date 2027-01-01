@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
-  import { focusTrap } from "../actions/focusTrap";
+  import { focusTrap } from "../attachments/focusTrap";
   import {
     addDaysISO,
     addMonths,
@@ -244,7 +244,7 @@
   role="dialog"
   aria-label={$t("compactPicker.ariaLabel")}
   tabindex="-1"
-  use:focusTrap
+  {@attach focusTrap}
   style={anchorStyle}
   onkeydown={onPopoverKeydown}
 >
@@ -301,11 +301,15 @@
       {#each week.days as cell (cell.iso)}
         <button
           type="button"
-          class="cp-day"
-          class:out={!cell.inMonth}
-          class:today={cell.iso === today}
-          class:selected={cell.iso === value}
-          class:in-range={isInRange(cell.iso)}
+          class={[
+            "cp-day",
+            {
+              out: !cell.inMonth,
+              today: cell.iso === today,
+              selected: cell.iso === value,
+              "in-range": isInRange(cell.iso),
+            },
+          ]}
           data-iso={cell.iso}
           tabindex={cell.iso === focusedIso ? 0 : -1}
           aria-label={longDate($locale, cell.iso)}

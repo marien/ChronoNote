@@ -4,8 +4,8 @@
   import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
   import * as controller from "../../controller";
   import * as api from "../../tauriApi";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
   import { restoreNotes } from "../../backup";
   import { currentNoteText } from "../../conflictCopies";
   import type { BackupComparison, BackupDifference, BackupFile } from "../../generated/tauri-types";
@@ -116,12 +116,12 @@
   }}
 />
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={close}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(close)}>
   <div
     class="modal-card restore-card dialog-card"
     role="dialog"
     aria-modal="true"
-    use:focusTrap
+    {@attach focusTrap}
     aria-label={$t("restoreBackup.title")}
     onkeydown={onKeydown}
     tabindex="-1"
@@ -156,13 +156,13 @@
             <div class="conflict-version">
               <div class="conflict-version-label"><span class="conflict-badge">{$t("restoreBackup.column.then")}</span></div>
               <div class="conflict-text" data-testid="restore-then">
-                {#each diff.left as row}<div class="conflict-line" class:changed={row.changed}>{row.text}</div>{/each}
+                {#each diff.left as row}<div class={["conflict-line", { changed: row.changed }]}>{row.text}</div>{/each}
               </div>
             </div>
             <div class="conflict-version">
               <div class="conflict-version-label"><span class="conflict-badge">{$t("restoreBackup.column.now")}</span></div>
               <div class="conflict-text" data-testid="restore-now">
-                {#each diff.right as row}<div class="conflict-line" class:changed={row.changed}>{row.text}</div>{/each}
+                {#each diff.right as row}<div class={["conflict-line", { changed: row.changed }]}>{row.text}</div>{/each}
               </div>
             </div>
           </div>

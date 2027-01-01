@@ -2,10 +2,10 @@
   import { onMount, tick } from "svelte";
   import * as controller from "../../controller";
   import { ensureLoaded } from "../../notesIndex";
-  import { focusTrap } from "../../actions/focusTrap";
-  import { sheetSwipe } from "../../actions/sheetSwipe";
+  import { focusTrap } from "../../attachments/focusTrap";
+  import { sheetSwipe } from "../../attachments/sheetSwipe";
   import { searchResultsStore } from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
   import { renderResultLine } from "../../ui/resultRow";
   import { groupHeaderLabel } from "../../ui/listFormat";
   import { noteDateLabel, noteISODate } from "../../noteDateLabel";
@@ -257,8 +257,8 @@
   }
 </script>
 
-<div class="overlay" role="presentation" use:closeOnOutsideClick={controller.closeAllModals}>
-  <div class="modal-card modal-lg sheet-full" role="dialog" aria-modal="true" use:focusTrap use:sheetSwipe aria-label={$t("shortcuts.crossTabSearch.label")}>
+<div class="overlay" role="presentation" {@attach closeOnOutsideClick(controller.closeAllModals)}>
+  <div class="modal-card modal-lg sheet-full" role="dialog" aria-modal="true" {@attach focusTrap} {@attach sheetSwipe} aria-label={$t("shortcuts.crossTabSearch.label")}>
     <div class="modal-input-wrap">
       <Icon name="search" size={15} />
       <input
@@ -277,8 +277,7 @@
       {#if query.trim()}
         <button
           type="button"
-          class="modal-star-btn"
-          class:is-saved={isSaved}
+          class={["modal-star-btn", { "is-saved": isSaved }]}
           aria-label={isSaved ? $t("searchModal.unsaveSearch") : $t("searchModal.saveSearch")}
           title={isSaved ? $t("searchModal.unsaveSearch") : $t("searchModal.saveSearch")}
           onclick={onToggleSave}
@@ -298,8 +297,8 @@
     {#if $savedSearches.length > 0}
       <div class="search-chips-row saved-searches-row" aria-label={$t("searchModal.savedSearchesRow")}>
         {#each $savedSearches as saved (saved)}
-          {@const isSelected = saved === normalizedQuery}
-          <span class="search-chip saved-search-chip" class:selected={isSelected}>
+          {const isSelected = $derived(saved === normalizedQuery)}
+          <span class={["search-chip saved-search-chip", { selected: isSelected }]}>
             <button
               type="button"
               class="saved-search-run-btn"
@@ -410,8 +409,8 @@
               {groupHeaderLabel(row.filename, row.count, $noteDateLabel)}
             </div>
           {:else}
-            {@const item = row.item}
-            {@const idx = item.__flatIndex}
+            {const item = $derived(row.item)}
+            {const idx = $derived(item.__flatIndex)}
             <div
               class="modal-item search-result-item {idx === selectedIndex ? 'selected' : ''}"
               role="option"

@@ -96,12 +96,12 @@
               <div class="hp-line hp-muted">{$t("history.body.emptySection")}</div>
             {:else}
               {#each selectedOcc.lines as line, i}
-                {@const abs = selectedOcc.startLineIdx + i}
-                {@const inSel = !!lineSelection && abs >= lineSelection.from && abs <= lineSelection.to}
-                {@const inGroup = groupLineIndices.has(i)}
-                {@const titleLine = isTitleLine(line, selectedOcc.lines[i + 1])}
-                {@const wrapIndent = inGroup && !titleLine && !isTitleUnderline(line) ? getLineWrapIndent(line) : 0}
-                {@const segments = lineSegments(i, connectors)}
+                {const abs = $derived(selectedOcc.startLineIdx + i)}
+                {const inSel = $derived(!!lineSelection && abs >= lineSelection.from && abs <= lineSelection.to)}
+                {const inGroup = $derived(groupLineIndices.has(i))}
+                {const titleLine = $derived(isTitleLine(line, selectedOcc.lines[i + 1]))}
+                {const wrapIndent = $derived(inGroup && !titleLine && !isTitleUnderline(line) ? getLineWrapIndent(line) : 0)}
+                {const segments = $derived(lineSegments(i, connectors))}
                 <div
                   class="hp-line history-select-line {inSel ? 'history-line-selected' : ''} {wrapIndent > 0 ? 'has-wrap-indent' : ''}"
                   style={wrapIndent > 0 ? `--line-indent: ${wrapIndent}ch;` : undefined}
@@ -131,7 +131,7 @@
                 onChange={(v) => onTakeOverModeChange(v as "whole" | "action-only" | "agenda")}
               />
               {#each usableDestinations as dest, i}
-                <button type="button" class="btn" class:main={i === 0} onclick={() => onTakeOver(dest)}>{dest.label}</button>
+                <button type="button" class={["btn", { main: i === 0 }]} onclick={() => onTakeOver(dest)}>{dest.label}</button>
               {/each}
               <span class="history-takeover-hint">
                 {takeOverMode === "agenda" ? $t("history.takeover.agendaHint") : $t("history.takeover.hint")}

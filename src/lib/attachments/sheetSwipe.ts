@@ -9,24 +9,10 @@ export function shouldClose(dy: number, ms: number): boolean {
   return false;
 }
 
-export interface SheetSwipeOptions {
-  onClose?: () => void;
-}
-
-export type SheetSwipeParam = SheetSwipeOptions | (() => void) | undefined;
-
-/** Svelte action for phone bottom sheets: swipe down on the top 48px (handle/title area)
+/** Svelte attachment for phone bottom sheets: swipe down on the top 48px (handle/title area)
  * translates the sheet with the finger and closes on release when moved > 80px or flicked (> 0.5 px/ms).
  * Mouse pointers are ignored so desktop remains unaffected. */
-export function sheetSwipe(node: HTMLElement, param?: SheetSwipeParam) {
-  let onClose: () => void = resolveOnClose(param);
-
-  function resolveOnClose(p?: SheetSwipeParam): () => void {
-    if (typeof p === "function") return p;
-    if (p && typeof p.onClose === "function") return p.onClose;
-    return dismissTop;
-  }
-
+export function sheetSwipe(node: HTMLElement, onClose: () => void = dismissTop) {
   let activePointerId: number | null = null;
   let startY = 0;
   let startTime = 0;
@@ -130,13 +116,8 @@ export function sheetSwipe(node: HTMLElement, param?: SheetSwipeParam) {
 
   node.addEventListener("pointerdown", onPointerDown);
 
-  return {
-    update(newParam?: SheetSwipeParam) {
-      onClose = resolveOnClose(newParam);
-    },
-    destroy() {
-      node.removeEventListener("pointerdown", onPointerDown);
-      cleanup();
-    },
+  return () => {
+    node.removeEventListener("pointerdown", onPointerDown);
+    cleanup();
   };
 }

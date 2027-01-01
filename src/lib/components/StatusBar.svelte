@@ -157,7 +157,7 @@
 
 <div
   id="status-bar"
-  class:has-centre-message={hasCentreMessage}
+  class={{ "has-centre-message": hasCentreMessage }}
   data-msg-collapse={hasCentreMessage && msgCollapseLevel > 0 ? msgCollapseLevel : undefined}
   bind:this={barEl}
 >
@@ -209,13 +209,17 @@
       >
         <span class="stat-line" aria-hidden="true">
           <span
-            class="stat-glyph stat-due-flag"
-            class:is-overdue={$dueSummary.overdue > 0}
-            class:is-today={$dueSummary.overdue === 0 && $dueSummary.dueToday > 0}
+            class={[
+              "stat-glyph stat-due-flag",
+              {
+                "is-overdue": $dueSummary.overdue > 0,
+                "is-today": $dueSummary.overdue === 0 && $dueSummary.dueToday > 0,
+              },
+            ]}
             aria-hidden="true">⚑</span><!-- No whitespace between the parts: the flag's margin is the only gap.
           -->{#if $dueSummary.overdue > 0}<span class="stat-due-overdue"><span class="stat-full" aria-hidden="true">{$t("statusBar.labelOverdue", { count: $dueSummary.overdue })}</span><span class="stat-compact" aria-hidden="true">{$dueSummary.overdue}</span></span>{/if}<!--
           -->{#if $dueSummary.overdue > 0 && $dueSummary.upcoming > 0}<span class="stat-due-sep" aria-hidden="true">·</span>{/if}<!--
-          -->{#if $dueSummary.upcoming > 0}<span class="stat-due-upcoming" class:has-today={$dueSummary.dueToday > 0}><span class="stat-full" aria-hidden="true">{$t("statusBar.labelUpcoming", { count: $dueSummary.upcoming })}</span><span class="stat-compact" aria-hidden="true">{$dueSummary.upcoming}</span></span>{/if}</span>
+          -->{#if $dueSummary.upcoming > 0}<span class={["stat-due-upcoming", { "has-today": $dueSummary.dueToday > 0 }]}><span class="stat-full" aria-hidden="true">{$t("statusBar.labelUpcoming", { count: $dueSummary.upcoming })}</span><span class="stat-compact" aria-hidden="true">{$dueSummary.upcoming}</span></span>{/if}</span>
       </button>
     {/if}
   </div>

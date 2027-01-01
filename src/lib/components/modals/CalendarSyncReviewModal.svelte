@@ -2,8 +2,8 @@
   import { onMount } from "svelte";
   import * as controller from "../../controller";
   import { calendarSyncReview } from "../../controller";
-  import { closeOnOutsideClick } from "../../actions/closeOnOutsideClick";
-  import { focusTrap } from "../../actions/focusTrap";
+  import { closeOnOutsideClick } from "../../attachments/closeOnOutsideClick";
+  import { focusTrap } from "../../attachments/focusTrap";
   import Icon from "../../icons/Icon.svelte";
   import PaneHeader from "../PaneHeader.svelte";
   import Segmented from "../Segmented.svelte";
@@ -75,8 +75,8 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#if review}
-  <div class="overlay" role="presentation" use:closeOnOutsideClick={cancel}>
-    <div class="modal-card modal-lg" role="dialog" aria-modal="true" use:focusTrap aria-label={$t("calendarSyncReview.ariaLabel")}>
+  <div class="overlay" role="presentation" {@attach closeOnOutsideClick(cancel)}>
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" {@attach focusTrap} aria-label={$t("calendarSyncReview.ariaLabel")}>
       <PaneHeader icon="import" title={$t("calendarSyncReview.title")} onClose={cancel} />
       <div class="modal-list" bind:this={listEl}>
         {#if review.newItems.length}
