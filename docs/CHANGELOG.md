@@ -596,3 +596,4 @@ line, and this index is regenerated with `node scripts/changelog-index.mjs`.
 - §571 Dependency batch: Svelte 5.63, Vite 8.4.6, Stryker 10.3, and the focus after two dialogs close
 - §572 Dependency batch: CodeMirror view 6.44.5, Svelte 5.63.1, flate2 1.2, zip 9.10.1
 - §573 The installer shows ChronoNote's own icon and details
+- §574 Simulator: a save the disk reported as failed, but did store

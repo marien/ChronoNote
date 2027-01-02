@@ -20,7 +20,7 @@ export interface World {
   rng: Prng;
   load: AppLoader;
   log: (line: string) => void;
-  /** A save or deletion was refused because the note has another version. */
+  /** The note has two versions: a save or deletion was refused for it, or a save was never heard of. */
   refused: (note: string) => void;
   /** The app closed its own window. */
   closed: (device: string) => void;
@@ -72,6 +72,9 @@ export class Device {
   private folderSync: FolderSync | null = null;
   /** Web: notes deleted here that a sync has not dealt with yet, with the OneDrive version this device knew. */
   private readonly deletedHere = new Map<string, number>();
+  /** Desktop: notes whose file holds a save the app has not heard of: the disk reported it as failed, or the answer is
+   * still on its way. */
+  private readonly storedUnheard = new Set<string>();
 
   constructor(
     private world: World,
@@ -245,15 +248,21 @@ export class Device {
       const { filename, content } = args as { filename?: string; content?: string };
       try {
         if (canFail && rng.chance(this.diskTrouble)) {
-          if (rng.chance(0.3)) await invoke(cmd, args); // stored, but reported as failed; or refused, for a changed file
+          if (rng.chance(0.3)) {
+            await invoke(cmd, args); // stored, but reported as failed; or refused, for a changed file
+            if (cmd === "write_note") this.storedUnheard.add(filename!);
+          }
           throw new Error("The process cannot access the file because it is being used by another process. (os error 32)");
         }
         const result = await invoke(cmd, args);
         if (this.web) this.noteDeletions(cmd, filename, result);
+        else if (cmd === "write_note") this.storedUnheard.add(filename!);
         if (cmd === "write_note") this.world.log(`  ${this.name} stores ${filename}: ${marksIn(content!).join(" ")}`);
         else if (cmd === "onedrive_sync_now") this.world.log(`  ${this.name} sync: ${JSON.stringify(result)}`);
         else if (/^(write_conflict|delete_)/.test(cmd)) this.world.log(`  ${this.name} ${cmd} ${JSON.stringify(args)}`);
         await wait(rng.int(0, 5));
+        // The app looks what the file holds after a failed save, so reading tells it too.
+        if (cmd === "write_note" || cmd === "read_note") this.storedUnheard.delete(filename!);
         return result;
       } catch (e) {
         this.world.log(`  ${this.name} ${cmd} ${filename ?? ""} refused: ${e instanceof Error ? e.message : JSON.stringify(e)}`);
@@ -295,6 +304,10 @@ export class Device {
   stop(): void {
     this.forgetSent();
     this.network.sent.clear();
+    // Its text is still in the recovery file as not saved. When another device removes a line of it meanwhile, the file
+    // is as it was before that save, and the next start puts the line back: rather one too many than one too few (§574).
+    for (const note of this.storedUnheard) this.world.refused(note);
+    this.storedUnheard.clear();
     this.owner.alive = false;
     this.app = null;
     this.inFront = false;
