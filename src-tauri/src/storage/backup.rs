@@ -991,6 +991,38 @@ mod tests {
         assert_eq!(unpack(&bytes).unwrap().keys().collect::<Vec<_>>(), ["2026-12-04.txt"]);
     }
 
+    /// What the backup in `tests/fixtures/v0.42.0-1` holds: short, empty and long notes, the long one past the 32 KB
+    /// that compression looks back.
+    fn fixture_files() -> BTreeMap<String, Vec<u8>> {
+        let long: String = (0..4000).map(|i| format!("> Action {i} for @name{} één\r\n", i * 7919 % 101)).collect();
+        [
+            ("2026-12-01.txt", "# Meeting\r\n- één\r\n> do it\r\n".to_string()),
+            ("2026-12-02.txt", String::new()),
+            ("2026-12-03.txt", long),
+            (SAVED_SEARCHES_FILENAME, "a search\n".to_string()),
+            (".chrononote-conflicts/2026-12-01-101010.txt", "mine".to_string()),
+        ]
+        .into_iter()
+        .map(|(name, text)| (name.to_string(), text.into_bytes()))
+        .collect()
+    }
+
+    /// Wrote that file, with the libraries of 0.42.0-1 (flate2 1.1.11, zip 9.10.0). Never run it again for that version:
+    /// a backup made today has to open in every later ChronoNote.
+    #[test]
+    #[ignore = "writes the fixture"]
+    fn write_the_backup_fixture() {
+        let files = fixture_files().into_iter().map(|(name, bytes)| (name, Entry { bytes, modified: None })).collect();
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/v0.42.0-1");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("backup.zip"), pack(&files).unwrap()).unwrap();
+    }
+
+    #[test]
+    fn a_backup_from_an_earlier_version_still_opens() {
+        assert_eq!(unpack(include_bytes!("../../tests/fixtures/v0.42.0-1/backup.zip")).unwrap(), fixture_files());
+    }
+
     #[test]
     fn only_our_own_file_names_are_backups() {
         assert!(parse_backup_name("chrononote-2026-12-22-081400.zip").is_some());

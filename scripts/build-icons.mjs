@@ -14,7 +14,7 @@ import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { appIconSvg, appIconPlateSvg } from "../src/lib/appIconGeometry.ts";
+import { APP_ICON_BLUE, APP_ICON_MARK, appIconSvg, appIconPlateSvg } from "../src/lib/appIconGeometry.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ICO_SIZES = [16, 20, 24, 30, 32, 36, 40, 48, 64, 256];
@@ -48,6 +48,40 @@ function ico(frames) {
   return Buffer.concat([header, ...frames.map((f) => f.data)]);
 }
 
+/** An HTML page as a 24-bit BMP, the only kind the Windows installer takes. */
+async function bmp(html, width, height) {
+  await page.setViewportSize({ width, height });
+  await page.setContent(`<style>*{margin:0;box-sizing:border-box}svg{display:block}</style>${html}`);
+  const shot = (await page.screenshot()).toString("base64");
+  const rgba = await page.evaluate(
+    async ([shot, width, height]) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${shot}`;
+      await image.decode();
+      const context = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d");
+      context.drawImage(image, 0, 0);
+      return Array.from(context.getImageData(0, 0, width, height).data);
+    },
+    [shot, width, height],
+  );
+  // Rows run from the bottom up, in blue-green-red order, each padded to four bytes.
+  const row = Math.ceil((width * 3) / 4) * 4;
+  const file = Buffer.alloc(54 + row * height);
+  file.write("BM", 0, "latin1");
+  file.writeUInt32LE(file.length, 2);
+  file.writeUInt32LE(54, 10);
+  file.writeUInt32LE(40, 14);
+  file.writeInt32LE(width, 18);
+  file.writeInt32LE(height, 22);
+  file.writeUInt16LE(1, 26);
+  file.writeUInt16LE(24, 28);
+  file.writeUInt32LE(row * height, 34);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      for (let c = 0; c < 3; c++) file[54 + row * (height - 1 - y) + x * 3 + c] = rgba[(y * width + x) * 4 + 2 - c];
+  return file;
+}
+
 function write(rel, data) {
   const path = join(root, rel);
   mkdirSync(dirname(path), { recursive: true });
@@ -66,6 +100,23 @@ write("src-tauri/icons/32x32.png", at(32));
 write("src-tauri/icons/128x128.png", await png(appIconSvg(128), 128));
 write("src-tauri/icons/128x128@2x.png", at(256));
 write("src-tauri/icons/256x256.png", at(256));
+
+// The installer's pictures (§573): the corner of every page (150 x 57), and the side of the first and last one
+// (164 x 314). Twice that size, because the installer scales them without smoothing: made smaller they stay clean, made
+// larger (on a screen at 125 or 150 %) they get jagged.
+write(
+  "src-tauri/icons/installer-header.bmp",
+  await bmp(`<body style="background:#fff;padding:16px 0 0 24px">${appIconSvg(80)}</body>`, 300, 114),
+);
+write(
+  "src-tauri/icons/installer-sidebar.bmp",
+  await bmp(
+    `<body style="background:${APP_ICON_BLUE};color:${APP_ICON_MARK};padding:168px 0 0 84px">${appIconPlateSvg(160, 1)}
+      <p style="font:600 40px 'Segoe UI',sans-serif;width:328px;margin:28px 0 0 -84px;text-align:center">ChronoNote</p></body>`,
+    328,
+    628,
+  ),
+);
 
 // Web app: transparent "any" icons; maskable ones on a full-bleed plate with the glyph
 // inside the ~60 % safe zone (Android masks them to a circle or squircle). iOS fills
