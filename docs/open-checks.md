@@ -8,7 +8,6 @@ then gets a line in its CHANGELOG section) or found broken (it then becomes a fi
 
 | Since | What to check | Where / how | Section |
 |---|---|---|---|
-| 2027-01-02 | The installer has the ChronoNote icon and pictures and is in the language of Windows; Installed apps shows Marien de Gelder as the publisher | the installer of a build with §573, desktop | §573 |
 | 2026-12-23 | On the phone: the text in the week review's rows is in the middle, and Settings has no hints about a tooltip or a right-click | the web app after the release with §564 | §564 |
 | 2026-12-22 | On the phone: everything is easy to tap, the calendar and due-date sheets fit, More says "Symbols" | the web app after the release with §559 | §559 |
 | 2026-12-22 | **L1**: the blue icon on the taskbar, in the title bar, the Start menu and on the phone (Windows can show the old one until the shortcut is pinned again) | a build with §561; phone after the stable | §561 |
