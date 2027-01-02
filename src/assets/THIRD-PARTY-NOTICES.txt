@@ -110,7 +110,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-@codemirror/view 6.44.3
+@codemirror/view 6.44.5
 MIT
 
 MIT License
@@ -443,7 +443,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-svelte 5.63.0
+svelte 5.63.1
 MIT
 
 Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
@@ -2325,7 +2325,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 
-flate2 1.1.11
+flate2 1.2.0
 
 Copyright (c) 2014-2026 Alex Crichton
 
@@ -4272,7 +4272,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 
-crc32fast 1.5.1
+crc32fast 1.5.6
 
 MIT License
 
@@ -5081,7 +5081,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 MIT License
 
 tracing-core 0.1.36
-zip 9.10.0
+zip 9.10.1
 
 The MIT License (MIT)
 

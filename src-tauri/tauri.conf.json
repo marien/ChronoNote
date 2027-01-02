@@ -32,13 +32,26 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "publisher": "Marien de Gelder",
+    "copyright": "© 2027 Marien de Gelder",
+    "homepage": "https://chrononote.mariendegelder.nl",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.ico"
     ],
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "icons/installer-header.bmp",
+        "sidebarImage": "icons/installer-sidebar.bmp",
+        "installerHooks": "installer-hooks.nsh",
+        "languages": ["English", "Dutch", "German", "French", "Polish", "SpanishInternational", "Italian"]
+      }
+    }
   },
   "plugins": {
     "updater": {
